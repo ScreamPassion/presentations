@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../favicon.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Плантация. Рабы, которые рисуют треугольники</title>
+<style>
+  :root {
+    --bg: #0a0e14; --panel: #10161f; --panel2: #151d29;
+    --text: #d7e0ea; --dim: #8a97a8; --faint: #55606e;
+    --cyan: #86d957; --amber: #ffb347; --green: #6ee7a0; --red: #ff6b7a;
+    --line: #223041;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+  .slide {
+    min-height: 100vh; scroll-snap-align: start; position: relative;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 56px 72px; width: 100%; overflow: hidden;
+  }
+  .slide.chapter { justify-content: flex-end; padding-bottom: 90px; }
+  .bgimg { position: absolute; inset: 0; z-index: 0; }
+  .bgimg img { width: 100%; height: 100%; object-fit: cover; opacity: .45; }
+  .bgimg::after { content:''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,14,20,.55) 0%, rgba(10,14,20,.25) 45%, rgba(10,14,20,.92) 100%); }
+  .content { position: relative; z-index: 1; width: 100%; max-width: 1256px; margin: 0 auto; }
+  .kicker { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; font-weight: 600; }
+  .kicker.amber { color: var(--amber); }
+  h1 { font-size: 54px; font-weight: 800; line-height: 1.1; margin-bottom: 18px; }
+  h2 { font-size: 36px; font-weight: 700; margin-bottom: 22px; line-height: 1.15; }
+  h2 .n { color: var(--faint); font-weight: 400; margin-right: 12px; font-size: 24px; }
+  .lead { font-size: 19px; color: var(--dim); max-width: 860px; line-height: 1.55; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; align-items: stretch; }
+  ul.pts { list-style: none; margin-top: 6px; }
+  ul.pts li { padding: 9px 0 9px 26px; position: relative; font-size: 16.5px; line-height: 1.5; color: var(--text); border-bottom: 1px solid rgba(34,48,65,.5); }
+  ul.pts li:last-child { border-bottom: none; }
+  ul.pts li::before { content: '▸'; position: absolute; left: 2px; color: var(--cyan); }
+  ul.pts li b { color: #fff; }
+  ul.pts.amber li::before { color: var(--amber); }
+  .dim { color: var(--dim); } .cy { color: var(--cyan); } .am { color: var(--amber); } .gr { color: var(--green); } .rd { color: var(--red); }
+  code, .mono { font-family: 'Cascadia Code', Consolas, monospace; font-size: .92em; color: var(--amber); background: rgba(255,179,71,.08); padding: 1px 6px; border-radius: 4px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .card h3 { font-size: 17px; margin-bottom: 10px; color: var(--cyan); }
+  .card h3.am { color: var(--amber); }
+  .card p, .card li { font-size: 15px; color: var(--dim); line-height: 1.55; }
+  .card ul { list-style: none; }
+  .card ul li { padding: 5px 0 5px 18px; position: relative; }
+  .card ul li::before { content: '·'; position: absolute; left: 4px; color: var(--faint); font-weight: bold; }
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 26px 0; flex-wrap: wrap; }
+  .flow .step { background: var(--panel); border: 1px solid var(--line); padding: 13px 16px; font-size: 14px; line-height: 1.4; position: relative; flex: 1; min-width: 130px; }
+  .flow .step:first-child { border-radius: 10px 0 0 10px; }
+  .flow .step:last-child { border-radius: 0 10px 10px 0; }
+  .flow .step + .step { border-left: none; }
+  .flow .step::after { content: '→'; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--cyan); z-index: 2; font-weight: bold; }
+  .flow .step:last-child::after { content: none; }
+  .flow .step b { display: block; color: var(--cyan); margin-bottom: 3px; font-size: 13.5px; }
+  .flow .step span { color: var(--dim); font-size: 12.5px; }
+  .flow.amber .step b { color: var(--amber); }
+  .flow.amber .step::after { color: var(--amber); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+  table.t th { text-align: left; color: var(--cyan); font-weight: 600; padding: 8px 12px; border-bottom: 2px solid var(--line); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; }
+  table.t td { padding: 8px 12px; border-bottom: 1px solid rgba(34,48,65,.5); color: var(--text); }
+  table.t td.d { color: var(--dim); }
+  table.t tr:last-child td { border-bottom: none; }
+  .svgbox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 20px; overflow-x: auto; }
+  .svgbox svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .note { margin-top: 18px; padding: 14px 18px; background: rgba(70,212,255,.06); border-left: 3px solid var(--cyan); border-radius: 0 10px 10px 0; font-size: 15px; color: var(--dim); line-height: 1.5; }
+  .note.warn { background: rgba(255,107,122,.06); border-color: var(--red); }
+  .note.gold { background: rgba(255,179,71,.07); border-color: var(--amber); }
+  .note b { color: var(--text); }
+  .pagenum { position: absolute; right: 30px; bottom: 22px; color: var(--faint); font-size: 13px; font-family: Consolas, monospace; z-index: 2; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--amber)); width: 0; z-index: 10; transition: width .2s; }
+  .hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); color: var(--faint); font-size: 12px; z-index: 10; opacity: .7; }
+  /* HTML-диаграммы вместо SVG (кириллица в Consolas не влезала в боксы) */
+  .dg { display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; }
+  .dg .row { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+  .dg .bx { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; text-align: center; flex: 1 1 0; min-width: 0; line-height: 1.35; }
+  .dg .bx b { display: block; color: var(--text); font-size: 13.5px; font-weight: 600; }
+  .dg .bx span { display: block; color: var(--dim); font-size: 12px; }
+  .dg .bx.cy { border-color: var(--cyan); } .dg .bx.cy b { color: var(--cyan); }
+  .dg .bx.am { border-color: var(--amber); } .dg .bx.am b { color: var(--amber); }
+  .dg .bx.gr { border-color: var(--green); } .dg .bx.gr b { color: var(--green); }
+  .dg .bx.rd { border-color: var(--red); } .dg .bx.rd b { color: var(--red); }
+  .dg .bx.dk { background: var(--bg); border-style: dashed; }
+  .dg .bx.dk b { color: var(--faint); font-weight: 400; }
+  .dg .arr { color: var(--cyan); font-weight: bold; flex: 0 0 auto; font-size: 16px; }
+  .dg .arr.am { color: var(--amber); } .dg .arr.gr { color: var(--green); } .dg .arr.rd { color: var(--red); }
+  .dg .cap { color: var(--faint); font-size: 12.5px; text-align: center; line-height: 1.5; }
+  .dg .lbl { color: var(--dim); font-size: 12.5px; }
+  .dg .lbl.mono { font-family: Consolas, monospace; background: none; padding: 0; }
+  .dg .col { display: flex; flex-direction: column; gap: 6px; }
+  .dg .stack { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .dg .stack .bx { padding: 5px 10px; }
+  .dg ol { margin: 0; padding-left: 20px; color: var(--dim); font-size: 13px; line-height: 1.65; }
+  .dg ol li.am { color: var(--amber); }
+  .dg .side { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .dg .band { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; color: var(--cyan); }
+  .dg .band.am { color: var(--amber); }
+  .dg .mark { color: var(--faint); font-family: Consolas, monospace; font-size: 12px; }
+  .dg .mark.rd { color: var(--red); }
+  .tl { position: relative; height: 210px; border-bottom: 2px solid var(--line); margin: 8px 0 4px; }
+  .tl .bar { position: absolute; height: 18px; border-radius: 3px; opacity: .85; }
+  .tl .bar span { position: absolute; left: 4px; bottom: 21px; white-space: nowrap; font-size: 12px; font-family: Consolas, monospace; }
+  .tl .bar.cy { background: var(--cyan); } .tl .bar.cy span { color: var(--cyan); }
+  .tl .bar.am { background: var(--amber); } .tl .bar.am span { color: var(--amber); }
+  .tl .bar.gr { background: var(--green); } .tl .bar.gr span { color: var(--green); }
+  .tl .bar.rd { background: var(--red); } .tl .bar.rd span { color: var(--red); }
+  .tlx { display: flex; justify-content: space-between; color: var(--faint); font-size: 12px; font-family: Consolas, monospace; }
+  .eye svg { max-width: 220px; display: block; }
+  .slide.dense .bgimg img { opacity: .22; }
+  .slide.dense .bgimg::after { background: linear-gradient(180deg, rgba(10,14,20,.7), rgba(10,14,20,.85)); }
+  .cols5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch; }
+  .cols5 .card { padding: 16px 16px; }
+  .cols5 .card h3 { font-size: 15px; }
+  .cols5 .card p { font-size: 13px; line-height: 1.45; }
+  .cols5 .card p + p { margin-top: 8px; }
+  .part { display: grid; grid-template-columns: 1.15fr 2fr; gap: 18px; align-items: start; }
+  .part.rev { grid-template-columns: 2fr 1.15fr; }
+  .part .pimg img { cursor: zoom-in; transition: transform .15s; }
+  .part .pimg img:hover { transform: scale(1.02); }
+  .lightbox { position: fixed; inset: 0; background: rgba(6,9,14,.94); z-index: 100; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 80px rgba(0,0,0,.7); }
+  .lightbox .lbcap { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: var(--dim); font-size: 14px; max-width: 80vw; text-align: center; }
+  .lightbox .lbx { position: absolute; top: 14px; right: 22px; color: var(--faint); font-size: 28px; font-family: Consolas, monospace; }
+  .part .pimg img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .part .pcap { color: var(--dim); font-size: 12.5px; line-height: 1.5; margin-top: 8px; padding: 0 4px; }
+  table.pt { font-size: 12.5px; margin-top: 0; }
+  table.pt th { font-size: 11.5px; padding: 5px 8px; }
+  table.pt td { padding: 4px 8px; line-height: 1.3; vertical-align: top; }
+  table.pt td:first-child { width: 19%; }
+  table.pt td:nth-child(2) { width: 46%; }
+  @media (max-width: 1100px) { .cols, .cols3 { grid-template-columns: 1fr; } h1 { font-size: 40px; } .slide { padding: 40px 30px; } }
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="hint">↑↓ / PgUp PgDn / колесо — навигация</div>
+
+<section class="slide chapter" id="s1">
+  <div class="bgimg"><img src="assets/cover.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Гвендолин-ночные-лекции</div>
+    <h1>Плантация. Рабы, которые рисуют треугольники</h1>
+    <p class="lead">В вашем компьютере стоит плантация. На ней двадцать тысяч одинаковых работников, которые не умеют почти ничего: сложить, умножить, сравнить. Думать им запрещено, спорить некогда. Шестьдесят раз в секунду им привозят несколько миллионов треугольников, и они закрашивают восемь миллионов квадратиков. Семьдесят слайдов про то, как из этой каторги получается закат в игре, и почему плантация в итоге стала дороже всего остального компьютера, а потом и всего остального рынка.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s2">
+  <div class="content">
+    <div class="kicker">Вступление</div>
+    <h2>Словарь плантации: одна метафора на всю лекцию</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Почему метафора честная.</b> Процессор - это несколько очень умных исполнителей. Каждый может всё, решает сам, угадывает наперёд. Видеокарта устроена наоборот: тысячи исполнителей, каждый туп и медлителен, зато все делают одно и то же одновременно. Инженеры называют это «пропускная способность против времени отклика». Мы назовём плантацией.</li>
+          <li><b>Правило лекции.</b> У каждого этапа спрашиваем три вещи: что привезли на поле, что именно делает один работник, и почему эту работу можно раздать тысячам. Если раздать нельзя, это не работа для плантации, и её делает процессор.</li>
+          <li><b>Чего здесь не будет.</b> Советов, какую карту купить, и таблиц кадров в секунду. Числа будут только там, где они объясняют устройство: сколько пикселей, сколько транзисторов, сколько миллисекунд.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13px">
+          <tr><th>На плантации</th><th>В железе</th><th>Глава</th></tr>
+          <tr><td>работник</td><td class="d">один поток шейдера на одном ядре</td><td class="d">6</td></tr>
+          <tr><td>бригада</td><td class="d">варп: 32 потока, одна команда на всех</td><td class="d">6</td></tr>
+          <tr><td>надсмотрщик</td><td class="d">процессор и драйвер: раздают наряды</td><td class="d">8</td></tr>
+          <tr><td>плантатор</td><td class="d">движок игры: решает, что рисовать</td><td class="d">4, 12</td></tr>
+          <tr><td>барак и склад</td><td class="d">видеопамять: текстуры и буферы</td><td class="d">9</td></tr>
+          <tr><td>поле</td><td class="d">экран: сетка пикселей</td><td class="d">5</td></tr>
+          <tr><td>наряд</td><td class="d">вызов отрисовки (draw call)</td><td class="d">8</td></tr>
+          <tr><td>урожай</td><td class="d">кадр, сдать за 16 миллисекунд</td><td class="d">12</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Связи.</b> «От кнопки до процесса» - про то, как компьютер вообще запускается. «Как работает ИИ» - про то, что на этой же плантации выращивают теперь. Здесь только сама плантация и её первая культура: картинка.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s3">
+  <div class="content">
+    <div class="kicker">Вступление · карта</div>
+    <h2>Конвейер: путь треугольника от модели до экрана</h2>
+    <div class="dg">
+      <div class="row">
+        <div class="bx dk"><b>Движок</b><span>что видно, что рисовать, в каком порядке</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>Вершины</b><span>три точки умножить на матрицу: где они на экране</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>Сборка</b><span>точки в треугольники, лишнее отрезать и выбросить</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>Растеризация</b><span>какие пиксели накрыл треугольник</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>Пиксели</b><span>каждому свой цвет: текстура, свет, тень</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>Кадр</b><span>тест глубины, смешивание, на монитор</span></div>
+      </div>
+      <div class="row">
+        <div class="bx dk"><b>процессор</b><span>единицы ядер, тысячи нарядов на кадр</span></div>
+        <div class="bx dk"><b>плантация, смена первая</b><span>миллионы вершин, работа простая и одинаковая</span></div>
+        <div class="bx dk"><b>плантация, смена вторая</b><span>сотни миллионов пикселей в секунду, здесь уходит почти всё время</span></div>
+      </div>
+      <div class="cap">Схема не менялась с середины девяностых. Менялось одно: сначала каждый шаг был зашит в кремний намертво, потом работникам разрешили выполнять программу. Всё, что слева от растеризации, считает геометрию. Всё, что справа, красит. Лекция идёт по схеме слева направо, а потом выходит за её край.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s4">
+  <div class="bgimg"><img src="assets/ch_why.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">1 · Зачем плантация</div>
+    <h1>Четыре профессора против двадцати тысяч неграмотных</h1>
+    <p class="lead">Процессор умеет всё, но у него мало рук. Картинка требует не ума, а рук: одну и ту же простую операцию надо повторить полмиллиарда раз в секунду. Эта глава про арифметику, после которой становится понятно, почему для картинки пришлось строить отдельную машину с другой философией.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s5">
+  <div class="content">
+    <div class="kicker">1 · Зачем плантация · арифметика</div>
+    <h2>Полмиллиарда пикселей в секунду, и каждому своя задача</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Поле.</b> Экран 4K - это 3840 на 2160, то есть 8 294 400 пикселей. При 60 кадрах в секунду выходит 498 миллионов пикселей в секунду. При 144 кадрах - 1,19 миллиарда.</li>
+          <li><b>Перекрытие.</b> Пиксель красят не один раз. Стена за персонажем, персонаж, дым перед ним, интерфейс поверх. В среднем каждый пиксель закрашивается два-четыре раза за кадр, плюс отдельные проходы для теней и постобработки.</li>
+          <li><b>Цена одного пикселя.</b> Прочитать несколько текстур, посчитать свет от нескольких ламп, проверить тень. Это от сотен до тысяч арифметических операций. Итог: порядка триллиона операций в секунду только на закраску.</li>
+          <li><b>Что с этим может процессор.</b> Шестнадцать ядер, каждое с векторными командами, дают десятки миллиардов таких операций в секунду. Не хватает в десятки раз, и это без учёта того, что процессору ещё считать саму игру.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">сколько пикселей в секунду нужно выдать</div>
+          <div class="row"><div class="bx dk"><b>1080p · 60</b><span>124 млн</span></div><div class="bx dk"><b>1440p · 60</b><span>221 млн</span></div><div class="bx"><b>4K · 60</b><span>498 млн</span></div><div class="bx cy"><b>4K · 144</b><span>1,19 млрд</span></div><div class="bx am"><b>4K · 240</b><span>1,99 млрд</span></div></div>
+          <div class="cap">Это только готовые пиксели. С перекрытием и служебными проходами умножайте на три-пять.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Главное свойство задачи.</b> Пиксель номер 4 000 000 никак не зависит от пикселя номер 4 000 001. Их можно считать одновременно, в любом порядке, разными исполнителями. Такие задачи называют «до неприличия параллельными». Плантация возможна только потому, что картинка устроена именно так.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s6">
+  <div class="content">
+    <div class="kicker">1 · Зачем плантация · две философии</div>
+    <h2>Процессор и видеокарта: на что потрачены транзисторы</h2>
+    <table class="t" style="font-size:14px">
+      <tr><th></th><th>Процессор: профессора</th><th>Видеокарта: плантация</th></tr>
+      <tr><td>Исполнителей</td><td class="d">8-24 ядра</td><td class="d">тысячи: 16 384 у RTX 4090, 21 760 у RTX 5090</td></tr>
+      <tr><td>На что ушёл кремний</td><td class="d">предсказание ветвлений, выполнение не по порядку, большие кэши: до 90% ядра - не арифметика, а «ум»</td><td class="d">арифметика и память под регистры: ума почти нет, зато много рук</td></tr>
+      <tr><td>Цель</td><td class="d">выполнить одну задачу как можно скорее</td><td class="d">выполнить как можно больше одинаковых задач за секунду</td></tr>
+      <tr><td>Ветвление «если»</td><td class="d">угадывает наперёд и угадывает в 95-99% случаев</td><td class="d">не любит: бригада обязана идти в ногу (глава 6)</td></tr>
+      <tr><td>Один исполнитель в одиночку</td><td class="d">очень быстр</td><td class="d">в разы медленнее ядра процессора</td></tr>
+      <tr><td>Идеальная работа</td><td class="d">логика игры, физика, сеть, компиляция</td><td class="d">одна формула на миллион независимых элементов</td></tr>
+    </table>
+    <div class="cols" style="margin-top:14px">
+      <div class="note"><b>Закон плантации.</b> Скорость определяется не самым умным работником, а количеством работников и тем, как быстро им подвозят материал. Поэтому у видеокарты своя память, своя шина и свой надсмотрщик.</div>
+      <div class="note gold"><b>Закон Амдала как оговорка.</b> Если 5% кадра нельзя распараллелить, то хоть миллион работников ускорит кадр максимум в 20 раз. Эти 5% и есть процессор, который раздаёт наряды. Отсюда вечное «видеокарта простаивает, упёрлись в процессор».</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s7">
+  <div class="bgimg"><img src="assets/ch_history.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась</div>
+    <h1>Чайник, кабель-петля и ужин в «Денниз»</h1>
+    <p class="lead">Всё, что делает сегодняшняя видеокарта, придумано в одном университете за десять лет, когда железа для этого ещё не было. Потом двадцать лет это стоило как квартира. Потом за 300 долларов в компьютер вставили плату, которая умела только одно, и за четыре года похоронила всех, кто умел многое.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s8">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась · Юта</div>
+    <h2>Университет Юты, 1968-1978: учебник написан до появления железа</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_teapot.png" alt=""><div class="pcap">Чайник Юты, 1975. Мартин Ньюэлл оцифровал собственный заварочный чайник фирмы «Мелитта»: 32 куска поверхности, 306 опорных точек. Полвека он остаётся стандартной тестовой моделью.</div></div>
+      <div>
+        <table class="pt">
+          <tr><th>Год</th><th>Что придумано</th><th>Кто</th></tr>
+          <tr><td>1963</td><td>Sketchpad: первое рисование на экране световым пером</td><td class="d">Айвен Сазерленд, МТИ; с 1968 в Юте</td></tr>
+          <tr><td>1971</td><td>плавная закраска: цвет считается в вершинах и растягивается по грани</td><td class="d">Анри Гуро</td></tr>
+          <tr><td>1974</td><td>буфер глубины и наложение текстуры на поверхность</td><td class="d">Эд Кэтмелл, будущий президент «Пиксар»</td></tr>
+          <tr><td>1975</td><td>свет считается в каждом пикселе, появляется блик</td><td class="d">Буй Тыонг Фонг</td></tr>
+          <tr><td>1975</td><td>чайник</td><td class="d">Мартин Ньюэлл</td></tr>
+          <tr><td>1978</td><td>рельеф без геометрии: бугры рисуются светом</td><td class="d">Джим Блинн</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:10px"><b>Что важно.</b> Одна кафедра, десять лет, и почти каждый термин сегодняшних настроек графики уже есть. Картинка 512 на 512 тогда считалась минутами и часами. Алгоритмы ждали железо четверть века, и когда оно пришло, придумывать было нечего: оставалось зашить готовое в кремний.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s9">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась · от станции к плате</div>
+    <h2>1981-1997: от рабочей станции за 50 тысяч до платы за 300 долларов</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Geometry Engine, 1981.</b> Джим Кларк в Стэнфорде делает микросхему, которая умножает вершины на матрицы. Через год он основывает Silicon Graphics. Её станции рисуют динозавров «Парка юрского периода» и стоят десятки тысяч долларов. Отсюда же выходит OpenGL (1992).</li>
+          <li><b>Игры без ускорителя.</b> Doom (1993) и Quake (1996) рисует процессор. Кармак выжимает из Pentium всё: 320 на 200, никакой фильтрации текстур, каждое деление на счету.</li>
+          <li><b>Voodoo Graphics, 1996.</b> Фирма 3dfx, основанная выходцами из Silicon Graphics, выпускает плату за 299 долларов. Она не умеет 2D вообще: её включают коротким кабелем-петлёй между обычной видеокартой и монитором. 4 мегабайта памяти, 640 на 480, зато сглаженные текстуры и 30 кадров там, где процессор давал 15.</li>
+          <li><b>GLQuake, январь 1997.</b> Одна и та же игра с платой и без выглядит как две разные эпохи. После этого вопрос «нужен ли ускоритель» больше не задают.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">что делала плата Voodoo и чего не делала</div>
+          <div class="row"><div class="bx dk"><b>процессор</b><span>вся геометрия: матрицы, свет, отсечение</span></div><div class="arr">→</div><div class="bx cy"><b>Voodoo</b><span>только закраска готовых треугольников</span></div></div>
+          <div class="cap">Первая плантация была маленькой и умела одно: красить. Треугольники ей привозили уже расставленными по экрану.</div>
+        </div>
+        <div class="note" style="margin-top:14px"><b>Почему победила узкая плата.</b> Конкуренты делали комбайны «2D, 3D и видео» и всё делали средне. 3dfx потратила весь кремний на единственную операцию, которая съедала время: закраску пикселя с текстурой. Это первый урок плантации: специализация бьёт универсальность, если работа одна и её очень много.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s10">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась · Nvidia</div>
+    <h2>Фирма, которая начала с того, что поставила не на треугольник</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>1993-1995. Ошибка</h3>
+        <p>Дженсен Хуанг, Крис Малаховски и Кёртис Прим придумывают фирму за столиком закусочной «Денниз» в Сан-Хосе. Первый чип NV1 (1995) рисует не треугольники, а кривые поверхности второго порядка: формально красивее и экономнее.</p>
+        <p>В том же году Microsoft выпускает DirectX, и в нём единственный примитив - треугольник. NV1 оказывается несовместим со всем рынком сразу. Фирма сокращает больше половины людей.</p>
+      </div>
+      <div class="card">
+        <h3>1997-1999. Исправление</h3>
+        <p>RIVA 128 (1997) рисует треугольники, как все, и продаётся миллионом штук за четыре месяца. GeForce 256 (1999) впервые забирает у процессора геометрию: умножение вершин и расчёт света переезжают на плату.</p>
+        <p>17 миллионов транзисторов, заявленные 10 миллионов треугольников в секунду. Для этого чипа отдел маркетинга придумывает слово GPU.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">2000-2006. Двое выживших</h3>
+        <p>В декабре 2000 3dfx продаёт Nvidia патенты и бренд и закрывается: опоздала с геометрией на плате и поссорилась с производителями карт. Из трёх десятков фирм девяностых остаются Nvidia и канадская ATI.</p>
+        <p>В 2006 ATI за 5,4 миллиарда долларов покупает AMD. С тех пор игроков двое, и только в 2022 к ним возвращается Intel.</p>
+      </div>
+    </div>
+    <div class="note gold" style="margin-top:12px"><b>Мораль NV1.</b> Лучший примитив - не самый красивый, а тот, на который договорились все. Почему договорились именно на треугольнике, разбирает следующая глава.</div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s11">
+  <div class="bgimg"><img src="assets/ch_silicon.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">3 · Что внутри</div>
+    <h1>Плита мощностью с чайник и площадью с почтовую марку</h1>
+    <p class="lead">Снимем кожух. Под тремя вентиляторами и килограммом меди лежит плата, на которой всего четыре важные вещи: кристалл, память вокруг него, блок питания и разъёмы. Глава про то, зачем каждая из них, почему память припаяна вплотную, откуда берётся ток в пятьсот ампер и сколько таких кристаллов получается из одной кремниевой пластины.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s12">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · плата</div>
+    <h2>Анатомия платы: четыре зоны и зачем каждая</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_board.png" alt=""><div class="pcap">Плата без охлаждения. В центре кристалл, вокруг кольцом память, сбоку ряд катушек питания, внизу золотая гребёнка разъёма.</div></div>
+      <div>
+        <table class="pt">
+          <tr><th>Зона</th><th>Что делает</th><th>Число для масштаба</th></tr>
+          <tr><td>Кристалл</td><td>вся плантация целиком: работники, растеризатор, блоки текстур, кодировщик видео, выводы на монитор</td><td class="d">RTX 5090: 750 мм², 92 млрд транзисторов</td></tr>
+          <tr><td>Память</td><td>отдельные микросхемы кольцом вокруг кристалла, каждая на расстоянии пары сантиметров</td><td class="d">16 микросхем по 2 ГБ</td></tr>
+          <tr><td>Питание</td><td>понижает 12 вольт до одного вольта, который нужен транзисторам</td><td class="d">два-три десятка фаз</td></tr>
+          <tr><td>Слот PCIe x16</td><td>дорога к процессору: по ней приезжают наряды и материал</td><td class="d">до 32-64 ГБ/с и 75 Вт питания</td></tr>
+          <tr><td>Разъём питания</td><td>всё, что не даёт слот</td><td class="d">до 600 Вт по одному кабелю</td></tr>
+          <tr><td>Видеовыходы</td><td>готовый кадр уходит на монитор</td><td class="d">DisplayPort и HDMI</td></tr>
+          <tr><td>Микросхема BIOS</td><td>таблицы частот, напряжений и кривая вентиляторов</td><td class="d">1-2 мегабайта</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:10px"><b>Что бросается в глаза.</b> Память стоит вплотную к кристаллу, со всех сторон и на равном расстоянии. Это не красота разводки, а главное свойство видеопамяти. К нему вернёмся в главе 9.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s13">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · кристалл</div>
+    <h2>Внутри кристалла: бараки по 128 работников и общие цеха</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Барак.</b> Работники не разбросаны поодиночке. Они собраны в одинаковые блоки, у Nvidia это потоковые мультипроцессоры. В каждом блоке 128 арифметических ядер, свой планировщик, свои регистры, свой небольшой кэш и свои блоки чтения текстур.</li>
+          <li><b>Счёт.</b> RTX 4090: 128 блоков по 128 ядер, итого 16 384. RTX 5090: 170 блоков, итого 21 760. «Больше ядер» означает просто больше одинаковых бараков на большем куске кремния.</li>
+          <li><b>Цеха, которые не программируются.</b> Растеризатор, проверка глубины, смешивание цветов, распаковка сжатых текстур с фильтрацией. У 4090 это 512 текстурных блоков и 176 блоков вывода. Они зашиты намертво, как в девяностых, потому что работа всегда одна и та же.</li>
+          <li><b>Пристройки.</b> Блоки пересечения луча с коробкой и треугольником (глава 11), матричные ускорители для нейросетей, кодировщик и декодер видео, контроллер мониторов.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">один барак</div>
+          <div class="row"><div class="bx dk"><b>планировщик</b><span>кому какая бригада</span></div><div class="bx cy"><b>128 ядер</b><span>сложить, умножить, сравнить</span></div><div class="bx"><b>регистры</b><span>личные числа каждого работника</span></div><div class="bx"><b>текстурные блоки</b><span>прочитать и сгладить</span></div></div>
+          <div class="band" style="margin-top:10px">общее на весь кристалл</div>
+          <div class="row"><div class="bx am"><b>растеризатор</b><span>треугольник в пиксели</span></div><div class="bx am"><b>блоки вывода</b><span>глубина и смешивание</span></div><div class="bx dk"><b>общий кэш</b><span>десятки мегабайт</span></div><div class="bx dk"><b>контроллер памяти</b><span>дорога к складу</span></div></div>
+          <div class="cap">Программируемое и зашитое живут рядом. Гибкость дорога по кремнию, поэтому всё, что не меняется от игры к игре, оставили жёсткой схемой.</div>
+        </div>
+        <div class="note" style="margin-top:12px"><b>Почему не одно большое ядро.</b> Одинаковые блоки проще проектировать, проверять и масштабировать. Младшая карта серии - это тот же барак, повторённый меньшее число раз.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s14">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · питание и тепло</div>
+    <h2>Пятьсот ампер и плотность тепла в девять раз выше конфорки</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Откуда ток.</b> Блок питания даёт 12 вольт. Транзисторам нужен примерно один вольт. Мощность та же, значит ток вырастает в двенадцать раз: при 575 ваттах это около 500 ампер. Для сравнения, стартер легкового автомобиля берёт 200-400 ампер, и на несколько секунд.</li>
+          <li><b>Зачем десятки фаз.</b> Один преобразователь такой ток не выдержит. Его делят между двадцатью-тридцатью одинаковыми каналами, которые работают по очереди. Катушки и чёрные квадратики справа от кристалла - это они. Запаздывание на микросекунды при резком скачке нагрузки даёт просадку напряжения и вылет драйвера.</li>
+          <li><b>Плотность тепла.</b> 575 ватт с 7,5 квадратных сантиметров - это около 77 ватт на квадратный сантиметр. Электрическая конфорка даёт около 8. Отсюда испарительная камера, килограмм рёбер и три вентилятора: задача не «остудить», а успеть унести.</li>
+          <li><b>Что будет, если не успеть.</b> При 85-90 градусах карта сама снижает частоту. Работники те же, смена идёт медленнее.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Откуда берётся питание</th><th>Сколько</th></tr>
+          <tr><td>слот на материнской плате</td><td class="d">до 75 Вт</td></tr>
+          <tr><td>разъём на 6 контактов</td><td class="d">ещё 75 Вт</td></tr>
+          <tr><td>разъём на 8 контактов</td><td class="d">ещё 150 Вт</td></tr>
+          <tr><td>новый разъём на 16 контактов</td><td class="d">до 600 Вт одним кабелем</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Про плавящиеся разъёмы.</b> 600 ватт при 12 вольтах - это 50 ампер через шесть тонких контактов, больше 8 ампер на каждый. Если один контакт сел неплотно, его ток забирают соседи и перегреваются. С 2022 года это самая известная неисправность старших карт, и разъём уже один раз переделывали.</div>
+        <div class="note" style="margin-top:10px"><b>Куда уходит энергия.</b> Вся, до последнего ватта, в тепло. Видеокарта - это обогреватель, который по дороге рисует картинку.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s15">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · производство</div>
+    <h2>Семьдесят кристаллов с пластины: почему старшая карта стоит как компьютер</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Пластина.</b> Кремниевый диск диаметром 300 миллиметров, площадь около 70 тысяч квадратных миллиметров. Кристалл старшей карты занимает 750. С учётом круглого края на пластину помещается около семидесяти штук. Кристаллов телефонного процессора на ту же пластину встало бы шестьсот.</li>
+          <li><b>Брак.</b> Дефекты рассыпаны по пластине случайно. Чем больше кристалл, тем выше шанс, что хотя бы один попадёт на него. У маленьких чипов годных 90%, у гигантов заметно меньше.</li>
+          <li><b>Что делают с подбитыми.</b> Барак с дефектом отключают, и кристалл продают как модель рангом ниже. Одинаковые блоки хороши ещё и этим: плантация остаётся плантацией, даже если часть бараков сгорела на заводе.</li>
+          <li><b>Кто делает.</b> И Nvidia, и AMD свои кристаллы не производят. Обе заказывают их на Тайване у одной компании, TSMC. Вся мировая графика и почти весь ИИ проходят через одни и те же заводы на одном острове.</li>
+        </ul>
+        <div class="note gold"><b>Экономика размера.</b> Удвоить кристалл - это больше чем удвоить цену: вдвое меньше штук с пластины и ещё меньшая доля годных. Поэтому рост плантации последние годы идёт через цену, а не только через техпроцесс.</div>
+      </div>
+      <div class="pimg"><img src="assets/p_fabric.png" alt=""><div class="pcap">Пластина с готовыми кристаллами. Каждый прямоугольник - будущий чип. Неполные по краям уходят в отходы.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s16">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · рост</div>
+    <h2>Четверть века: транзисторов в 5400 раз больше, ватт в 20 раз</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_card.png" alt=""><div class="pcap">Карта конца девяностых и карта середины двадцатых. Первая грелась как лампочка ночника, вторая как чайник.</div></div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Карта</th><th>Год</th><th>Транзисторов</th><th>Техпроцесс</th><th>Память</th><th>Мощность</th></tr>
+          <tr><td>GeForce 256</td><td class="d">1999</td><td class="d">17 млн</td><td class="d">220 нм</td><td class="d">32 МБ</td><td class="d">от слота</td></tr>
+          <tr><td>GeForce 8800 GTX</td><td class="d">2006</td><td class="d">681 млн</td><td class="d">90 нм</td><td class="d">768 МБ</td><td class="d">около 150 Вт</td></tr>
+          <tr><td>GeForce GTX 1080</td><td class="d">2016</td><td class="d">7,2 млрд</td><td class="d">16 нм</td><td class="d">8 ГБ</td><td class="d">180 Вт</td></tr>
+          <tr><td>GeForce RTX 4090</td><td class="d">2022</td><td class="d">76,3 млрд</td><td class="d">5 нм</td><td class="d">24 ГБ</td><td class="d">450 Вт</td></tr>
+          <tr><td>GeForce RTX 5090</td><td class="d">2025</td><td class="d">92,2 млрд</td><td class="d">5 нм</td><td class="d">32 ГБ</td><td class="d">575 Вт</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Что видно в таблице.</b> Память выросла в тысячу раз, транзисторы в пять с лишним тысяч. Между двумя последними строками техпроцесс не сменился: рост получен площадью кристалла и ваттами.</li>
+          <li><b>Число работников.</b> У 8800 GTX их было 128. У 5090 их 21 760. Их стало больше в 170 раз, а транзисторов в 135: работник не поумнел, его просто размножили.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s17">
+  <div class="bgimg"><img src="assets/ch_triangle.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">4 · Треугольник</div>
+    <h1>Самая глупая фигура, которую невозможно испортить</h1>
+    <p class="lead">Мир в игре не состоит из стен, лиц и листьев. Он состоит из треугольников, и больше ни из чего. Лицо героя - это сто тысяч треугольников. Гора на горизонте - тоже. Глава про то, почему из всех фигур выбрали эту, что лежит в её углах и как три числа превращаются в точку на экране.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s18">
+  <div class="content">
+    <div class="kicker">4 · Треугольник · почему он</div>
+    <h2>Три причины, по которым плантация выращивает только треугольники</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>1. Всегда плоский</h3>
+        <p>Через три точки всегда проходит ровно одна плоскость. Четыре точки уже могут образовать «пропеллер»: согнутый четырёхугольник, у которого непонятно, где поверхность.</p>
+        <p>Треугольник нельзя согнуть, как ни двигай вершины. Работнику не нужно проверять, годная ли ему досталась фигура: негодных не бывает.</p>
+      </div>
+      <div class="card">
+        <h3>2. Всегда выпуклый</h3>
+        <p>У треугольника нет вмятин и дыр. Вопрос «пиксель внутри или снаружи» решается тремя одинаковыми проверками, по одной на сторону.</p>
+        <p>Любую строку экрана он пересекает не больше чем одним отрезком. Это значит, что закраску можно делать тупо и одинаково для всех, без особых случаев.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">3. Всё внутри - среднее из трёх</h3>
+        <p>Любая точка внутри - это смесь трёх вершин с тремя весами, и веса в сумме дают единицу. Цвет, глубина, координата текстуры в любой точке считаются одной формулой из трёх значений в углах.</p>
+        <p>Задал в вершинах - получил везде. Никакая другая фигура не даёт такой простой и однозначной интерполяции.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>А кривые?</b> Шар из треугольников - это гранёный шар. Лечится количеством: когда треугольник становится меньше пикселя, гранёность исчезает. Проще нарезать мельче, чем учить плантацию второй фигуре.</div>
+      <div class="note gold"><b>Экономика.</b> Одна фигура - одна схема в кремнии, один формат данных, один язык для всех игр и всех карт. Поэтому NV1 с её красивыми кривыми проиграла некрасивому треугольнику.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s19">
+  <div class="content">
+    <div class="kicker">4 · Треугольник · сетка</div>
+    <h2>Что лежит в вершине и сколько их привозят на поле</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Вершина - это не только точка.</b> Позиция (три числа), нормаль (куда смотрит поверхность, ещё три), координаты текстуры (два), часто касательная и цвет. Итого 32-48 байт на вершину.</li>
+          <li><b>Сетка.</b> Соседние треугольники делят вершины. Поэтому хранят два списка: вершины и тройки номеров. В хорошей сетке вершин примерно вдвое меньше, чем треугольников, и каждая обрабатывается один раз.</li>
+          <li><b>Память.</b> Модель героя на 100 тысяч треугольников - это около 2-3 мегабайт геометрии. Текстуры для неё же займут в десятки раз больше.</li>
+          <li><b>Nanite, 2020.</b> В демонстрации движка Unreal Engine 5 каждая статуя состояла из 33 миллионов треугольников, вся сцена - из 16 с лишним миллиардов. Движок на лету выбирал из них примерно по одному треугольнику на пиксель экрана, то есть около 20 миллионов на кадр.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что</th><th>Год</th><th>Треугольников</th></tr>
+          <tr><td>чайник Юты в обычной нарезке</td><td class="d">1975</td><td class="d">около 1 000</td></tr>
+          <tr><td>герой игры эпохи первой PlayStation</td><td class="d">1996</td><td class="d">300-600</td></tr>
+          <tr><td>герой игры начала нулевых</td><td class="d">2001</td><td class="d">3-5 тыс.</td></tr>
+          <tr><td>герой игры десятых</td><td class="d">2013</td><td class="d">30-60 тыс.</td></tr>
+          <tr><td>герой современной игры</td><td class="d">2023</td><td class="d">100-300 тыс.</td></tr>
+          <tr><td>весь кадр современной игры</td><td class="d">2023</td><td class="d">5-20 млн</td></tr>
+          <tr><td>пикселей на экране 4K</td><td class="d"></td><td class="d">8,3 млн</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Предел виден.</b> Последние две строки сравнялись. Треугольник меньше пикселя ничего не добавляет к картинке, но стоит работы. Геометрия упёрлась не в железо, а в экран.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s20">
+  <div class="content">
+    <div class="kicker">4 · Треугольник · первая смена</div>
+    <h2>Путь вершины: четыре умножения, одно деление</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_camera.png" alt=""><div class="pcap">Пирамида видимости. Всё, что попало в усечённую пирамиду перед камерой, сжимается в куб со стороной от -1 до 1. Что не попало - отрезается.</div></div>
+      <div>
+        <table class="pt">
+          <tr><th>Шаг</th><th>Что происходит</th><th>Чем</th></tr>
+          <tr><td>Мир</td><td>модель ставят на место в сцене: сдвиг, поворот, масштаб</td><td class="d">матрица модели 4 на 4</td></tr>
+          <tr><td>Камера</td><td>всю сцену двигают так, чтобы камера оказалась в нуле и смотрела вдоль оси</td><td class="d">матрица вида</td></tr>
+          <tr><td>Проекция</td><td>пирамиду видимости сжимают в куб, дальнее становится мелким</td><td class="d">матрица проекции</td></tr>
+          <tr><td>Деление</td><td>три координаты делят на четвёртую: это и есть перспектива</td><td class="d">одно деление на вершину</td></tr>
+          <tr><td>Экран</td><td>куб растягивают до размеров окна в пикселях</td><td class="d">умножение и сдвиг</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Зачем четвёртая координата.</b> Сдвиг нельзя записать матрицей 3 на 3, а матрицей 4 на 4 можно. Тогда сдвиг, поворот, масштаб и перспектива становятся одной операцией, и три матрицы заранее перемножаются в одну. Работнику остаётся 16 умножений и 12 сложений на вершину.</li>
+          <li><b>Почему это работа для плантации.</b> Вершина номер 5 не зависит от вершины номер 6. Матрица одна на всю модель. Миллион вершин - миллион одинаковых умножений.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s21">
+  <div class="content">
+    <div class="kicker">4 · Треугольник · отсев</div>
+    <h2>Главный способ рисовать быстро - не рисовать</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Спиной к камере.</b> У закрытой модели половина треугольников смотрит от зрителя. Их видно по порядку обхода вершин: на экране он получается против часовой стрелки вместо «по часовой». Одна проверка знака, и половина геометрии выброшена до закраски.</li>
+          <li><b>Вне пирамиды.</b> Что за спиной камеры и за краем экрана, отбрасывает ещё процессор, целыми объектами по их ограничивающим коробкам. Треугольники, пересекающие край, обрезаются и превращаются в один-два новых.</li>
+          <li><b>За стеной.</b> Объект полностью закрыт другим. Движок проверяет это заранее по грубой картине глубины с прошлого кадра и не отправляет объект на плантацию вообще.</li>
+          <li><b>Далеко.</b> Для дальнего объекта берут упрощённую копию: 100 тысяч треугольников вблизи, 10 тысяч на средней дистанции, 500 на горизонте. Это уровни детализации, и их переключение - тот самый «скачок», который иногда видно глазом.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">сколько доходит до закраски в типичной сцене</div>
+          <div class="row"><div class="bx dk"><b>в сцене</b><span>сотни миллионов</span></div><div class="arr">→</div><div class="bx"><b>в пирамиде и не за стеной</b><span>десятки миллионов</span></div><div class="arr">→</div><div class="bx cy"><b>после уровней детализации</b><span>5-20 млн</span></div><div class="arr">→</div><div class="bx am"><b>лицом к камере</b><span>половина</span></div></div>
+          <div class="cap">Порядки величин для большой игры с открытым миром. Точные числа зависят от движка и сцены.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Кто здесь работает.</b> Первые три фильтра - это плантатор и надсмотрщик, то есть движок и процессор. Плантация слишком глупа, чтобы решать, что ей не нужно. Зато она очень быстро делает то, что ей всё-таки привезли.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s22">
+  <div class="bgimg"><img src="assets/ch_raster.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">5 · Растеризация</div>
+    <h1>Три проверки на пиксель, и так восемь миллионов раз</h1>
+    <p class="lead">Треугольник расставлен на экране. Теперь надо решить, какие квадратики поля он накрыл. Это и есть растеризация: самый старый, самый тупой и самый быстрый шаг конвейера. Здесь плантация впервые разворачивается в полную ширину, и здесь же появляется проблема, кто кого загораживает.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s23">
+  <div class="content">
+    <div class="kicker">5 · Растеризация · внутри или снаружи</div>
+    <h2>Функция ребра: один вопрос, заданный трижды</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Идея.</b> Сторона треугольника - это прямая, она делит экран на две половины. Для любого пикселя можно посчитать число: положительное с одной стороны, отрицательное с другой, ноль на самой прямой. Это два умножения и одно вычитание.</li>
+          <li><b>Проверка.</b> Пиксель внутри треугольника, если он с правильной стороны от всех трёх прямых сразу. Три числа, три знака. Все положительные - красим.</li>
+          <li><b>Почему это работа для плантации.</b> Хуан Пинеда в 1988 году заметил, что каждый пиксель проверяется независимо. Не нужно идти по строкам и помнить, где была граница. Берём прямоугольник вокруг треугольника и проверяем все его пиксели разом.</li>
+          <li><b>Общая граница.</b> Два соседних треугольника делят сторону. Пиксель точно на ней должен достаться ровно одному: иначе будет дырка или двойная закраска. Правило простое и одинаковое у всех карт: верхняя и левая стороны «свои», остальные «чужие».</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">что делает растеризатор с одним треугольником</div>
+          <div class="row"><div class="bx dk"><b>прямоугольник</b><span>обвести треугольник рамкой по сетке пикселей</span></div><div class="arr">→</div><div class="bx"><b>грубо</b><span>плитки 8 на 8: целиком внутри, целиком снаружи или на границе</span></div><div class="arr">→</div><div class="bx cy"><b>точно</b><span>в граничных плитках три знака на каждый пиксель</span></div></div>
+          <div class="cap">Плитки, которые целиком снаружи, выбрасываются одной проверкой. Целиком внутри - принимаются одной. Считать попиксельно приходится только кромку.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Побочный подарок.</b> Три числа из проверки, если их поделить на сумму, - это и есть три веса вершин для этого пикселя. Проверка «внутри ли» бесплатно выдаёт всё нужное для интерполяции. Об этом следующий слайд.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s24">
+  <div class="content">
+    <div class="kicker">5 · Растеризация · интерполяция</div>
+    <h2>Три веса на пиксель и ошибка, которой болела первая PlayStation</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Веса.</b> Для каждого пикселя есть три числа от нуля до единицы: насколько он близок к первой, второй и третьей вершине. В вершине вес единица, на противоположной стороне ноль. Их называют барицентрическими координатами.</li>
+          <li><b>Что ими смешивают.</b> Всё, что задано в вершинах: глубину, нормаль, координаты текстуры, цвет. Одна формула, три умножения и два сложения на каждую величину.</li>
+          <li><b>Подвох перспективы.</b> На экране середина стороны - это не середина в пространстве: дальняя половина сжата. Если смешивать просто по экранным весам, текстура на наклонной стене поплывёт и сломается по диагонали.</li>
+          <li><b>Лечение.</b> Каждую величину заранее делят на расстояние вершины, смешивают, а потом делят обратно. Одно лишнее деление на пиксель.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что не делала PlayStation 1994 года</th><th>Что видел игрок</th></tr>
+          <tr><td>не исправляла перспективу в текстурах</td><td class="d">текстуры «плывут» и ломаются на крупных гранях вблизи</td></tr>
+          <tr><td>не имела буфера глубины</td><td class="d">треугольники сортируются целиком и иногда перескакивают друг через друга</td></tr>
+          <tr><td>ставила вершины только в целые пиксели</td><td class="d">модели мелко дрожат при движении камеры</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Не глупость, а бюджет.</b> Деление на каждый пиксель в 1994 году стоило слишком дорого, и инженеры сознательно выбросили три операции из конвейера. То, что сегодня продают как «стиль ретро», - это список сэкономленных транзисторов.</div>
+        <div class="note" style="margin-top:10px"><b>Сколько деления сегодня.</b> Одно на пиксель и одно на вершину. При полумиллиарде пикселей в секунду это полмиллиарда делений, и никто их не замечает.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s25">
+  <div class="content">
+    <div class="kicker">5 · Растеризация · кто ближе</div>
+    <h2>Буфер глубины: память на каждый пиксель вместо сортировки</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_zbuffer.png" alt=""><div class="pcap">Картина глубины: чем светлее, тем ближе. Такая же картина, только числами, лежит в памяти рядом с цветным кадром.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Задача.</b> Треугольники приходят в произвольном порядке. Дальняя стена может прийти после ближнего героя и закрасить его.</li>
+          <li><b>Решение 1974 года.</b> Эд Кэтмелл в Юте и независимо Вольфганг Штрассер в Берлине предложили одно и то же: завести второй холст того же размера и хранить в нём расстояние до уже нарисованного. Новый пиксель сравнивают со старым. Ближе - рисуем и запоминаем новую глубину. Дальше - выбрасываем.</li>
+          <li><b>Цена.</b> 4 байта на пиксель, 33 мегабайта на экран 4K. В 1974 это стоило дороже всего компьютера, и идею двадцать лет считали расточительной. Потом память подешевела, и сортировать перестали.</li>
+          <li><b>Ранняя проверка.</b> Если глубину сравнить до закраски, а не после, работник не тратит время на пиксель, которого всё равно не будет видно. Поэтому непрозрачное рисуют от ближнего к дальнему, а иногда сначала весь кадр прогоняют только на глубину, без цвета.</li>
+          <li><b>Мерцающие полосы.</b> Две поверхности почти на одной глубине: точности не хватает, и побеждает то одна, то другая. Плакат на стене, дорога на земле. Лечится сдвигом и умной раскладкой точности.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s26">
+  <div class="content">
+    <div class="kicker">5 · Растеризация · лесенки</div>
+    <h2>Пиксель или весь, или никак: откуда лесенки и чем их лечат</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Причина.</b> Проверка «внутри или снаружи» делается в одной точке, в центре пикселя. Край треугольника проходит наискось, а ответ бинарный. Получается ступенька, и при движении она ползёт и мерцает.</li>
+          <li><b>В лоб.</b> Нарисовать кадр вчетверо больше и уменьшить. Работает идеально и стоит вчетверо дороже.</li>
+          <li><b>Хитрее.</b> Проверять покрытие в четырёх точках пикселя, а цвет считать один раз. Край сглаживается, середина треугольника стоит как раньше. Двадцать лет это был стандарт.</li>
+          <li><b>Через время.</b> Каждый кадр сдвигать сетку на долю пикселя и смешивать с прошлыми кадрами. Почти бесплатно, сглаживает всё, включая мерцание бликов, но мылит картинку и оставляет шлейфы за движущимся.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Способ</th><th>Точек на пиксель</th><th>Цена</th><th>Слабое место</th></tr>
+          <tr><td>без сглаживания</td><td class="d">1</td><td class="d">1×</td><td class="d">лесенки и мерцание</td></tr>
+          <tr><td>рендер с запасом</td><td class="d">4</td><td class="d">4×</td><td class="d">цена</td></tr>
+          <tr><td>много точек покрытия</td><td class="d">4, цвет 1</td><td class="d">1,2-1,5×</td><td class="d">не видит блики и прозрачность</td></tr>
+          <tr><td>сглаживание во времени</td><td class="d">1, плюс история</td><td class="d">около 1,05×</td><td class="d">мыло и шлейфы</td></tr>
+          <tr><td>нейросеть по истории кадров</td><td class="d">меньше 1</td><td class="d">меньше 1×</td><td class="d">глава 11</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Куда всё пришло.</b> Последняя строка выглядит как опечатка, но это правда: современные игры рисуют меньше пикселей, чем есть на экране, и достраивают остальное по прошлым кадрам. Сглаживание и увеличение картинки слились в одну операцию.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s27">
+  <div class="bgimg"><img src="assets/ch_shader.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">6 · Шейдеры и бригады</div>
+    <h1>Одна программа на всех, и все идут в ногу</h1>
+    <p class="lead">До 2001 года работники умели ровно то, что в них зашили на заводе. Потом им разрешили выполнять маленькую программу, и картинка перестала зависеть от того, что предусмотрел инженер. Глава про то, что такое шейдер, почему работники ходят строем по тридцать два и во что на плантации обходится слово «если».</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s28">
+  <div class="content">
+    <div class="kicker">6 · Шейдеры и бригады · программа</div>
+    <h2>Шейдер: инструкция на одного, выданная миллионам</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что это.</b> Короткая программа, которая описывает судьбу одного элемента. Вершинный шейдер получает одну вершину и говорит, где она на экране. Пиксельный получает один пиксель и говорит, какого он цвета. Про соседей программа ничего не знает и знать не может.</li>
+          <li><b>Кто пишет.</b> Программист графики или художник в редакторе узлов. Язык похож на Си с векторами и матрицами. Перед запуском драйвер переводит его в команды конкретного кристалла.</li>
+          <li><b>Почему слово странное.</b> «Шейдер» значит «затенитель»: в восьмидесятых в «Пиксар» так назвали программы, которые считали свет на поверхности. Сегодня шейдером зовут любую программу на видеокарте, хоть она считает волосы, хоть нейросеть.</li>
+          <li><b>Главное ограничение.</b> Работник не может спросить соседа, что у того получилось. Всё, что требует знать окружение (тени, отражения, размытие), приходится готовить отдельным проходом и привозить как готовую текстуру.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Год</th><th>Карта</th><th>Что разрешили работникам</th></tr>
+          <tr><td>до 2001</td><td class="d">все</td><td class="d">ничего: набор переключателей «туман вкл, свет вкл»</td></tr>
+          <tr><td>2001</td><td class="d">GeForce 3</td><td class="d">программа длиной около дюжины команд, без циклов</td></tr>
+          <tr><td>2002</td><td class="d">Radeon 9700</td><td class="d">под сотню команд, числа с плавающей точкой</td></tr>
+          <tr><td>2004</td><td class="d">GeForce 6</td><td class="d">ветвления и циклы</td></tr>
+          <tr><td>2006</td><td class="d">GeForce 8800</td><td class="d">единые работники: один и тот же красит пиксели и двигает вершины</td></tr>
+          <tr><td>2007</td><td class="d">CUDA</td><td class="d">любые вычисления, не только картинка</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Перелом 2006 года.</b> До него на кристалле было два сорта работников, вершинные и пиксельные, и один сорт вечно простаивал. Когда их сделали одинаковыми, плантация стала универсальным вычислителем. Через год на ней уже считали не картинку. Об этом глава 13.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s29">
+  <div class="content">
+    <div class="kicker">6 · Шейдеры и бригады · строй</div>
+    <h2>Бригада из 32: одна команда на всех, и цена слова «если»</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_warp.png" alt=""><div class="pcap">Бригада идёт строем. Тот, кому команда не подходит, не делает шаг в сторону: он стоит и ждёт, пока остальные её выполнят.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Строй.</b> Работники не получают команды поодиночке. Они собраны в бригады по 32 (у Nvidia это варп, у AMD волна по 32 или 64). Бригаде выдают одну команду, и все 32 выполняют её одновременно, каждый над своими числами. Один дешифратор команд на 32 исполнителя: вот куда делся «ум» и откуда столько рук.</li>
+          <li><b>«Если».</b> В программе развилка: пикселям в тени одно, на свету другое. В бригаде 20 теневых и 12 светлых. Строй разойтись не может. Сначала вся бригада выполняет ветку «тень», и 12 работников стоят. Потом ветку «свет», и стоят 20. Время потрачено на обе ветки.</li>
+          <li><b>Цикл.</b> Одному работнику нужно 5 повторов, другому 50. Бригада делает 50, и первый 45 раз стоит.</li>
+          <li><b>Вывод для программиста.</b> Ветвление выгодно, когда вся бригада идёт в одну сторону: соседние пиксели обычно так и делают. Если развилка зависит от шума, выгоднее посчитать обе ветки и смешать результат арифметикой.</li>
+        </ul>
+        <div class="note gold"><b>Обратная сторона профессоров.</b> Процессор тратит на предсказание развилок огромный кусок ядра. Плантация не тратит на это ничего и просто платит простоем. Поэтому код, написанный для процессора, на видеокарте часто работает медленнее, чем на процессоре.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s30">
+  <div class="content">
+    <div class="kicker">6 · Шейдеры и бригады · четвёрки</div>
+    <h2>Почему пиксели красят квадратами 2 на 2 и чем плохи мелкие треугольники</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Зачем четвёрка.</b> Чтобы выбрать, насколько мелкую копию текстуры читать (глава 7), работнику надо знать, как быстро меняются координаты текстуры от пикселя к пикселю. Сам он этого знать не может: он видит только свой пиксель. Поэтому пиксели всегда обрабатывают квадратами 2 на 2, и разность между соседями в квадрате даёт нужную скорость.</li>
+          <li><b>Помощники.</b> Если треугольник накрыл в квадрате один пиксель из четырёх, остальные три всё равно посчитают. Их результат выбросят: они нужны только ради разностей.</li>
+          <li><b>Цена.</b> Крупный треугольник: лишние пиксели только по кромке, это проценты. Треугольник размером в один пиксель: посчитано четыре, нужен один. Работа выросла вчетверо, картинка не изменилась.</li>
+          <li><b>Отсюда правило.</b> Длинные и тонкие, как иголка, треугольники и модели с детализацией «мельче пикселя» - это самый дорогой способ ничего не добавить к кадру.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">сколько пикселей посчитано и сколько из них нужно</div>
+          <div class="row"><div class="bx cy"><b>треугольник 100 пикселей</b><span>посчитано около 120, лишних 20%</span></div><div class="bx"><b>10 пикселей</b><span>посчитано около 20, лишних половина</span></div><div class="bx am"><b>1 пиксель</b><span>посчитано 4, лишних три четверти</span></div></div>
+          <div class="cap">Порядки величин: точная доля зависит от формы треугольника.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Почему Nanite пришлось писать заново.</b> Движок, который рисует по треугольнику на пиксель, не может пользоваться обычным растеризатором: тот тратил бы три четверти работы впустую. Поэтому в Unreal Engine 5 мелкие треугольники растеризует программа в вычислительном шейдере, в обход зашитого в кремний цеха. Впервые за тридцать лет.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s31">
+  <div class="bgimg"><img src="assets/ch_texture.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">7 · Текстуры</div>
+    <h1>Обои для треугольников и почему картинка в 2 мегабайта занимает 85</h1>
+    <p class="lead">Треугольник сам по себе - цветная плоскость. Кирпич, кожа, ржавчина и надпись на вывеске приезжают отдельно, картинкой, и натягиваются на геометрию. Текстуры занимают больше половины видеопамяти и почти весь объём игры на диске. Глава про то, как работник читает картинку, зачем ей уменьшенные копии, почему на плантации не бывает PNG и чем атлас лучше нарезки.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s32">
+  <div class="content">
+    <div class="kicker">7 · Текстуры · чтение</div>
+    <h2>Как работник читает картинку: от одной точки до ста двадцати восьми</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Адрес.</b> В каждой вершине записаны два числа от нуля до единицы: где эта вершина на картинке. Внутри треугольника адрес получается интерполяцией (глава 5). Пиксель экрана почти никогда не попадает точно в точку текстуры.</li>
+          <li><b>Ближайшая точка.</b> Взять ту, что ближе. Одно чтение. Вблизи текстура превращается в крупные квадраты: так выглядели игры до ускорителей.</li>
+          <li><b>Четыре соседа.</b> Взять четыре ближайшие точки и смешать по расстоянию. Квадраты превращаются в мягкое пятно. Именно это в 1996 году отличало Voodoo от процессора.</li>
+          <li><b>Под углом.</b> Пол, уходящий вдаль: один пиксель экрана накрывает на текстуре длинную полосу. Четырёх точек мало, получается мыло. Лечится чтением ряда проб вдоль полосы, до шестнадцати.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Фильтрация</th><th>Чтений на пиксель</th><th>Что видно</th></tr>
+          <tr><td>ближайшая точка</td><td class="d">1</td><td class="d">квадраты вблизи, рябь вдали</td></tr>
+          <tr><td>по четырём соседям</td><td class="d">4</td><td class="d">мягко вблизи, рябь вдали</td></tr>
+          <tr><td>между двумя копиями разного размера</td><td class="d">8</td><td class="d">нет ряби, нет видимых границ</td></tr>
+          <tr><td>с учётом угла, 16×</td><td class="d">до 128</td><td class="d">чёткий пол до горизонта</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Почему это не программа.</b> Фильтрацию делает зашитый в кремний текстурный блок, а не работник. Работник говорит «дай цвет по такому адресу» и получает готовое смешанное значение. Операция одна и та же в каждой игре, а нужна миллиарды раз в секунду: идеальный кандидат на жёсткую схему.</div>
+        <div class="note" style="margin-top:10px"><b>Цена в памяти.</b> 128 чтений - это 128 обращений на склад за один пиксель. Скорость закраски упирается не в арифметику, а в дорогу к памяти. Запомним до главы 9.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s33">
+  <div class="content">
+    <div class="kicker">7 · Текстуры · пирамида</div>
+    <h2>Уменьшенные копии: плюс треть памяти, минус рябь и минус промахи кэша</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_mip.png" alt=""><div class="pcap">Пирамида копий: каждая вдвое меньше предыдущей по стороне, последняя размером в одну точку.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Проблема.</b> Кирпичная стена на горизонте: текстура 4096 точек шириной занимает на экране 40 пикселей. На один пиксель приходится сто точек текстуры, а работник читает четыре. Какие именно четыре, зависит от доли пикселя, и при движении стена рябит и переливается.</li>
+          <li><b>Решение 1983 года.</b> Лэнс Уильямс предложил заранее хранить текстуру во всех размерах: 4096, 2048, 1024 и так до единицы. Работник выбирает ту копию, где одна точка примерно равна одному пикселю, и читает из неё. Усреднение ста точек сделано заранее, один раз.</li>
+          <li><b>Цена.</b> Четверть, плюс шестнадцатая, плюс шестьдесят четвёртая и так далее: в сумме ровно треть сверху.</li>
+          <li><b>Неочевидная выгода.</b> Дальний объект читает маленькую копию, которая целиком лежит в кэше. Без пирамиды каждый пиксель прыгал бы по огромной текстуре, и каждое чтение было бы поездкой на склад. Копии ускоряют рендер, а не только чистят картинку.</li>
+          <li><b>Подгрузка.</b> Крупные копии можно не грузить, пока объект далеко. Отсюда «мыльные» текстуры, которые через секунду становятся чёткими: игра довезла верхний этаж пирамиды.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s34">
+  <div class="content">
+    <div class="kicker">7 · Текстуры · сжатие</div>
+    <h2>Почему на плантации не бывает PNG</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что нужно работнику.</b> Мгновенно получить точку с произвольным адресом. Не «всю картинку», а одну точку из середины, и следующую совсем из другого места.</li>
+          <li><b>Чем плохи PNG и JPEG.</b> Они сжимают по-разному разные места: небо в десять байт, листву в десять тысяч. Чтобы узнать цвет точки в середине, надо распаковать всё до неё. Для диска это отлично, для плантации бесполезно.</li>
+          <li><b>Блочное сжатие.</b> Картинку режут на квадраты 4 на 4 точки. Каждый квадрат занимает ровно 8 или ровно 16 байт, что бы на нём ни было. Адрес нужного квадрата вычисляется умножением, распаковка одного квадрата - несколько операций в кремнии.</li>
+          <li><b>Как влезает.</b> В квадрате хранят два опорных цвета и по два-три бита на точку: «ближе к первому, ближе ко второму, посередине». Плавные места выходят хорошо, резкие цветные границы - с грязью.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Текстура 4096 на 4096</th><th>Без копий</th><th>С пирамидой копий</th></tr>
+          <tr><td>PNG на диске</td><td class="d">2-20 МБ</td><td class="d">в память так нельзя</td></tr>
+          <tr><td>без сжатия, 4 байта на точку</td><td class="d">64 МБ</td><td class="d">85 МБ</td></tr>
+          <tr><td>блочное, 1 байт на точку</td><td class="d">16 МБ</td><td class="d">21 МБ</td></tr>
+          <tr><td>блочное, полбайта на точку</td><td class="d">8 МБ</td><td class="d">11 МБ</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Ловушка для новичка.</b> Размер файла на диске ничего не говорит о размере в видеопамяти. Иконка в PNG весит 30 килобайт, потому что наполовину прозрачна. Загруженная без блочного сжатия, она займёт столько, сколько в ней точек, умножить на четыре. Память считают по ширине и высоте, а не по весу файла.</div>
+        <div class="note" style="margin-top:10px"><b>Откуда пошло.</b> Фирма S3, 1998 год. Форматов с тех пор стало семь для компьютеров и ещё семейство для телефонов, принцип тот же: блок фиксированного размера.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s35">
+  <div class="content">
+    <div class="kicker">7 · Текстуры · атлас</div>
+    <h2>Атлас против нарезки: двести нарядов или один</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_atlas.png" alt=""><div class="pcap">Слева атлас: все значки на одном листе. Справа нарезка: каждый значок отдельной картинкой.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>В чём дело.</b> Плантация красит треугольники пачками, и у пачки одна настройка: один шейдер, один набор текстур. Сменить текстуру посреди пачки нельзя. Значит, смена текстуры - это новый наряд от надсмотрщика.</li>
+          <li><b>Нарезка.</b> На экране инвентарь из двухсот предметов, каждый значок своим файлом. Двести текстур, двести нарядов по два треугольника в каждом. Плантация скучает, надсмотрщик захлёбывается: он тратит на оформление наряда больше, чем работники на его выполнение.</li>
+          <li><b>Атлас.</b> Все двести значков уложены на один лист. Каждый прямоугольник просто смотрит в свой угол листа. Текстура одна, наряд один, четыреста треугольников уезжают на плантацию одним рейсом.</li>
+          <li><b>Вторая выгода: память.</b> Память под текстуры выдают блоками с округлением вверх, обычно до 64 килобайт. Значок 32 на 32 точки занимает 4 килобайта, а на складе под него уйдёт в шестнадцать раз больше. Двести мелких текстур - это двести округлений и двести кусочков, между которыми потом останутся дыры (глава 9).</li>
+          <li><b>Третья: загрузка.</b> Один файл открывается и читается быстрее двухсот.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s36">
+  <div class="content">
+    <div class="kicker">7 · Текстуры · атлас · цена</div>
+    <h2>Чем платят за атлас: пять граблей</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Грабли</th><th>Что происходит</th><th>Как обходят</th></tr>
+      <tr><td>Протечка соседей</td><td class="d">фильтрация читает четыре точки, и на краю значка две из них принадлежат соседу: по кромке появляется чужая цветная полоска</td><td class="d">зазор 2-4 точки вокруг каждого значка, залитый цветом его же края</td></tr>
+      <tr><td>Уменьшенные копии</td><td class="d">в маленькой копии листа соседние значки сливаются в одну точку: вдали протекает всё во всё</td><td class="d">зазор побольше, ограничить число копий или вовсе отключить их для интерфейса</td></tr>
+      <tr><td>Нет повтора</td><td class="d">кирпич нельзя замостить по стене: за краем кирпича на листе лежит не кирпич, а другой значок</td><td class="d">повторяющиеся текстуры в атлас не кладут</td></tr>
+      <tr><td>Всё или ничего</td><td class="d">нужен один значок, а в память едет весь лист 4096 на 4096, это 21 мегабайт</td><td class="d">атласы по смыслу: «бой», «магазин», «меню», а не один на всю игру</td></tr>
+      <tr><td>Пустоты и пересборка</td><td class="d">прямоугольники разного размера не укладываются без дыр; добавили значок - лист пересобран, адреса поменялись</td><td class="d">упаковщик в движке, сборка автоматом, плотность 80-90%</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Когда атлас не нужен.</b> Крупные уникальные текстуры (персонаж, фон), повторяющиеся материалы, картинки, которые показываются редко и по одной. Атлас выгоден там, где много мелкого рисуется одновременно: интерфейс, значки, частицы, шрифты, плитки двумерных карт.</div>
+      <div class="note gold"><b>Что пришло на смену.</b> Массив текстур: стопка листов одного размера под одним номером, без протечек, потому что каждый значок на своём слое. И адресация без привязки: работнику дают таблицу из тысяч текстур и номер нужной прямо в данных. Обе идеи убирают причину, по которой нужен был атлас, но в телефонах и старых движках атлас по-прежнему главный инструмент.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s37">
+  <div class="bgimg"><img src="assets/ch_orders.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">8 · Наряды</div>
+    <h1>Плантация стоит, потому что надсмотрщик не успевает писать</h1>
+    <p class="lead">Двадцать тысяч работников ничего не делают сами. Каждую пачку треугольников им выдаёт процессор, и на каждую пачку он оформляет наряд. Долгие годы узким местом графики были не работники, а очередь к одному окошку. Глава про то, во что обходится наряд, как их склеивают и почему игра подёргивается, когда вы впервые видите новый эффект.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s38">
+  <div class="content">
+    <div class="kicker">8 · Наряды · вызов отрисовки</div>
+    <h2>Что такое наряд и почему их считают тысячами, а не миллионами</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Состав наряда.</b> «Возьми этот шейдер, эти текстуры, этот список вершин, эти матрицы, такой режим смешивания и нарисуй две тысячи треугольников». Всё, кроме последнего слова, - настройка. Работа начинается только в конце.</li>
+          <li><b>Кто платит.</b> Процессор. Игра вызывает графический интерфейс, тот передаёт драйверу, драйвер проверяет, что всё согласовано, переводит в команды кристалла и кладёт в очередь. В старых интерфейсах это десятки микросекунд на наряд и почти всё в одном потоке.</li>
+          <li><b>Арифметика.</b> Кадр длится 16 миллисекунд. Если на графику у процессора есть половина, это 8 тысяч микросекунд. При 20-40 микросекундах на наряд выходит 200-400 нарядов на телефоне и 2-5 тысяч на компьютере. Не миллионы.</li>
+          <li><b>Парадокс.</b> Сто тысяч треугольников одним нарядом рисуются быстрее, чем тысяча треугольников тысячей нарядов. Плантации всё равно, сколько треугольников в пачке. Надсмотрщику не всё равно, сколько пачек.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Интерфейс</th><th>Год</th><th>Подход к нарядам</th></tr>
+          <tr><td>OpenGL</td><td class="d">1992</td><td class="d">драйвер проверяет всё при каждом вызове, один поток</td></tr>
+          <tr><td>Direct3D 9-11</td><td class="d">2002-2009</td><td class="d">то же, чуть экономнее</td></tr>
+          <tr><td>Metal</td><td class="d">2014</td><td class="d">наряды пишутся заранее и пачками</td></tr>
+          <tr><td>Direct3D 12</td><td class="d">2015</td><td class="d">то же, со многих потоков сразу</td></tr>
+          <tr><td>Vulkan</td><td class="d">2016</td><td class="d">то же, для всех платформ</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Что изменили новые интерфейсы.</b> Они не ускорили плантацию ни на процент. Они сняли с драйвера догадки и проверки и переложили их на движок, который заранее знает, что будет рисовать. Нарядов стало можно выдавать в десять раз больше, и писать их начали все ядра процессора, а не одно.</div>
+        <div class="note" style="margin-top:10px"><b>Очередь.</b> Наряд не выполняется в момент вызова. Плантация отстаёт от процессора на кадр-два. Спросить у неё результат прямо сейчас - значит остановить всех и ждать, пока очередь опустеет.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s39">
+  <div class="content">
+    <div class="kicker">8 · Наряды · склейка</div>
+    <h2>Как из десяти тысяч нарядов сделать триста</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>Склеить заранее</h3>
+        <p>Сто неподвижных камней с одним материалом при сборке уровня сливают в одну большую модель. Один наряд вместо ста.</p>
+        <p>Цена: память под слитую модель и невозможность выбросить один камень, который за стеной. Годится для того, что не двигается никогда.</p>
+      </div>
+      <div class="card">
+        <h3>Размножить</h3>
+        <p>Десять тысяч одинаковых деревьев. Модель одна, а к наряду прикладывают список из десяти тысяч матриц: где стоит каждое. Работники сами берут свою строку из списка.</p>
+        <p>Один наряд, десять тысяч объектов. На этом держатся трава, лес, толпы и обломки. Условие: модель и материал строго одинаковые.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">Отсортировать</h3>
+        <p>Если нельзя склеить, можно хотя бы не менять настройки зря. Наряды сортируют: сначала всё с одним шейдером, внутри по текстуре, внутри по модели.</p>
+        <p>Соседние наряды отличаются одной строчкой, и дорогая смена шейдера случается десятки раз за кадр, а не тысячи.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Общее условие всех трёх приёмов.</b> Одинаковый материал. Две текстуры вместо одной - и склейка рассыпается. Вот почему художников просят делить материалы между объектами, а значки класть в атлас: это не про красоту, это про очередь к окошку.</div>
+      <div class="note gold"><b>Как узнать, кто узкое место.</b> Уменьшить разрешение вдвое. Кадров стало больше - тормозили работники. Не изменилось - тормозил надсмотрщик, и новая видеокарта не поможет.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s40">
+  <div class="content">
+    <div class="kicker">8 · Наряды · прозрачность</div>
+    <h2>Стекло, дым и листва: то, что ломает все правила</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Непрозрачное просто.</b> Порядок неважен, буфер глубины разберётся. Рисуют от ближнего к дальнему, и закрытые пиксели отбрасываются до закраски.</li>
+          <li><b>Прозрачное так не может.</b> Цвет стекла смешивается с тем, что за ним. Значит, то, что за ним, должно быть уже нарисовано. Прозрачное рисуют строго от дальнего к ближнему, после всего непрозрачного, и в буфер глубины не записывают.</li>
+          <li><b>Следствие первое.</b> Сортировать приходится по расстоянию, а не по материалу. Склейка нарядов разваливается.</li>
+          <li><b>Следствие второе.</b> Ранняя проверка глубины не спасает: десять слоёв дыма на весь экран - это десять полных закрасок экрана. Взрыв в упор роняет частоту кадров именно поэтому.</li>
+          <li><b>Следствие третье.</b> Два пересекающихся стекла правильно отсортировать нельзя вообще: каждое частично впереди другого.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">сколько раз закрашен один пиксель</div>
+          <div class="row"><div class="bx cy"><b>стена</b><span>1 раз</span></div><div class="bx"><b>стена, герой, оружие</b><span>1-2 раза при хорошей сортировке</span></div><div class="bx am"><b>костёр из частиц</b><span>10-30 раз</span></div><div class="bx rd"><b>густая листва и дым вплотную</b><span>50 и больше</span></div></div>
+          <div class="cap">Перекрытие считают в «экранах»: во сколько раз закрашенных пикселей больше, чем их на экране. Для непрозрачной сцены хорошо 1,5-2. Для эффектов бывает 10.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Трюк с листвой.</b> Лист - это прямоугольник с картинкой, у которой края прозрачные. Вместо смешивания делают жёсткое «выше порога рисуем, ниже выбрасываем». Тогда лист ведёт себя как непрозрачный: пишет глубину и не требует сортировки. Платят зубчатым краем. Почти вся трава и листва в играх сделаны так.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s41">
+  <div class="content">
+    <div class="kicker">8 · Наряды · подёргивания</div>
+    <h2>Почему игра замирает на четверть секунды, когда впервые видит взрыв</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Причина.</b> Шейдер приезжает в игру в промежуточном виде, общем для всех карт. В команды конкретного кристалла его переводит драйвер, на компьютере игрока, в момент первой надобности. Перевод занимает от десяти до нескольких сотен миллисекунд.</li>
+          <li><b>Бюджет.</b> У кадра 16 миллисекунд. Один перевод на 200 миллисекунд - это двенадцать пропущенных кадров подряд. Глаз видит рывок.</li>
+          <li><b>Почему нельзя заранее.</b> Вариантов слишком много. Один материал, умноженный на число источников света, туман, тени, тип геометрии, даёт сотни комбинаций. В большой игре их десятки и сотни тысяч, и результат зависит от модели карты и версии драйвера.</li>
+          <li><b>Что делают.</b> Собирают список комбинаций на тестах и переводят их при первом запуске: тот самый экран «компиляция шейдеров» на пять-десять минут. Результат кладут на диск. Обновили драйвер - кэш выброшен, экран снова.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Где</th><th>Как решено</th></tr>
+          <tr><td>игровые приставки</td><td class="d">железо у всех одинаковое: шейдеры переведены на заводе и лежат на диске готовыми</td></tr>
+          <tr><td>Steam Deck</td><td class="d">железо одинаковое: готовый кэш скачивается вместе с игрой</td></tr>
+          <tr><td>компьютер</td><td class="d">тысячи сочетаний карт и драйверов: переводить приходится на месте</td></tr>
+          <tr><td>телефон</td><td class="d">то же, плюс слабый процессор: перевод ещё дольше</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Это не слабая видеокарта.</b> Рывок при первом появлении эффекта, который не повторяется при втором, - это надсмотрщик переводил инструкцию. Плантация в это время стояла без дела. Самая мощная карта в мире подёргивается точно так же.</div>
+        <div class="note" style="margin-top:10px"><b>Родственный рывок.</b> Подгрузка текстур и моделей при быстром движении. Причина другая, склад и дорога, и о ней следующая глава.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s42">
+  <div class="bgimg"><img src="assets/ch_memory.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">9 · Память</div>
+    <h1>Видеопамять - это ОЗУ. Но ОЗУ - не видеопамять</h1>
+    <p class="lead">На плате стоят те же микросхемы памяти, что и в планках на материнской плате: те же ячейки, те же заводы. И при этом 64 гигабайта обычной памяти не заменят восьми на видеокарте. Глава про то, чем склад у поля отличается от склада в городе, что на нём лежит, что бывает, когда он переполнен, и почему на складе с двумя свободными гигабайтами может не найтись места для одного.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s43">
+  <div class="content">
+    <div class="kicker">9 · Память · слово</div>
+    <h2>Одна и та же ячейка: чем на самом деле отличается видеопамять</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Ячейка.</b> И там, и там один транзистор и один конденсатор на бит. Заряжен - единица, разряжен - ноль. Делают их одни и те же три компании: Samsung, SK Hynix и Micron. Физически это одна технология.</li>
+          <li><b>Откуда слово.</b> В восьмидесятых «видеопамятью» называли особые микросхемы с двумя дверями: через одну процессор писал картинку, через другую она строчка за строчкой утекала на монитор. К концу девяностых от них отказались, а слово осталось.</li>
+          <li><b>Что оно значит сегодня.</b> Не тип микросхемы, а должность: память, которая припаяна рядом с кристаллом видеокарты и принадлежит только ему. Микросхемы для неё делают по отдельному стандарту (GDDR вместо DDR), но это настройка той же технологии под другую задачу.</li>
+          <li><b>Первая половина тезиса.</b> Видеопамять - полноценная оперативная память. В ней можно держать что угодно: числа, таблицы, веса нейросети. Нейросети в ней и держат.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>Обычная память (DDR5)</th><th>Видеопамять (GDDR6X, GDDR7)</th></tr>
+          <tr><td>Ячейка</td><td class="d">транзистор и конденсатор</td><td class="d">то же</td></tr>
+          <tr><td>Как стоит</td><td class="d">планки в разъёмах, 5-10 см до процессора</td><td class="d">припаяна, 1-3 см до кристалла</td></tr>
+          <tr><td>Можно заменить</td><td class="d">да</td><td class="d">нет</td></tr>
+          <tr><td>Ширина дороги</td><td class="d">128 линий на два канала</td><td class="d">384-512 линий, каждой микросхеме свои</td></tr>
+          <tr><td>Скорость линии</td><td class="d">около 6 гигабит в секунду</td><td class="d">21-28 гигабит в секунду</td></tr>
+          <tr><td>Под что настроена</td><td class="d">быстрый ответ на случайный запрос</td><td class="d">максимальный поток</td></tr>
+          <tr><td>Плата за это</td><td class="d">поток скромный</td><td class="d">греется, требует охлаждения, дорогая</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Вторая половина тезиса</b> требует арифметики, и она на следующем слайде. Коротко: дело не в ячейках, а в ширине дороги и в том, на чьей стороне забора стоит склад.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s44">
+  <div class="content">
+    <div class="kicker">9 · Память · дорога</div>
+    <h2>Почему обычная память не годится: дорога в тридцать раз уже</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_road.png" alt=""><div class="pcap">Склад у поля и склад в городе. Товар одинаковый, дороги разные.</div></div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Дорога</th><th>Как считается</th><th>Поток</th></tr>
+          <tr><td>кристалл ↔ видеопамять, RTX 4090</td><td class="d">384 линии по 21 гигабиту</td><td class="d">1008 ГБ/с</td></tr>
+          <tr><td>кристалл ↔ видеопамять, RTX 5090</td><td class="d">512 линий по 28 гигабит</td><td class="d">1792 ГБ/с</td></tr>
+          <tr><td>процессор ↔ обычная память</td><td class="d">128 линий по 6 гигабит</td><td class="d">96 ГБ/с</td></tr>
+          <tr><td>видеокарта ↔ остальной компьютер, слот четвёртого поколения</td><td class="d">16 линий</td><td class="d">32 ГБ/с</td></tr>
+          <tr><td>то же, слот пятого поколения</td><td class="d">16 линий</td><td class="d">63 ГБ/с</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Где забор.</b> Обычная память стоит по ту сторону слота. Чтобы прочитать из неё точку текстуры, видеокарте надо отправить запрос через слот, процессор сходит в свою память и ответит тем же путём. Дорога в 30-55 раз уже, а ответ в сотни раз дольше.</li>
+          <li><b>Напоминание.</b> Один пиксель - это до 128 чтений текстуры, полмиллиарда пикселей в секунду. Такой поток через слот не пролезает в принципе.</li>
+          <li><b>Вывод.</b> Всё, чем работники пользуются в кадре, обязано заранее лежать на складе у поля. Обычная память для видеокарты - не склад, а перевалочная база: через неё материал едет с диска.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s45">
+  <div class="content">
+    <div class="kicker">9 · Память · исключения</div>
+    <h2>Когда ОЗУ всё-таки видеопамять: встройка, приставки и Apple</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>Встроенная графика</h3>
+        <p>Графическое ядро сидит в одном кристалле с процессором, своей памяти у него нет. Склад общий: обычные планки на материнской плате.</p>
+        <p>Отсюда её потолок: поток 50-100 гигабайт в секунду на всех, и на процессор, и на картинку. И отсюда совет, который кажется суеверием: для встройки две планки вместо одной почти удваивают частоту кадров, потому что удваивают дорогу.</p>
+      </div>
+      <div class="card">
+        <h3>Игровые приставки</h3>
+        <p>PlayStation 5: 16 гигабайт, и все они видеопамять по стандарту (GDDR6), поток 448 гигабайт в секунду. Процессор и графика делят один склад.</p>
+        <p>Здесь тезис вывернут: не видеокарта пользуется обычной памятью, а вся машина целиком живёт на видеопамяти. Копировать текстуру «из памяти в видеопамять» не нужно: она уже там.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">Apple и «единая память»</h3>
+        <p>То же решение для ноутбука: память распаяна вплотную к кристаллу, широкая дорога, общий склад. У старших кристаллов поток 400-800 гигабайт в секунду.</p>
+        <p>Плата: заменить или добавить память нельзя никогда. Широкую дорогу нельзя провести через разъём, поэтому планок нет.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Строка в диспетчере задач.</b> «Выделенная память» - это склад у поля. «Общая память графического процессора» - это до половины обычной памяти, которую система разрешает занять, когда склад переполнен. Вторая цифра большая и бесполезная: что бывает, когда до неё доходит дело, через слайд.</div>
+      <div class="note gold"><b>Итог тезиса.</b> Обычная память становится видеопамятью только там, где её сделали широкой, припаяли вплотную и убрали забор. То есть там, где она перестала быть обычной.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s46">
+  <div class="content">
+    <div class="kicker">9 · Память · опись</div>
+    <h2>Что лежит на складе: опись на 12 гигабайт</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что</th><th>Сколько</th><th>Откуда цифра</th></tr>
+          <tr><td>Текстуры</td><td class="d">6-8 ГБ</td><td class="d">сотни текстур по 5-20 МБ с копиями</td></tr>
+          <tr><td>Геометрия</td><td class="d">0,5-1,5 ГБ</td><td class="d">вершины и номера, по 40 байт на вершину</td></tr>
+          <tr><td>Холсты кадра</td><td class="d">0,5-1 ГБ</td><td class="d">цвет, глубина, нормали, история прошлых кадров</td></tr>
+          <tr><td>Карты теней</td><td class="d">0,3-0,5 ГБ</td><td class="d">четыре карты 4096 на 4096 по 64 МБ</td></tr>
+          <tr><td>Дерево для лучей</td><td class="d">1-2 ГБ</td><td class="d">коробки вокруг всей геометрии, глава 11</td></tr>
+          <tr><td>Нейросети сглаживания</td><td class="d">0,3-0,7 ГБ</td><td class="d">веса и рабочие буферы</td></tr>
+          <tr><td>Рабочий стол и браузер</td><td class="d">0,5-1,5 ГБ</td><td class="d">каждое окно - это тоже текстура</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Сколько весит один холст.</b> 4K, 4 байта на пиксель: 33 мегабайта. С расширенным диапазоном яркости: 66. Современный кадр держит десять-пятнадцать таких холстов одновременно.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Главный жилец.</b> Текстуры, две трети склада. Ползунок «качество текстур» почти не влияет на частоту кадров, зато определяет, влезет ли игра в память. Он убирает верхний этаж пирамиды копий: минус один уровень - минус три четверти объёма.</li>
+          <li><b>Разрешение экрана.</b> Влияет на холсты, а это меньше гигабайта. Переход с 1440p на 4K добавляет к расходу памяти сотни мегабайт, а не гигабайты. Нагрузку на работников при этом он поднимает в 2,25 раза.</li>
+          <li><b>Лучи.</b> Включение трассировки добавляет гигабайт-два: плантации нужна вся геометрия сцены, включая ту, что за спиной камеры.</li>
+          <li><b>Сосед, о котором забывают.</b> Операционная система и браузер с тридцатью вкладками живут на том же складе.</li>
+        </ul>
+        <div class="note gold"><b>Почему 8 гигабайт стало мало.</b> Приставки 2020 года дали разработчикам 10-12 гигабайт под графику. Игры стали делать под них. Карта с восемью гигабайтами рисует достаточно быстро, но ей негде хранить материал.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s47">
+  <div class="content">
+    <div class="kicker">9 · Память · подвоз</div>
+    <h2>Путь текстуры с диска на поле: четыре остановки</h2>
+    <div class="dg">
+      <div class="row">
+        <div class="bx dk"><b>Диск</b><span>файл игры, дополнительно сжат архиватором. 3-7 ГБ/с у быстрого накопителя</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>Обычная память</b><span>файл прочитан целиком, но ещё сжат</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>Процессор</b><span>распаковка архива: самое узкое место, 1-2 ГБ/с на ядро</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>Слот</b><span>копирование на плату, 32-63 ГБ/с</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>Видеопамять</b><span>блочное сжатие остаётся: его читает сам кристалл</span></div>
+      </div>
+      <div class="cap">Два сжатия, одно в другом. Внешнее (архиватор) снимает процессор при загрузке. Внутреннее (блочное) не снимается никогда: в таком виде текстура и живёт на складе.</div>
+    </div>
+    <div class="cols" style="margin-top:14px">
+      <div>
+        <ul class="pts">
+          <li><b>Почему уровень грузится полминуты.</b> Не из-за диска и не из-за слота. Десять гигабайт материала надо распаковать процессором и разложить по складу.</li>
+          <li><b>Подгрузка на ходу.</b> Игра с открытым миром не грузит всё. Она держит крупные копии текстур только для того, что рядом, и на бегу довозит остальное. Не успела - видите мыло или подёргивание.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="note gold"><b>Срезать угол.</b> С 2022 года распаковку архива можно отдать самой видеокарте: файл едет с диска почти напрямую на плату, а процессор только показывает дорогу. Приставки нового поколения устроены так с рождения, поэтому в них почти исчезли экраны загрузки.</div>
+        <div class="note" style="margin-top:10px"><b>Обратный путь.</b> Его почти нет. Снимок экрана и запись видео - редкие случаи, когда данные едут с плантации в город.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s48">
+  <div class="content">
+    <div class="kicker">9 · Память · переполнение</div>
+    <h2>Когда склад кончился: игра не падает, она начинает возить через забор</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что делает система.</b> Windows не отказывает игре. Она выбирает на складе то, к чему давно не обращались, и вывозит это в обычную память: ту самую «общую память графического процессора». Место освободилось, новая текстура заехала.</li>
+          <li><b>Что происходит потом.</b> Игрок поворачивает камеру, и вывезенная текстура нужна снова. Её везут обратно через слот, а что-то другое вывозят на её место. Работники в это время стоят.</li>
+          <li><b>Как это выглядит.</b> Средняя частота кадров почти та же, но каждые несколько секунд рывок на 50-300 миллисекунд. При сильной нехватке частота падает в разы и уже не поднимается.</li>
+          <li><b>Что делает сама игра.</b> Умная игра следит за бюджетом и до аварии не доводит: молча подменяет крупные копии текстур мелкими. Кадры плавные, а стены мыльные, хотя в настройках стоит «ультра».</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Симптом</th><th>Что кончилось</th></tr>
+          <tr><td>низкая, но ровная частота кадров</td><td class="d">работники: не успевают закрасить</td></tr>
+          <tr><td>частота не растёт при снижении разрешения</td><td class="d">надсмотрщик: процессор не успевает с нарядами</td></tr>
+          <tr><td>рывок при первом показе эффекта</td><td class="d">перевод шейдера, глава 8</td></tr>
+          <tr><td>рывки при повороте камеры, мыльные текстуры</td><td class="d">склад: видеопамять переполнена</td></tr>
+          <tr><td>после часа игры хуже, чем в начале</td><td class="d">склад раздроблен: следующий слайд</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Почему быстрее не значит лучше.</b> Карта с мощным кристаллом и маленьким складом на тяжёлой игре проигрывает карте послабее, но с запасом памяти. Скорость работников ничего не стоит, если материал едет через забор.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s49">
+  <div class="content">
+    <div class="kicker">9 · Память · фрагментация</div>
+    <h2>Два свободных гигабайта, в которые не влезает один</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_frag.png" alt=""><div class="pcap">Свободного места на полке много. Большой ящик не помещается ни в один промежуток.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Как выдаётся место.</b> Текстуре нужен один непрерывный кусок. Движок не просит память у системы на каждую текстуру: число таких запросов ограничено, часто четырьмя тысячами. Он берёт несколько больших блоков по 64-256 мегабайт и режет их сам.</li>
+          <li><b>Как появляются дыры.</b> Загрузили текстуры по 4, 16 и 64 мегабайта вперемешку. Игрок ушёл в другую зону, мелкие выгрузили, крупные остались. В блоке теперь чередуются занятые и свободные куски. Свободных в сумме гигабайт, но самый большой из них - 30 мегабайт.</li>
+          <li><b>Авария.</b> Приходит запрос на 64 мегабайта. Места «нет». Движок берёт у системы новый блок, и расход памяти растёт, хотя игра хранит столько же, сколько час назад. Когда блоки кончаются, начинается вывоз через забор.</li>
+          <li><b>Почему нельзя просто сдвинуть.</b> На текстуру ссылаются наряды, которые уже стоят в очереди на два кадра вперёд. Переместить можно только то, чем сейчас никто не пользуется, и после переезда надо переписать все ссылки. Это делают, но понемногу, по нескольку мегабайт за кадр.</li>
+          <li><b>Второй вид потерь.</b> Округление: каждому куску дают место кратно 64 килобайтам. Тысяча значков по 4 килобайта занимает 64 мегабайта вместо четырёх. Вот зачем атлас.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s50">
+  <div class="content">
+    <div class="kicker">9 · Память · фрагментация · лечение</div>
+    <h2>Как движки держат склад в порядке</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Приём</th><th>Суть</th><th>Чем платят</th></tr>
+      <tr><td>Полки по размерам</td><td class="d">отдельные блоки для мелкого, среднего и крупного: дыра от текстуры в 4 МБ всегда годится для другой в 4 МБ</td><td class="d">часть полок пустует, пока другие переполнены</td></tr>
+      <tr><td>Деление пополам</td><td class="d">блок режут только на половины, четверти, восьмые; два свободных соседа сразу склеиваются обратно</td><td class="d">округление размера вверх до степени двойки</td></tr>
+      <tr><td>Страницы одного размера</td><td class="d">огромную текстуру делят на плитки по 64 КБ и грузят только те, что видны; все плитки одинаковые, дыр не бывает в принципе</td><td class="d">сложный движок и лишняя таблица адресов</td></tr>
+      <tr><td>Кольцо на кадр</td><td class="d">временные данные кадра пишут подряд в один блок и в конце кадра сбрасывают целиком</td><td class="d">годится только для того, что живёт один кадр</td></tr>
+      <tr><td>Уборка на ходу</td><td class="d">каждый кадр переносить понемногу и склеивать дыры</td><td class="d">время работников и риск рывка</td></tr>
+      <tr><td>Сжечь и построить заново</td><td class="d">на экране загрузки выбросить всё и разложить с нуля плотно</td><td class="d">сам экран загрузки</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>А в обычной памяти?</b> Та же болезнь, но там её прячет система: она нарезает память на страницы по 4 килобайта и собирает из разбросанных страниц непрерывный с виду кусок. У видеокарты такой механизм тоже есть, но дыры возникают выше, внутри больших блоков, которые движок режет сам.</div>
+      <div class="note gold"><b>Узнаваемый симптом.</b> Игра идёт гладко первый час, к третьему начинает подёргиваться, перезапуск лечит. Счётчик памяти при этом показывает запас. Это не утечка и не перегрев: это склад, на котором всё лежит не подряд.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s51">
+  <div class="bgimg"><img src="assets/ch_light.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">10 · Свет</div>
+    <h1>Работник не видит соседей, поэтому свет приходится подделывать</h1>
+    <p class="lead">Растеризация знает про один треугольник за раз. Она не знает, что между лампой и полом стоит стол, что стена красная и подкрашивает потолок, что в луже отражается небо. Всё, что в игре похоже на свет, сорок лет собиралось из отдельных обманов. Глава про три главных: формулу блика, тень из второй камеры и закраску в два захода.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s52">
+  <div class="content">
+    <div class="kicker">10 · Свет · формула</div>
+    <h2>От косинуса 1760 года до «шероховатости» в редакторе материалов</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Косинус.</b> Иоганн Ламберт, 1760: яркость матовой поверхности пропорциональна косинусу угла между лучом и перпендикуляром к ней. Свет в лоб - ярко, вскользь - темно. Одно скалярное произведение двух векторов: три умножения, два сложения.</li>
+          <li><b>Где считать.</b> Гуро (1971) считал свет в вершинах и растягивал по грани: дёшево, но блик посреди крупного треугольника пропадал. Фонг (1975) предложил растягивать не цвет, а направление поверхности, и считать свет в каждом пикселе. Блик появился, цена выросла в сотни раз.</li>
+          <li><b>Блик.</b> Добавка, которая резко растёт, когда отражённый луч смотрит в камеру. Показатель степени в формуле задаёт «глянцевость». Двадцать пять лет все игры выглядели как пластик именно из-за этой формулы.</li>
+          <li><b>Физика.</b> С 2012 года стандартом стала модель, пришедшая из студии «Дисней»: у материала всего несколько понятных ручек, и он не отдаёт света больше, чем получил. Поэтому металл наконец стал похож на металл при любом освещении.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что хранит материал сегодня</th><th>Как хранит</th></tr>
+          <tr><td>базовый цвет</td><td class="d">текстура, 3 числа на точку</td></tr>
+          <tr><td>металл или не металл</td><td class="d">1 число: 0 или 1, редко между</td></tr>
+          <tr><td>шероховатость</td><td class="d">1 число: зеркало или мел</td></tr>
+          <tr><td>направление поверхности в мелком масштабе</td><td class="d">текстура нормалей: рельеф без геометрии, идея Блинна 1978 года</td></tr>
+          <tr><td>затенённость щелей</td><td class="d">1 число, запечено заранее</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Что здесь делает работник.</b> Читает четыре-пять текстур, считает два десятка скалярных произведений и пару степеней на каждый источник света. Это и есть «сотни операций на пиксель» из первой главы. Формула одна на миллионы пикселей: идеальная работа для плантации.</div>
+        <div class="note" style="margin-top:10px"><b>Чего в формуле нет.</b> Ни слова о том, дошёл ли свет до точки вообще. Формула считает, что между лампой и поверхностью пусто.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s53">
+  <div class="content">
+    <div class="kicker">10 · Свет · обманы</div>
+    <h2>Тень - это кадр, снятый из лампы</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Идея 1978 года.</b> Лэнс Уильямс: поставить вторую камеру в лампу и нарисовать сцену оттуда, запомнив только глубину. Получится картина «как далеко свет долетел в каждом направлении».</li>
+          <li><b>Проверка.</b> Работник, который красит пиксель пола, пересчитывает свою точку в координаты лампы и сравнивает расстояние. Он дальше, чем записано в картине, - значит, что-то стоит ближе к лампе. Он в тени.</li>
+          <li><b>Цена.</b> Всю геометрию рисуют ещё раз на каждую лампу с тенями. Для солнца - четыре раза, с разной детализацией для ближних и дальних участков. Тени часто стоят четверть кадра.</li>
+          <li><b>Болезни.</b> Картина глубины имеет конечное разрешение: край тени идёт лесенкой, а на освещённой поверхности появляется рябь. Лечат размытием и сдвигом, и от сдвига тень отрывается от ног персонажа.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Эффект</th><th>Как подделан</th><th>Где ломается</th></tr>
+          <tr><td>тень</td><td class="d">картина глубины из лампы</td><td class="d">лесенки, рябь, малая дальность</td></tr>
+          <tr><td>темнота в углах и щелях</td><td class="d">по готовой картине глубины кадра: сколько вокруг точки «стен»</td><td class="d">тёмный ореол вокруг объектов</td></tr>
+          <tr><td>отражение в луже</td><td class="d">поиск по уже нарисованному кадру</td><td class="d">не отражает то, чего нет на экране</td></tr>
+          <tr><td>отражение в металле</td><td class="d">заранее снятая панорама из точки рядом</td><td class="d">не отражает подвижное</td></tr>
+          <tr><td>рассеянный свет от стен</td><td class="d">запечён заранее в текстуры</td><td class="d">не меняется, если открыть дверь</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Общее у всех строк.</b> Каждый обман - это отдельный проход: что-то рисуют в текстуру, потом читают из неё. Работник не может посмотреть вокруг, поэтому «вокруг» ему привозят картинкой. У каждой подделки свой характерный брак, и опытный глаз узнаёт их за секунду.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s54">
+  <div class="content">
+    <div class="kicker">10 · Свет · два захода</div>
+    <h2>Отложенная закраска: сначала записать, что видно, потом считать свет</h2>
+    <div class="dg">
+      <div class="row">
+        <div class="bx dk"><b>Заход первый: геометрия</b><span>все треугольники рисуются без света. В несколько холстов сразу пишут сырьё: цвет материала, направление поверхности, шероховатость, глубину</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>Склад полуфабриката</b><span>четыре-пять холстов размером с экран: 150-300 МБ в 4K. Про каждый пиксель известно всё, кроме света</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>Заход второй: свет</b><span>треугольников больше нет. Для каждого пикселя читают сырьё и считают формулу от всех ламп, которые до него достают</span></div>
+      </div>
+      <div class="cap">Свет считается ровно один раз на видимый пиксель, сколько бы треугольников ни лежало за ним.</div>
+    </div>
+    <div class="cols" style="margin-top:14px">
+      <div>
+        <ul class="pts">
+          <li><b>Зачем.</b> При прямой закраске каждый треугольник считает каждую лампу, даже если потом его закроет другой. Сто ламп на миллион треугольников - катастрофа. При отложенной цена света зависит от числа пикселей, а не от сложности сцены.</li>
+          <li><b>Что это дало.</b> Сотни источников света в кадре: фонари, вывески, искры. Экран делят на плитки и для каждой заранее составляют список ламп, которые до неё достают.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="note"><b>Чем платят.</b> Памятью под холсты и дорогой к ней. И прозрачностью: в холсте на пиксель одно значение, а за стеклом их два. Стекло, дым и волосы рисуют отдельно, по-старому, после всего.</div>
+        <div class="note gold" style="margin-top:10px"><b>Побочный подарок.</b> Холсты с глубиной и нормалями - готовое сырьё для обманов с прошлого слайда. Темнота в углах и отражения по экрану появились именно тогда, когда движки перешли на два захода.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s55">
+  <div class="bgimg"><img src="assets/ch_rays.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">11 · Лучи</div>
+    <h1>Наконец спросить у сцены правду. И не успеть дослушать ответ</h1>
+    <p class="lead">Есть способ получить тени, отражения и свет от стен без единого обмана: пустить из камеры луч и посмотреть, во что он попал и куда отскочил. Способ известен с шестидесятых и полвека был слишком дорог. В 2018 году его впустили на плантацию. Глава про то, чего стоит один луч, как искать треугольник среди миллиона за двадцать шагов и почему сегодня работники рисуют один пиксель из шестнадцати.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s56">
+  <div class="content">
+    <div class="kicker">11 · Лучи · идея</div>
+    <h2>Трассировка: полвека между формулой и железом</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Суть.</b> Растеризация спрашивает: «на какие пиксели упал этот треугольник?». Трассировка спрашивает наоборот: «какой треугольник виден из этого пикселя?». Из камеры через пиксель пускают луч и ищем первое пересечение. Из точки попадания пускают следующие: к лампе (есть ли тень), по зеркальному направлению (что отражается), в случайную сторону (какой свет приходит от стен).</li>
+          <li><b>Тёрнер Уиттед, 1979-1980.</b> Первая картинка с настоящими отражениями и преломлением: стеклянный и зеркальный шары над шахматным полом. Один кадр 640 на 480 считался 74 минуты на машине размером со шкаф.</li>
+          <li><b>Джим Кадзия, 1986.</b> Записал всю задачу одним уравнением: свет, уходящий из точки, равен собственному свечению плюс сумме всего пришедшего и отражённого. Решить точно нельзя, можно усреднять случайные пути. Так считают кино: сотни и тысячи путей на пиксель, часы на кадр.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>Растеризация</th><th>Трассировка</th></tr>
+          <tr><td>Вопрос</td><td class="d">куда упал треугольник</td><td class="d">что видно из точки</td></tr>
+          <tr><td>Что знает работник</td><td class="d">свой треугольник</td><td class="d">всю сцену</td></tr>
+          <tr><td>Тени, отражения</td><td class="d">отдельные обманы</td><td class="d">получаются сами</td></tr>
+          <tr><td>Что должно лежать в памяти</td><td class="d">то, что в кадре</td><td class="d">вообще всё, и за спиной тоже</td></tr>
+          <tr><td>Доступ к памяти</td><td class="d">подряд, предсказуемо</td><td class="d">случайный: луч летит куда угодно</td></tr>
+          <tr><td>Цена растёт с</td><td class="d">числом треугольников</td><td class="d">числом лучей</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Почему плантации это неудобно.</b> Соседние лучи после первого отскока разлетаются в разные стороны и идут по разным веткам программы. Бригада перестаёт шагать в ногу (глава 6), а каждое чтение превращается в поездку на склад. Лучи параллельны по смыслу, но неудобны по форме.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s57">
+  <div class="content">
+    <div class="kicker">11 · Лучи · поиск</div>
+    <h2>Коробки в коробках: как найти один треугольник из миллиона за двадцать шагов</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_bunny.png" alt=""><div class="pcap">Дерево ограничивающих объёмов. Луч, не попавший в большую коробку, не проверяет ничего внутри неё.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>В лоб.</b> Проверить луч с каждым треугольником сцены. Десять миллионов треугольников, восемь миллионов лучей на кадр: 80 триллионов проверок. Не годится.</li>
+          <li><b>Дерево.</b> Всю сцену заключают в коробку. Её делят на две коробки поменьше, каждую ещё на две, и так до коробочек с парой треугольников. Луч сначала проверяют с большой коробкой. Не попал - вся сцена отброшена одной проверкой. Попал - проверяют две дочерние.</li>
+          <li><b>Арифметика.</b> Каждый уровень делит число кандидатов пополам. Миллион треугольников - это двадцать уровней. Десять миллионов - двадцать три. Луч делает несколько десятков проверок коробок и две-три проверки треугольников.</li>
+          <li><b>Что зашили в кремний в 2018 году.</b> Ровно эти две операции: «луч против коробки» и «луч против треугольника». Отдельные блоки в каждом бараке делают их в разы быстрее, чем обычные работники.</li>
+          <li><b>Чем платят.</b> Дерево лежит в видеопамяти (тот самый гигабайт-два из описи), и для всего, что движется, его надо перестраивать каждый кадр.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s58">
+  <div class="content">
+    <div class="kicker">11 · Лучи · бюджет</div>
+    <h2>Один-два луча на пиксель там, где кино тратит тысячу</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Бюджет.</b> Кино усредняет сотни и тысячи случайных путей на пиксель и считает кадр часами. У игры 16 миллисекунд, и она может позволить себе один-два пути на пиксель, часто на половине разрешения.</li>
+          <li><b>Что получается.</b> Шум. Один пиксель случайно попал лучом в лампу и вышел белым, соседний попал в стену и вышел тёмным. Сырой кадр выглядит как фотография, снятая в темноте на телефон.</li>
+          <li><b>Шумоподавление.</b> Половина работы современной трассировки - не лучи, а чистка. Фильтр усредняет соседние пиксели с похожей глубиной и направлением поверхности и подмешивает результат десятка прошлых кадров. С 2023 года это делает нейросеть.</li>
+          <li><b>Этапы.</b> 2018: первые игры с отражениями или тенями на лучах, остальное растеризовано. 2019: Quake II двадцатилетней давности, целиком посчитанный лучами. 2023: Cyberpunk 2077 в режиме, где весь свет считается путями.</li>
+        </ul>
+        <div class="note gold"><b>Честная формулировка.</b> Игры не «перешли на трассировку». Геометрию по-прежнему рисует растеризатор, а лучи отвечают на отдельные вопросы про свет: есть ли тень, что в отражении, сколько света от стен. Гибрид, а не замена.</div>
+      </div>
+      <div class="pimg"><img src="assets/p_noise.png" alt=""><div class="pcap">Слева сырой результат при паре лучей на пиксель. Справа он же после шумоподавления и накопления по кадрам.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s59">
+  <div class="content">
+    <div class="kicker">11 · Лучи · достройка</div>
+    <h2>Работники рисуют один пиксель из шестнадцати. Остальное дорисовывают</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Увеличение.</b> Кадр рисуют в 1080p и растягивают до 4K. Это вчетверо меньше пикселей. Обычное растягивание даёт мыло, поэтому недостающее восстанавливает нейросеть: она смотрит на текущий кадр, несколько прошлых и на то, куда сдвинулся каждый пиксель.</li>
+          <li><b>Откуда берётся деталь.</b> Не из воздуха. Каждый кадр сетку пикселей сдвигают на долю пикселя. За восемь кадров неподвижная точка оказывается измеренной в восьми местах. Сеть собирает из этого то, чего ни в одном отдельном кадре нет.</li>
+          <li><b>Вставка кадров.</b> Между двумя настоящими кадрами сеть рисует промежуточные. Сначала один, потом три, с 2026 года до пяти. Плавность растёт, а отклик на мышь нет: игра по-прежнему опрашивает управление только в настоящих кадрах.</li>
+          <li><b>Арифметика.</b> Четверть пикселей в каждом четвёртом кадре: работники честно закрашивают одну шестнадцатую того, что видит глаз.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Год</th><th>Что добавилось</th></tr>
+          <tr><td>2019</td><td class="d">первое увеличение нейросетью: сеть учили отдельно под каждую игру, результат спорный</td></tr>
+          <tr><td>2020</td><td class="d">одна сеть на все игры, работает по истории кадров: с этого момента технологию принимают всерьёз</td></tr>
+          <tr><td>2021-2022</td><td class="d">ответы AMD и Intel, часть без нейросети и на любых картах</td></tr>
+          <tr><td>2022</td><td class="d">вставка одного промежуточного кадра</td></tr>
+          <tr><td>2023</td><td class="d">нейросеть вместо шумоподавителя для лучей</td></tr>
+          <tr><td>2025</td><td class="d">до трёх вставленных кадров на один настоящий</td></tr>
+          <tr><td>2026</td><td class="d">до пяти</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Что это значит для плантации.</b> Тридцать лет рост шёл за счёт числа работников. Теперь большая часть пикселей на экране вообще не проходит конвейер из третьего слайда. Их не рисуют, их угадывают, и на том же кристалле для угадывания стоит отдельный цех.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s60">
+  <div class="bgimg"><img src="assets/ch_frame.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">12 · Кадр</div>
+    <h1>Шестнадцать миллисекунд на всё</h1>
+    <p class="lead">Все предыдущие главы были про отдельные станки. Теперь соберём смену целиком: от момента, когда игра решила, что рисовать, до момента, когда монитор показал результат. На всё есть шестнадцать и семь десятых миллисекунды, и следующая смена начинается в ту же секунду, когда кончилась эта.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s61">
+  <div class="content">
+    <div class="kicker">12 · Кадр · расписание</div>
+    <h2>Расписание одной смены: куда уходит время</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Этап</th><th>Кто</th><th>Доля</th></tr>
+          <tr><td>логика игры, физика, анимация</td><td class="d">процессор</td><td class="d">идёт параллельно</td></tr>
+          <tr><td>отсев и сортировка, запись нарядов</td><td class="d">процессор</td><td class="d">идёт параллельно</td></tr>
+          <tr><td>карты теней</td><td class="d">плантация</td><td class="d">10-20%</td></tr>
+          <tr><td>первый заход: геометрия в холсты</td><td class="d">плантация</td><td class="d">15-25%</td></tr>
+          <tr><td>свет, отражения, лучи, чистка шума</td><td class="d">плантация</td><td class="d">30-40%</td></tr>
+          <tr><td>прозрачное и частицы</td><td class="d">плантация</td><td class="d">5-15%</td></tr>
+          <tr><td>увеличение, сглаживание, свечение, цвет</td><td class="d">плантация</td><td class="d">10-15%</td></tr>
+          <tr><td>интерфейс</td><td class="d">плантация</td><td class="d">1-3%</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Оговорка.</b> Доли - порядки величин для большой игры с отложенной закраской. В каждой игре и каждой сцене они свои.</div>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">сколько длится смена</div>
+          <div class="row"><div class="bx dk"><b>30 кадров</b><span>33,3 мс</span></div><div class="bx"><b>60</b><span>16,7 мс</span></div><div class="bx cy"><b>144</b><span>6,9 мс</span></div><div class="bx am"><b>240</b><span>4,2 мс</span></div></div>
+          <div class="cap">Переход с 60 на 144 кадра отнимает у смены почти десять миллисекунд из шестнадцати.</div>
+        </div>
+        <ul class="pts" style="margin-top:12px">
+          <li><b>Конвейер в три кадра.</b> Пока плантация красит кадр номер 100, процессор уже пишет наряды для кадра 101 и считает физику для 102. Отсюда задержка между движением мыши и картинкой: два-три кадра, даже если всё работает идеально.</li>
+          <li><b>Средняя частота обманывает.</b> Сто кадров по 10 миллисекунд и один на 200 дают в среднем 84 кадра в секунду, а игрок видит рывок. Поэтому смотрят на худший процент кадров, а не на среднее.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s62">
+  <div class="content">
+    <div class="kicker">12 · Кадр · сдача</div>
+    <h2>Сдача урожая: разрыв кадра и монитор, который научился ждать</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Два холста.</b> Плантация рисует в невидимый холст. Монитор в это время показывает прошлый, готовый. Когда новый дорисован, их меняют местами.</li>
+          <li><b>Разрыв.</b> Монитор читает холст сверху вниз, строго 60 или 144 раза в секунду. Если поменять холсты посреди чтения, верх экрана окажется от старого кадра, низ от нового. Горизонтальная ступенька при повороте камеры - это она.</li>
+          <li><b>Ждать монитор.</b> Менять холсты только между чтениями. Разрыва нет, но если кадр опоздал на миллисекунду, он ждёт целый период. Частота падает ступенями: 60, 30, 20. И к задержке прибавляется ещё кадр.</li>
+          <li><b>Пусть ждёт монитор.</b> С 2013 года монитор умеет начинать чтение не по своим часам, а по сигналу «кадр готов». Ни разрыва, ни ступеней. Одно из немногих улучшений, которое сделано не на плантации, а в конце дороги.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Режим</th><th>Разрыв</th><th>Задержка</th><th>Что с частотой</th></tr>
+          <tr><td>без синхронизации</td><td class="d">есть</td><td class="d">минимальная</td><td class="d">любая</td></tr>
+          <tr><td>ждать монитор</td><td class="d">нет</td><td class="d">плюс кадр</td><td class="d">ступенями</td></tr>
+          <tr><td>монитор ждёт карту</td><td class="d">нет</td><td class="d">почти минимальная</td><td class="d">любая в пределах диапазона монитора</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Где кончается плантация.</b> Готовый кадр 4K при 144 герцах и расширенном диапазоне яркости - это около 40 гигабит в секунду по кабелю. Последний цех на кристалле занят тем, что сжимает и упаковывает урожай, чтобы он пролез в провод.</div>
+        <div class="note" style="margin-top:10px"><b>Полная цепочка задержки.</b> Мышь, игра, наряды, плантация, очередь на монитор, сам монитор. У хорошей системы 20-40 миллисекунд, у плохой больше 100. Плантация в этой цепочке - одно звено из шести.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s63">
+  <div class="content">
+    <div class="kicker">12 · Кадр · телефон</div>
+    <h2>Плантация в кармане: кадр рисуют плитками, потому что дорога к памяти дорогая</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_tiles.png" alt=""><div class="pcap">Плиточный рендер. Экран делят на квадраты 16 на 16 или 32 на 32 пикселя и доводят каждый до конца, прежде чем браться за следующий.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Проблема телефона.</b> Нет ни 500 ватт, ни отдельной видеопамяти: склад общий с процессором, дорога узкая, и каждое обращение к памяти - это батарея и нагрев. Настольная схема «каждый треугольник сразу пишет в холст размером с экран» гоняла бы память непрерывно.</li>
+          <li><b>Решение.</b> Сначала всю геометрию кадра раскладывают по спискам: какие треугольники задевают какую плитку. Потом плитки рисуют по одной. Цвет и глубина одной плитки помещаются в крошечную память прямо на кристалле. В общую память уходит только готовый результат, один раз.</li>
+          <li><b>Подарок.</b> Раз про плитку известно всё заранее, можно сначала выяснить, какой треугольник виден в каждом пикселе, и закрасить каждый пиксель ровно один раз. Перекрытие непрозрачного исчезает.</li>
+          <li><b>Цена.</b> Геометрию приходится хранить до конца кадра, и очень мелкие треугольники раздувают списки. Поэтому игры для телефонов особенно берегут число треугольников и нарядов.</li>
+          <li><b>Кто так делает.</b> Все телефоны и планшеты, приставка Dreamcast 1998 года и кристаллы Apple. Идея британской PowerVR из середины девяностых.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s64">
+  <div class="bgimg"><img src="assets/ch_farm.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">13 · Ферма</div>
+    <h1>Плантацию построили для игр. Потом на ней стали выращивать другое</h1>
+    <p class="lead">В 2006 году работников сделали одинаковыми, а в 2007 им разрешили считать что угодно. Оказалось, что умножать матрицы надо не только чтобы повернуть вершину. За пятнадцать лет игрушечная плата превратилась в самый дефицитный товар на планете, а компания, начинавшая с неудачного чипа за столиком закусочной, стала дороже любой другой в истории.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s65">
+  <div class="content">
+    <div class="kicker">13 · Ферма · не картинка</div>
+    <h2>2007-2012: от «обмани видеокарту» до нейросети на двух игровых платах</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Хитрость.</b> В начале нулевых учёные заметили, что видеокарта умножает числа быстрее процессора, и стали её обманывать: данные записывали как текстуру, формулу как шейдер, «рисовали» прямоугольник во весь экран и читали результат как картинку. Так считали течение жидкостей и свёртку белков.</li>
+          <li><b>CUDA, 2007.</b> Nvidia убирает маскарад: на видеокарте можно писать обычную программу на Си, без треугольников и текстур. Несколько лет это выглядит как дорогая причуда: рынок научных расчётов крошечный.</li>
+          <li><b>AlexNet, 2012.</b> Аспирант Алекс Крижевский в Торонто обучает нейросеть распознавать картинки на двух игровых картах GTX 580 с тремя гигабайтами памяти каждая. Пять-шесть дней счёта, 60 миллионов чисел в сети. На главном конкурсе года она ошибается в 15,3% случаев, ближайший соперник в 26,2%.</li>
+          <li><b>Почему подошло.</b> Нейросеть - это умножение больших таблиц чисел: одна формула на миллионы независимых элементов. Ровно та работа, под которую плантацию строили двадцать лет, только урожай другой.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">одна и та же операция под разными именами</div>
+          <div class="row"><div class="bx"><b>графика</b><span>вершину умножить на матрицу 4 на 4: где она на экране</span></div><div class="bx cy"><b>нейросеть</b><span>вектор умножить на матрицу 4096 на 4096: что сеть думает дальше</span></div></div>
+          <div class="cap">Умножить, сложить, повторить для следующего элемента. Работнику всё равно, что он считает.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Вернёмся к тезису о памяти.</b> Нейросеть целиком живёт в видеопамяти: её веса и есть «текстуры», которые читаются миллиарды раз в секунду. Сеть, не влезшая на склад, работает в десятки раз медленнее по той же причине, что и игра: дорога через забор узкая. Поэтому у карт для ИИ главным числом стали гигабайты, а не кадры.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s66">
+  <div class="content">
+    <div class="kicker">13 · Ферма · майнинг</div>
+    <h2>Гаражные плантации: как видеокарты дважды пропадали из магазинов</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_miners.png" alt=""><div class="pcap">Ферма для майнинга: шесть карт на открытой раме. Монитор к ним не подключён ни разу.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Задача.</b> Криптовалюта требует перебирать миллиарды вариантов одного и того же вычисления, пока не найдётся подходящий. Варианты независимы. Это снова работа для плантации.</li>
+          <li><b>Биткоин, 2010-2013.</b> Сначала считают на процессорах, с 2010 на видеокартах, в десятки раз быстрее. С 2013 появляются специальные микросхемы, которые умеют только эту одну формулу, и видеокарты проигрывают им так же, как процессоры проиграли видеокартам.</li>
+          <li><b>Эфир, 2015-2022.</b> Вторая по размеру криптовалюта специально устроена так, чтобы для счёта требовалось несколько гигабайт быстрой памяти: это не даёт сделать под неё простую микросхему. Семь лет её считают игровыми картами.</li>
+          <li><b>Два дефицита.</b> В 2017-2018 и в 2020-2021 карты исчезают с полок и продаются в два-три раза дороже цены производителя. Игроки соревнуются за покупку с гаражами и ангарами.</li>
+          <li><b>Конец.</b> 15 сентября 2022 года эфир меняет принцип работы, и считать становится нечего. На вторичный рынок выходят миллионы карт, отработавших годы на полной мощности.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s67">
+  <div class="content">
+    <div class="kicker">13 · Ферма · масштаб</div>
+    <h2>От 117 машин «Истории игрушек» до ста тысяч карт в одном здании</h2>
+    <div class="part rev">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Плантация</th><th>Год</th><th>Размер</th><th>Что выращивали</th></tr>
+          <tr><td>рендер-ферма «Пиксар»</td><td class="d">1995</td><td class="d">117 рабочих станций, 800 тыс. машино-часов</td><td class="d">114 240 кадров мультфильма, от 45 минут до 30 часов на кадр</td></tr>
+          <tr><td>две карты аспиранта</td><td class="d">2012</td><td class="d">2 штуки</td><td class="d">нейросеть, 5-6 дней</td></tr>
+          <tr><td>кластер для большой языковой модели</td><td class="d">2024</td><td class="d">100 тыс. карт в одном здании</td><td class="d">нейросеть, недели и месяцы</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Карта для дата-центра.</b> Тот же принцип, другие пропорции: 80 миллиардов транзисторов, 80 гигабайт памяти, до 700 ватт, ни одного выхода на монитор. Цена десятки тысяч долларов за штуку.</li>
+          <li><b>Счёт на здания.</b> Сто тысяч таких карт - это десятки мегаватт только на сами кристаллы, как у небольшого города. Плантации теперь строят рядом с электростанциями.</li>
+        </ul>
+        <div class="note gold"><b>Цена компании.</b> Nvidia: триллион долларов в мае 2023, три в июне 2024, четыре в июле 2025, пять в октябре 2025. Продажи игрокам за это время стали малой частью выручки. Плату, придуманную, чтобы красить треугольники в Quake, сегодня покупают в основном не ради треугольников.</div>
+      </div>
+      <div class="pimg"><img src="assets/p_renderfarm.png" alt=""><div class="pcap">Рендер-ферма девяностых: полки одинаковых рабочих станций. Весь фильм сегодня посчитала бы одна игровая карта, и не за два года.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s68">
+  <div class="bgimg"><img src="assets/ch_future.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">14 · После треугольника</div>
+    <h1>Треугольник стал меньше пикселя. Что дальше?</h1>
+    <p class="lead">Тридцать лет плантация росла по одному рецепту: больше работников, мельче треугольники. Оба пути упёрлись. Треугольнику некуда мельчать, а кристаллу некуда расти без нового завода и новой электростанции. Последняя глава про то, во что упёрлись, и про два способа рисовать мир, в которых треугольника нет вообще.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s69">
+  <div class="content">
+    <div class="kicker">14 · После треугольника · пределы</div>
+    <h2>Четыре стены, в которые упёрлась плантация</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Стена</th><th>Где стоит</th></tr>
+          <tr><td>Геометрия</td><td class="d">треугольник сравнялся с пикселем: мельче резать бессмысленно</td></tr>
+          <tr><td>Розетка</td><td class="d">575 ватт на карту; бытовая линия даёт 2-3 киловатта на весь компьютер и всё остальное в комнате</td></tr>
+          <tr><td>Кремний</td><td class="d">750 мм² близко к пределу того, что завод может засветить за один проход; дальше только склеивать из кусков</td></tr>
+          <tr><td>Память</td><td class="d">работники ускоряются быстрее, чем дорога к складу; всё больше времени они ждут материал</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Что с ценой.</b> GeForce 256 в 1999 году стоила около 250 долларов. Старшая карта 2025 года - две тысячи по рекомендации и заметно больше в магазине. Транзистор перестал дешеветь так, как дешевел двадцать лет.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Куда пошёл рост.</b> Не в ширину плантации, а в хитрость плантатора. Рисовать меньше пикселей и достраивать (глава 11). Не красить то, что не изменилось с прошлого кадра. Считать свет реже, чем геометрию. Красить периферию экрана грубее центра.</li>
+          <li><b>Общая идея.</b> Глаз не проверяет каждый пиксель. Он замечает резкие края, движение и лица. Всё остальное можно посчитать приблизительно, и разницу не увидит никто. Графика превращается из физики в психологию восприятия.</li>
+          <li><b>Память как главный товар.</b> И для игр, и для нейросетей узким местом становится не число работников, а размер склада и ширина дороги. Поэтому память переезжает всё ближе к кристаллу, вплоть до общей с ним упаковки.</li>
+        </ul>
+        <div class="note gold"><b>Наблюдение.</b> Каждая стена из таблицы - это не про работников. Они по-прежнему простые и их по-прежнему можно размножить. Упёрлось всё, что вокруг них: подвоз, питание, отвод тепла и размер поля.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s70">
+  <div class="content">
+    <div class="kicker">14 · После треугольника · без него</div>
+    <h2>Мир без треугольников: нейросеть-сцена и миллионы размытых капель</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>Сцена как нейросеть, 2020</h3>
+        <p>Сцену снимают с сотни ракурсов и учат маленькую сеть отвечать на вопрос: «какой цвет и какая плотность в точке с такими координатами, если смотреть отсюда?».</p>
+        <p>Чтобы получить пиксель, вдоль луча задают этот вопрос сотни раз. Ни вершин, ни текстур. Картинка фотографическая, включая блики и полупрозрачность, но поначалу кадр считался десятки секунд.</p>
+      </div>
+      <div class="card">
+        <h3>Гауссовы капли, 2023</h3>
+        <p>Сцена - это несколько миллионов размытых цветных эллипсоидов. У каждого положение, размер, поворот, прозрачность и цвет, зависящий от направления взгляда.</p>
+        <p>Их сортируют по дальности и шлёпают на экран один за другим, как полупрозрачные мазки. Это снова растеризация, и плантация справляется с ней в реальном времени. Только примитив уже не треугольник.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">Что не так с обоими</h3>
+        <p>Сцену нельзя нарисовать, её можно только снять или обучить. В ней трудно что-то подвинуть, сломать или анимировать: у капель нет «двери» и «ручки», есть только облако.</p>
+        <p>Свет запечён таким, каким был при съёмке. И памяти нужно много: миллионы капель по полсотни чисел каждая.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Ирония.</b> В 1995 году Nvidia проиграла, потому что поставила на кривые поверхности вместо треугольников. Через тридцать лет самый обсуждаемый новый примитив - размытый эллипсоид, родственник тех самых поверхностей второго порядка.</div>
+      <div class="note gold"><b>Прогноз без гарантий.</b> Треугольник никуда не денется, пока мир игры нужно строить руками, ломать и освещать заново. Но всё чаще он будет только каркасом, на который картинку достраивают: сначала недостающие пиксели, потом кадры, потом, возможно, и сам вид поверхности.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s71">
+  <div class="content">
+    <div class="kicker">Итоги · карта</div>
+    <h2>Вся плантация на одном листе</h2>
+    <table class="t" style="font-size:12.5px">
+      <tr><th>Этап</th><th>Что привозят</th><th>Что делает один работник</th><th>Что обычно кончается первым</th><th>Глава</th></tr>
+      <tr><td>Наряды</td><td class="d">список: шейдер, текстуры, модель</td><td class="d">ничего: это работа процессора</td><td class="d">процессор, если нарядов тысячи</td><td class="d">8</td></tr>
+      <tr><td>Вершины</td><td class="d">точки модели и матрицу</td><td class="d">16 умножений: где точка на экране</td><td class="d">почти никогда</td><td class="d">4</td></tr>
+      <tr><td>Растеризация</td><td class="d">три точки на экране</td><td class="d">три знака на пиксель: внутри или нет</td><td class="d">мелкие треугольники, четвёрки 2 на 2</td><td class="d">5, 6</td></tr>
+      <tr><td>Глубина</td><td class="d">расстояние до пикселя</td><td class="d">одно сравнение</td><td class="d">прозрачное: проверка не спасает</td><td class="d">5, 8</td></tr>
+      <tr><td>Текстуры</td><td class="d">адрес на картинке</td><td class="d">просит цех: от 4 до 128 чтений</td><td class="d">дорога к памяти</td><td class="d">7</td></tr>
+      <tr><td>Свет</td><td class="d">материал, лампы, карты теней</td><td class="d">десятки скалярных произведений на лампу</td><td class="d">число ламп и проходов</td><td class="d">10</td></tr>
+      <tr><td>Лучи</td><td class="d">дерево коробок всей сцены</td><td class="d">десятки проверок «луч и коробка»</td><td class="d">бригады идут не в ногу; шум</td><td class="d">11</td></tr>
+      <tr><td>Достройка</td><td class="d">кадр малого размера и историю</td><td class="d">умножает матрицы нейросети</td><td class="d">отклик управления</td><td class="d">11</td></tr>
+      <tr><td>Склад</td><td class="d">всё перечисленное</td><td class="d">ждёт подвоза</td><td class="d">объём, потом порядок на полках</td><td class="d">9</td></tr>
+    </table>
+    <div class="cols" style="margin-top:10px">
+      <div class="note"><b>Три ответа на три вопроса из запроса.</b> Атлас лучше нарезки, потому что смена текстуры - это новый наряд, а мелкая текстура - это округление на складе. Видеопамять - это ОЗУ по устройству ячейки, но ОЗУ не видеопамять, потому что стоит за узкой дорогой. Память дробится, потому что куски разного размера приходят и уходят в разном порядке, а двигать занятое нельзя.</div>
+      <div class="note gold"><b>Одна мысль на всю лекцию.</b> Работники почти никогда не бывают узким местом. Тормозит тот, кто пишет им наряды, тот, кто подвозит материал, и тот, кто решает, что вообще рисовать. Плантация быстра ровно настолько, насколько быстры её дороги и её управляющие.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s72">
+  <div class="bgimg"><img src="assets/final_end.png" alt=""></div>
+  <div class="content">
+    <h1 class="fin">Три точки. Одна плоскость. Шестьдесят раз в секунду</h1>
+    <p class="lead">Чайник из Юты, кабель-петля между двумя платами, чип, поставивший не на ту фигуру, семнадцать миллионов транзисторов и девяносто два миллиарда, три знака на пиксель, холст глубины за цену компьютера, тридцать два работника в ногу, пирамида уменьшенных копий, двести значков на одном листе, очередь к одному окошку, склад в сантиметре от поля, полка с дырами, кадр из лампы, коробки в коробках, один пиксель из шестнадцати и сто тысяч карт в одном здании.</p>
+    <p class="lead" style="margin-top:14px">В следующий раз, когда игра покажет закат, вспомните, что его никто не рисовал. Двадцать тысяч неграмотных работников шестьдесят раз в секунду отвечают на один вопрос: внутри треугольника эта точка или снаружи. Всё остальное - вопрос, кто и как быстро подвёз им материал.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+
+
+<div class="lightbox" id="lb"><img id="lbimg" src="" alt=""><div class="lbcap" id="lbcap"></div><div class="lbx">esc ✕</div></div>
+<script>
+  // лайтбокс для картинок деталей (и любых img с data-zoom)
+  (function(){
+    const lb = document.getElementById('lb'), im = document.getElementById('lbimg'), cap = document.getElementById('lbcap');
+    document.addEventListener('click', e => {
+      const t = e.target;
+      if (t.tagName === 'IMG' && (t.closest('.pimg') || t.dataset.zoom !== undefined)) {
+        im.src = t.src; const c = t.closest('.pimg'); const pc = c ? c.querySelector('.pcap') : null;
+        cap.textContent = pc ? pc.textContent : ''; lb.classList.add('open'); e.stopPropagation();
+      } else if (lb.classList.contains('open')) { lb.classList.remove('open'); im.src = ''; }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) { lb.classList.remove('open'); im.src = ''; e.stopPropagation(); } }, true);
+  })();
+</script>
+<script>
+  const slides = () => document.querySelectorAll('.slide');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    document.getElementById('prog').style.width = (scrollY / h * 100) + '%';
+  });
+  document.addEventListener('keydown', e => {
+    const arr = [...slides()];
+    const cur = arr.findIndex(s => s.getBoundingClientRect().top > -innerHeight/2);
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); arr[Math.min(cur+1, arr.length-1)]?.scrollIntoView(); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); arr[Math.max(cur-1, 0)]?.scrollIntoView(); }
+    if (e.key === 'Home') { e.preventDefault(); arr[0].scrollIntoView(); }
+    if (e.key === 'End') { e.preventDefault(); arr[arr.length-1].scrollIntoView(); }
+  });
+  // нумерация страниц автоматом
+  addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.slide').forEach((s, i) => {
+      const p = s.querySelector('.pagenum'); if (p) p.textContent = String(i+1).padStart(2, '0');
+    });
+  });
+</script>
+</body>
+</html>

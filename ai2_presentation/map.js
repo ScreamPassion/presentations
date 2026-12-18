@@ -210,5 +210,5 @@ window.PRESENTATIONS.push({
  "folder": "ai2_presentation",
  "entry": "index.html",
  "group": "Железо и код",
- "order": 3
+ "order": 4
 });

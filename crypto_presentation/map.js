@@ -158,5 +158,5 @@ window.PRESENTATIONS.push({
  "folder": "crypto_presentation",
  "entry": "index.html",
  "group": "Железо и код",
- "order": 4
+ "order": 5
 });

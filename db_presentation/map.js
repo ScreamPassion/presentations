@@ -423,5 +423,5 @@ window.PRESENTATIONS.push({
  "folder": "db_presentation",
  "entry": "index.html",
  "group": "Железо и код",
- "order": 1
+ "order": 2
 });
