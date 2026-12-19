@@ -380,5 +380,5 @@ window.PRESENTATIONS.push({
  "folder": "antarctica_presentation",
  "entry": "index.html",
  "group": "Железо и код",
- "order": 2
+ "order": 3
 });

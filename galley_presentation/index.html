@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../favicon.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Галера. Гребцы, которые гребут в такт</title>
+<style>
+  :root {
+    --bg: #0a0e14; --panel: #10161f; --panel2: #151d29;
+    --text: #d7e0ea; --dim: #8a97a8; --faint: #55606e;
+    --cyan: #e0a84f; --amber: #ffb347; --green: #6ee7a0; --red: #ff6b7a;
+    --line: #223041;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+  .slide {
+    min-height: 100vh; scroll-snap-align: start; position: relative;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 56px 72px; width: 100%; overflow: hidden;
+  }
+  .slide.chapter { justify-content: flex-end; padding-bottom: 90px; }
+  .bgimg { position: absolute; inset: 0; z-index: 0; }
+  .bgimg img { width: 100%; height: 100%; object-fit: cover; opacity: .45; }
+  .bgimg::after { content:''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,14,20,.55) 0%, rgba(10,14,20,.25) 45%, rgba(10,14,20,.92) 100%); }
+  .content { position: relative; z-index: 1; width: 100%; max-width: 1256px; margin: 0 auto; }
+  .kicker { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; font-weight: 600; }
+  .kicker.amber { color: var(--amber); }
+  h1 { font-size: 54px; font-weight: 800; line-height: 1.1; margin-bottom: 18px; }
+  h2 { font-size: 36px; font-weight: 700; margin-bottom: 22px; line-height: 1.15; }
+  h2 .n { color: var(--faint); font-weight: 400; margin-right: 12px; font-size: 24px; }
+  .lead { font-size: 19px; color: var(--dim); max-width: 860px; line-height: 1.55; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; align-items: stretch; }
+  ul.pts { list-style: none; margin-top: 6px; }
+  ul.pts li { padding: 9px 0 9px 26px; position: relative; font-size: 16.5px; line-height: 1.5; color: var(--text); border-bottom: 1px solid rgba(34,48,65,.5); }
+  ul.pts li:last-child { border-bottom: none; }
+  ul.pts li::before { content: '▸'; position: absolute; left: 2px; color: var(--cyan); }
+  ul.pts li b { color: #fff; }
+  ul.pts.amber li::before { color: var(--amber); }
+  .dim { color: var(--dim); } .cy { color: var(--cyan); } .am { color: var(--amber); } .gr { color: var(--green); } .rd { color: var(--red); }
+  code, .mono { font-family: 'Cascadia Code', Consolas, monospace; font-size: .92em; color: var(--amber); background: rgba(255,179,71,.08); padding: 1px 6px; border-radius: 4px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .card h3 { font-size: 17px; margin-bottom: 10px; color: var(--cyan); }
+  .card h3.am { color: var(--amber); }
+  .card p, .card li { font-size: 15px; color: var(--dim); line-height: 1.55; }
+  .card ul { list-style: none; }
+  .card ul li { padding: 5px 0 5px 18px; position: relative; }
+  .card ul li::before { content: '·'; position: absolute; left: 4px; color: var(--faint); font-weight: bold; }
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 26px 0; flex-wrap: wrap; }
+  .flow .step { background: var(--panel); border: 1px solid var(--line); padding: 13px 16px; font-size: 14px; line-height: 1.4; position: relative; flex: 1; min-width: 130px; }
+  .flow .step:first-child { border-radius: 10px 0 0 10px; }
+  .flow .step:last-child { border-radius: 0 10px 10px 0; }
+  .flow .step + .step { border-left: none; }
+  .flow .step::after { content: '→'; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--cyan); z-index: 2; font-weight: bold; }
+  .flow .step:last-child::after { content: none; }
+  .flow .step b { display: block; color: var(--cyan); margin-bottom: 3px; font-size: 13.5px; }
+  .flow .step span { color: var(--dim); font-size: 12.5px; }
+  .flow.amber .step b { color: var(--amber); }
+  .flow.amber .step::after { color: var(--amber); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+  table.t th { text-align: left; color: var(--cyan); font-weight: 600; padding: 8px 12px; border-bottom: 2px solid var(--line); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; }
+  table.t td { padding: 8px 12px; border-bottom: 1px solid rgba(34,48,65,.5); color: var(--text); }
+  table.t td.d { color: var(--dim); }
+  table.t tr:last-child td { border-bottom: none; }
+  .svgbox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 20px; overflow-x: auto; }
+  .svgbox svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .note { margin-top: 18px; padding: 14px 18px; background: rgba(70,212,255,.06); border-left: 3px solid var(--cyan); border-radius: 0 10px 10px 0; font-size: 15px; color: var(--dim); line-height: 1.5; }
+  .note.warn { background: rgba(255,107,122,.06); border-color: var(--red); }
+  .note.gold { background: rgba(255,179,71,.07); border-color: var(--amber); }
+  .note b { color: var(--text); }
+  .pagenum { position: absolute; right: 30px; bottom: 22px; color: var(--faint); font-size: 13px; font-family: Consolas, monospace; z-index: 2; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--amber)); width: 0; z-index: 10; transition: width .2s; }
+  .hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); color: var(--faint); font-size: 12px; z-index: 10; opacity: .7; }
+  /* HTML-диаграммы вместо SVG (кириллица в Consolas не влезала в боксы) */
+  .dg { display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; }
+  .dg .row { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+  .dg .bx { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; text-align: center; flex: 1 1 0; min-width: 0; line-height: 1.35; }
+  .dg .bx b { display: block; color: var(--text); font-size: 13.5px; font-weight: 600; }
+  .dg .bx span { display: block; color: var(--dim); font-size: 12px; }
+  .dg .bx.cy { border-color: var(--cyan); } .dg .bx.cy b { color: var(--cyan); }
+  .dg .bx.am { border-color: var(--amber); } .dg .bx.am b { color: var(--amber); }
+  .dg .bx.gr { border-color: var(--green); } .dg .bx.gr b { color: var(--green); }
+  .dg .bx.rd { border-color: var(--red); } .dg .bx.rd b { color: var(--red); }
+  .dg .bx.dk { background: var(--bg); border-style: dashed; }
+  .dg .bx.dk b { color: var(--faint); font-weight: 400; }
+  .dg .arr { color: var(--cyan); font-weight: bold; flex: 0 0 auto; font-size: 16px; }
+  .dg .arr.am { color: var(--amber); } .dg .arr.gr { color: var(--green); } .dg .arr.rd { color: var(--red); }
+  .dg .cap { color: var(--faint); font-size: 12.5px; text-align: center; line-height: 1.5; }
+  .dg .lbl { color: var(--dim); font-size: 12.5px; }
+  .dg .lbl.mono { font-family: Consolas, monospace; background: none; padding: 0; }
+  .dg .col { display: flex; flex-direction: column; gap: 6px; }
+  .dg .stack { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .dg .stack .bx { padding: 5px 10px; }
+  .dg ol { margin: 0; padding-left: 20px; color: var(--dim); font-size: 13px; line-height: 1.65; }
+  .dg ol li.am { color: var(--amber); }
+  .dg .side { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .dg .band { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; color: var(--cyan); }
+  .dg .band.am { color: var(--amber); }
+  .dg .mark { color: var(--faint); font-family: Consolas, monospace; font-size: 12px; }
+  .dg .mark.rd { color: var(--red); }
+  .tl { position: relative; height: 210px; border-bottom: 2px solid var(--line); margin: 8px 0 4px; }
+  .tl .bar { position: absolute; height: 18px; border-radius: 3px; opacity: .85; }
+  .tl .bar span { position: absolute; left: 4px; bottom: 21px; white-space: nowrap; font-size: 12px; font-family: Consolas, monospace; }
+  .tl .bar.cy { background: var(--cyan); } .tl .bar.cy span { color: var(--cyan); }
+  .tl .bar.am { background: var(--amber); } .tl .bar.am span { color: var(--amber); }
+  .tl .bar.gr { background: var(--green); } .tl .bar.gr span { color: var(--green); }
+  .tl .bar.rd { background: var(--red); } .tl .bar.rd span { color: var(--red); }
+  .tlx { display: flex; justify-content: space-between; color: var(--faint); font-size: 12px; font-family: Consolas, monospace; }
+  .eye svg { max-width: 220px; display: block; }
+  .slide.dense .bgimg img { opacity: .22; }
+  .slide.dense .bgimg::after { background: linear-gradient(180deg, rgba(10,14,20,.7), rgba(10,14,20,.85)); }
+  .cols5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch; }
+  .cols5 .card { padding: 16px 16px; }
+  .cols5 .card h3 { font-size: 15px; }
+  .cols5 .card p { font-size: 13px; line-height: 1.45; }
+  .cols5 .card p + p { margin-top: 8px; }
+  .part { display: grid; grid-template-columns: 1.15fr 2fr; gap: 18px; align-items: start; }
+  .part.rev { grid-template-columns: 2fr 1.15fr; }
+  .part .pimg img { cursor: zoom-in; transition: transform .15s; }
+  .part .pimg img:hover { transform: scale(1.02); }
+  .lightbox { position: fixed; inset: 0; background: rgba(6,9,14,.94); z-index: 100; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 80px rgba(0,0,0,.7); }
+  .lightbox .lbcap { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: var(--dim); font-size: 14px; max-width: 80vw; text-align: center; }
+  .lightbox .lbx { position: absolute; top: 14px; right: 22px; color: var(--faint); font-size: 28px; font-family: Consolas, monospace; }
+  .part .pimg img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .part .pcap { color: var(--dim); font-size: 12.5px; line-height: 1.5; margin-top: 8px; padding: 0 4px; }
+  table.pt { font-size: 12.5px; margin-top: 0; }
+  table.pt th { font-size: 11.5px; padding: 5px 8px; }
+  table.pt td { padding: 4px 8px; line-height: 1.3; vertical-align: top; }
+  table.pt td:first-child { width: 19%; }
+  table.pt td:nth-child(2) { width: 46%; }
+  @media (max-width: 1100px) { .cols, .cols3 { grid-template-columns: 1fr; } h1 { font-size: 40px; } .slide { padding: 40px 30px; } }
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="hint">↑↓ / PgUp PgDn / колесо — навигация</div>
+
+<section class="slide chapter" id="s1">
+  <div class="bgimg"><img src="assets/cover.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Гвендолин-ночные-лекции</div>
+    <h1>Галера. Гребцы, которые гребут в такт</h1>
+    <p class="lead">На корме сидит барабанщик и бьёт пять миллиардов раз в секунду. На каждый удар все вёсла делают ровно один гребок, ни раньше, ни позже. Гребцов немного, но каждый учёный: один угадывает курс за пятнадцать ударов до поворота, другой выполняет приказы не в том порядке, в каком их отдали, третий гребёт наперёд по воде, которой, может быть, не будет. Почти шестьдесят слайдов про процессор: что такое такт, почему частота перестала расти двадцать лет назад, как из песка сделать кран, а из крана сумматор, и почему самая быстрая машина в мире половину времени работает по догадке.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s2">
+  <div class="content">
+    <div class="kicker">Вступление</div>
+    <h2>Словарь корабля: одна метафора на всю лекцию</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Почему галера.</b> У неё одно свойство, которого нет ни у какого другого корабля: всё на ней происходит по общему удару. Сто вёсел, поднятых вразнобой, сцепятся и сломаются. Сто вёсел в такт двигают тысячу тонн. Процессор - это миллиарды переключателей, которые обязаны менять состояние в один и тот же миг.</li>
+          <li><b>Чем отличается от «Плантации».</b> Там были тысячи неграмотных работников, и брали числом. Здесь экипаж маленький и хитрый: вся история процессора - это история того, как сделать за один удар больше, не ускоряя барабан.</li>
+          <li><b>Правило лекции.</b> У каждой хитрости три вопроса. Что она позволяет успеть за удар. Чем за неё платят. И что бывает, когда она ошибается. Почти все современные хитрости - это ставки, и ставка иногда проигрывает.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13px">
+          <tr><th>На корабле</th><th>В железе</th><th>Глава</th></tr>
+          <tr><td>барабанщик</td><td class="d">тактовый генератор</td><td class="d">1</td></tr>
+          <tr><td>галера</td><td class="d">одно ядро процессора</td><td class="d">3</td></tr>
+          <tr><td>приказ</td><td class="d">машинная команда</td><td class="d">4</td></tr>
+          <tr><td>скамьи</td><td class="d">ступени конвейера</td><td class="d">5</td></tr>
+          <tr><td>лоцман</td><td class="d">предсказатель ветвлений</td><td class="d">6</td></tr>
+          <tr><td>кормчий со счётными бирками</td><td class="d">выполнение не по порядку</td><td class="d">7</td></tr>
+          <tr><td>палуба, трюм, порт</td><td class="d">кэши и оперативная память</td><td class="d">8</td></tr>
+          <tr><td>капитан и колокол</td><td class="d">операционная система и прерывания</td><td class="d">9</td></tr>
+          <tr><td>флот</td><td class="d">много ядер</td><td class="d">10</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Связи.</b> «Плантация» - видеокарта. «Торнадо» - память, и про кэш с виртуальными адресами подробно сказано там. «Антарктида» - накопители. Здесь тот, кто всем этим командует.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s3">
+  <div class="content">
+    <div class="kicker">Вступление · карта</div>
+    <h2>Жизнь одного приказа: от памяти до результата</h2>
+    <div class="dg">
+      <div class="row">
+        <div class="bx dk"><b>Лоцман</b><span>угадывает, откуда брать следующий приказ</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>Выборка</b><span>несколько байт команды из кэша</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>Разбор</b><span>что это за приказ; разбить на простые действия</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>Кормчий</b><span>переименовать, поставить в очередь, ждать готовности данных</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>Исполнение</b><span>сложить, сравнить, сходить в память</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>Сходни</b><span>сдать результат строго в исходном порядке</span></div>
+      </div>
+      <div class="row">
+        <div class="bx dk"><b>носовая часть</b><span>идёт по догадке, на шесть-восемь приказов за удар</span></div>
+        <div class="bx dk"><b>середина</b><span>сотни приказов в работе одновременно, порядок любой</span></div>
+        <div class="bx dk"><b>корма</b><span>снаружи всё выглядит так, будто приказы выполнялись по одному</span></div>
+      </div>
+      <div class="cap">Приказ идёт через корабль пятнадцать-двадцать ударов. В каждый момент в работе несколько сотен приказов сразу. Снаружи этого не видно: программа уверена, что её команды выполняются строго по очереди, по одной. Лекция идёт по схеме слева направо, но сначала разберёмся с барабаном и с тем, из чего сделан сам корабль.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s4">
+  <div class="bgimg"><img src="assets/ch_drum.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">1 · Барабан</div>
+    <h1>Пять миллиардов ударов в секунду, и ни одного лишнего</h1>
+    <p class="lead">Самое известное число на коробке процессора - гигагерцы. Двадцать лет оно удваивалось каждые два года, а в 2004 году остановилось и с тех пор выросло в полтора раза. Глава про то, что именно отсчитывает барабан, почему нельзя бить вдесятеро чаще и что случилось с обещанием десяти гигагерц.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s5">
+  <div class="content">
+    <div class="kicker">1 · Барабан · такт</div>
+    <h2>Что такое такт и зачем он вообще нужен</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_stroke.png" alt=""><div class="pcap">Удар и гребок. Между двумя ударами вода успокаивается, и к следующему все готовы начать с известного положения.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Беда без барабана.</b> Сигнал идёт по разным цепочкам переключателей разное время. Сумматор складывает два числа: младшие разряды готовы сразу, старшие ждут переноса. Если снять результат слишком рано, в нём будет каша из старого и нового.</li>
+          <li><b>Договор.</b> Все результаты запоминаются только в момент удара. Между ударами сигналы бегут, сталкиваются, устанавливаются. К следующему удару самая длинная цепочка обязана успеть. Тогда на каждом ударе во всех ячейках лежит что-то осмысленное.</li>
+          <li><b>Откуда удар.</b> Кристалл кварца на плате дрожит несколько десятков миллионов раз в секунду, очень ровно. Схема внутри процессора умножает эту частоту в сотни раз и разводит по всему кристаллу так, чтобы удар пришёл во все углы одновременно, с разбросом в единицы пикосекунд.</li>
+          <li><b>Цена.</b> Сеть, разносящая удар, и защёлки, которые по нему срабатывают, съедают до трети всей энергии процессора. Они работают на каждом ударе, даже если считать нечего.</li>
+        </ul>
+        <div class="note gold"><b>Главная формула главы.</b> Длительность такта равна времени самой медленной цепочки между двумя защёлками. Частоту задаёт не лучший гребец, а худший. Ускорить барабан можно, только укоротив самую длинную цепочку на корабле.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s6">
+  <div class="content">
+    <div class="kicker">1 · Барабан · предел</div>
+    <h2>Почему пять гигагерц, а не пятьдесят</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Сколько длится удар.</b> При пяти гигагерцах - двести пикосекунд. Свет за это время проходит шесть сантиметров. Сигнал в тонком проводнике кристалла идёт намного медленнее: пересечь кристалл из угла в угол за один такт он не успевает.</li>
+          <li><b>Сколько работы в ударе.</b> Один переключатель срабатывает за пять-десять пикосекунд. В такт помещается цепочка из пятнадцати-двадцати. Этого едва хватает, чтобы сложить два 64-битных числа.</li>
+          <li><b>Первый способ ускорить.</b> Резать работу на более мелкие шаги, чтобы цепочки стали короче. Этим занимались до 2004 года, и о том, где перестарались, глава 5.</li>
+          <li><b>Второй способ.</b> Поднять напряжение: переключатели срабатывают быстрее. Но мощность растёт как напряжение в квадрате, умноженное на частоту. Удвоить частоту таким путём - это увеличить тепло в несколько раз.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Год</th><th>Процессор</th><th>Частота</th></tr>
+          <tr><td>1971</td><td class="d">Intel 4004</td><td class="d">0,74 МГц</td></tr>
+          <tr><td>1978</td><td class="d">8086</td><td class="d">5 МГц</td></tr>
+          <tr><td>1989</td><td class="d">486</td><td class="d">25-50 МГц</td></tr>
+          <tr><td>1993</td><td class="d">Pentium</td><td class="d">60 МГц</td></tr>
+          <tr><td>2000</td><td class="d">первый гигагерц</td><td class="d">1000 МГц</td></tr>
+          <tr><td>2004</td><td class="d">Pentium 4</td><td class="d">3,8 ГГц</td></tr>
+          <tr><td>2013</td><td class="d">Core четвёртого поколения</td><td class="d">3,9 ГГц</td></tr>
+          <tr><td>2024</td><td class="d">лучший серийный</td><td class="d">6,2 ГГц, кратковременно</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Что видно.</b> За первые тридцать три года частота выросла в пять тысяч раз. За следующие двадцать - в полтора. Кривая не замедлилась, она сломалась, и год излома известен точно.</div>
+        <div class="note" style="margin-top:10px"><b>Рекорд.</b> Одно ядро под жидким гелием, при минус 269 градусах, на несколько секунд разгоняли до 9,1-9,2 гигагерца. Считать на такой частоте ничего нельзя: это спорт.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s7">
+  <div class="content">
+    <div class="kicker">1 · Барабан · 2004</div>
+    <h2>Год, когда барабан перестал ускоряться</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Обещание.</b> На рубеже веков Intel показывала план: десять гигагерц к 2005 году, двадцать к концу десятилетия. Процессор Pentium 4 был спроектирован под эту гонку.</li>
+          <li><b>Закон, на котором всё держалось.</b> Роберт Деннард, тот самый автор ячейки памяти из «Торнадо», в 1974 году показал: если уменьшить транзистор и пропорционально снизить напряжение, он станет быстрее, а тепла с квадратного миллиметра будет столько же. Тридцать лет каждое уменьшение давало частоту даром.</li>
+          <li><b>Что сломалось.</b> Напряжение упёрлось в один вольт: ниже транзистор перестаёт надёжно закрываться и течёт даже выключенный. Уменьшать продолжили, напряжение снижать перестали. Тепло с квадратного миллиметра пошло вверх с каждым поколением.</li>
+          <li><b>Развязка.</b> Версия Pentium 4 2004 года выделяла больше ста ватт и на 3,8 гигагерца упёрлась в охлаждение. Модель на четыре гигагерца отменили до выхода, следующее поколение той же линии - целиком.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">плотность тепла, ватт на квадратный сантиметр</div>
+          <div class="row"><div class="bx dk"><b>конфорка</b><span>около 8</span></div><div class="bx"><b>процессор 1995 года</b><span>около 10</span></div><div class="bx cy"><b>процессор 2004 года</b><span>около 100</span></div><div class="bx am"><b>план на 2010 по старой кривой</b><span>как сопло ракеты</span></div></div>
+          <div class="cap">Знаменитый слайд инженера Intel начала двухтысячных: если продолжать как раньше, к 2015 году кристалл сравняется по плотности тепла с поверхностью Солнца.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Что сделали вместо.</b> Раз нельзя бить чаще, надо успевать больше за удар и ставить рядом вторую галеру. Все следующие главы - про это: конвейер, угадывание, перестановка приказов, широкие вёсла, флот. Весь прирост скорости с 2005 года получен без барабана.</div>
+        <div class="note" style="margin-top:10px"><b>Следствие для программистов.</b> До 2004 года медленная программа сама становилась быстрой через два года. После - нет. Статья об этом называлась «Бесплатный обед закончился».</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s8">
+  <div class="bgimg"><img src="assets/ch_history.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась</div>
+    <h1>От лодки на четыре весла до флота в двести миллиардов</h1>
+    <p class="lead">Первый процессор на одном кристалле заказала японская фирма для настольного калькулятора. В нём было 2300 транзисторов. Потом случился спор о том, какими должны быть приказы, сложными или простыми; проигравшая сторона победила внутри победившей; а британская машина, придуманная для школьных компьютеров, оказалась в каждом телефоне планеты. Глава про три поворота этой истории.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s9">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась · первый</div>
+    <h2>1971: процессор, который не должен был стать процессором</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_firstchip.png" alt=""><div class="pcap">Первый микропроцессор: кристалл три на четыре миллиметра в керамическом корпусе с шестнадцатью ножками.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Заказ.</b> Японская фирма Busicom хотела двенадцать разных микросхем для линейки калькуляторов. Инженер Intel Тед Хофф предложил сделать одну универсальную, которая выполняет программу, и менять не микросхемы, а программу.</li>
+          <li><b>Intel 4004, ноябрь 1971.</b> 2300 транзисторов, обрабатывает по четыре бита, 740 тысяч тактов в секунду. Кристалл нарисовал Федерико Фаджин и поставил в углу свои инициалы. По вычислительной силе он примерно равнялся ламповой машине 1946 года, которая занимала зал и потребляла 150 киловатт.</li>
+          <li><b>Права.</b> Микросхема принадлежала заказчику. Когда у Busicom кончились деньги, Intel выкупила права обратно за 60 тысяч долларов. Вероятно, самая выгодная сделка в истории отрасли.</li>
+          <li><b>Дальше.</b> 1974 год - восьмибитный 8080, на нём первый домашний компьютер. 1978 - шестнадцатибитный 8086. В 1981 IBM взяла его удешевлённую версию для своего персонального компьютера, и набор приказов 8086 стал стандартом на сорок с лишним лет.</li>
+        </ul>
+        <div class="note gold"><b>Случайность, которая определила всё.</b> IBM выбрала этот процессор не за качество, а за то, что он был готов и к нему были дешёвые сопутствующие микросхемы. Сегодняшний процессор за тысячу долларов при включении всё ещё на мгновение притворяется процессором 1978 года.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s10">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась · спор</div>
+    <h2>Сложные приказы или простые: спор, в котором победили оба</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Как было.</b> В семидесятых память стоила дорого, а программы писали вручную на языке команд. Выгодно было иметь приказы помощнее: «скопируй строку», «найди в таблице». Одна команда делала много, программа выходила короткой. Команды были разной длины, от одного байта до пятнадцати.</li>
+          <li><b>Наблюдение.</b> К 1980 году программы писал уже компилятор. Исследователи посмотрели, какие команды он на самом деле использует: десяток простых занимал девять десятых времени. Сложные почти не встречались, но из-за них усложнялся и замедлялся весь процессор.</li>
+          <li><b>Предложение.</b> Дэвид Паттерсон в Беркли и Джон Хеннесси в Стэнфорде: оставить только простые команды одинаковой длины, каждая за один такт. Процессор получается маленьким и быстрым. Первые образцы обгоняли вдесятеро более сложные машины.</li>
+          <li><b>Развязка.</b> Простые процессоры были лучше, но все программы мира были написаны для сложного. В 1995 году Intel нашла выход: снаружи принимать старые сложные приказы, а внутри на лету резать их на простые и выполнять простым быстрым ядром. С тех пор внутри каждого «сложного» процессора сидит «простой».</li>
+        </ul>
+        <div class="note gold"><b>Вторая линия.</b> Британская Acorn в 1985 году сделала свой простой процессор для школьных компьютеров: 25 тысяч транзисторов, спроектирован командой из нескольких человек. Он потреблял так мало, что на испытаниях заработал от тока утечки с выводов, с отключённым питанием. Называется ARM. Сегодня его потомки стоят во всех телефонах, а с 2020 года и в ноутбуках Apple.</div>
+      </div>
+      <div class="pimg"><img src="assets/p_scrolls.png" alt=""><div class="pcap">Длинный свиток витиеватых приказов и стопка коротких одинаковых табличек. Вторые проще читать на бегу.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s11">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась · вехи</div>
+    <h2>Полвека в одной таблице: что придумали и в каком году</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Год</th><th>Процессор</th><th>Транзисторов</th><th>Что появилось впервые в массовом процессоре</th><th>Глава</th></tr>
+      <tr><td>1971</td><td class="d">Intel 4004</td><td class="d">2 300</td><td class="d">процессор на одном кристалле</td><td class="d">2</td></tr>
+      <tr><td>1978</td><td class="d">8086</td><td class="d">29 тыс.</td><td class="d">набор приказов, живой до сих пор</td><td class="d">4</td></tr>
+      <tr><td>1985</td><td class="d">386</td><td class="d">275 тыс.</td><td class="d">32 бита, защита памяти программ друг от друга</td><td class="d">9</td></tr>
+      <tr><td>1989</td><td class="d">486</td><td class="d">1,2 млн</td><td class="d">конвейер, кэш и дробные вычисления на кристалле</td><td class="d">5, 8</td></tr>
+      <tr><td>1993</td><td class="d">Pentium</td><td class="d">3,1 млн</td><td class="d">два приказа за такт, угадывание переходов</td><td class="d">6, 7</td></tr>
+      <tr><td>1995</td><td class="d">Pentium Pro</td><td class="d">5,5 млн</td><td class="d">выполнение не по порядку, внутренние простые действия</td><td class="d">7</td></tr>
+      <tr><td>2003</td><td class="d">Athlon 64</td><td class="d">106 млн</td><td class="d">64 бита для обычных компьютеров: придумала AMD, Intel пришлось перенять</td><td class="d">4</td></tr>
+      <tr><td>2005</td><td class="d">первые двухъядерные</td><td class="d">230 млн</td><td class="d">две галеры на одном кристалле</td><td class="d">10</td></tr>
+      <tr><td>2020</td><td class="d">Apple M1</td><td class="d">16 млрд</td><td class="d">процессор телефонной родословной обгоняет настольные</td><td class="d">13</td></tr>
+      <tr><td>2026</td><td class="d">серверный на 256 ядер</td><td class="d">около 200 млрд</td><td class="d">первый большой процессор класса «два нанометра»</td><td class="d">13</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Что видно.</b> Все главные идеи пришли за шесть лет, с 1989 по 1995. Тридцать лет после этого - те же идеи, сделанные шире и глубже, и больше ядер.</div>
+      <div class="note gold"><b>Масштаб.</b> От 2300 до двухсот миллиардов: почти в сто миллионов раз. Если бы так же выросла вместимость легкового автомобиля, в него сейчас помещалось бы четыреста миллионов человек.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s12">
+  <div class="bgimg"><img src="assets/ch_inside.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">3 · Что внутри</div>
+    <h1>Из песка кран, из кранов сумматор, из сумматоров корабль</h1>
+    <p class="lead">Процессор целиком собран из одной детали: переключателя, который пропускает ток или не пропускает. Таких в нём миллиарды, и больше нет ничего. Глава поднимается по этажам: один кран, два крана как логическое «и», сотня кранов как сумматор, шесть кранов как память на один бит. А потом смотрит на кристалл сверху и на машину, которая всё это рисует светом с длиной волны в тринадцать нанометров.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s13">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · транзистор</div>
+    <h2>Транзистор: шлюз, который открывают не рукой, а электричеством</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_sluice.png" alt=""><div class="pcap">Шлюз в канале. Заслонка поднята - вода идёт. Опущена - стоит. В транзисторе заслонку поднимает напряжение на затворе.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Три вывода.</b> Исток, сток и затвор. Между истоком и стоком - полоска кремния, которая сама ток не проводит. Над ней, через слой изолятора в несколько атомов, лежит затвор.</li>
+          <li><b>Как открывается.</b> Подали напряжение на затвор - его поле притянуло в полоску заряды, и она стала проводящей. Сняли - заряды разошлись, ток прекратился. Через сам затвор ток не течёт: он управляет полем, как магнит через стекло.</li>
+          <li><b>Почему это гениально.</b> Выход одного крана может управлять затвором другого. Из одной и той же детали можно собрать схему любой сложности, и она будет работать сама, без человека у каждой заслонки.</li>
+          <li><b>Откуда.</b> Такой транзистор сделали Мохаммед Аталла и Давон Канг в 1959 году. Это самое массовое изделие в истории: их выпущено больше, чем любого другого изделия за всю историю.</li>
+          <li><b>Форма.</b> Сначала канал был плоским. С 2011 года его делают ребром, и затвор обнимает его с трёх сторон. С 2022-2025 годов канал - это стопка тонких лент, и затвор охватывает каждую со всех четырёх. Чем плотнее обхват, тем надёжнее кран закрывается.</li>
+        </ul>
+        <div class="note gold"><b>Про нанометры.</b> «Три нанометра» и «два нанометра» - названия поколений, а не размеры. В транзисторе «двухнанометрового» процесса нет ни одной детали такого размера: расстояние между соседними затворами около 45 нанометров.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s14">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · логика</div>
+    <h2>Два шлюза подряд - это «и». Два рядом - это «или»</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Подряд.</b> Вода дойдёт до выхода, только если открыты оба шлюза. Это логическое «и»: на выходе единица, когда единицы на обоих входах.</li>
+          <li><b>Рядом.</b> Два шлюза в параллельных каналах. Вода дойдёт, если открыт хотя бы один. Это «или».</li>
+          <li><b>Наоборот.</b> Шлюз, который закрывается, когда на него подают сигнал. Это «не».</li>
+          <li><b>Достаточно одного.</b> Доказано, что из одного-единственного элемента «не-и» (четыре транзистора) можно собрать любую логическую схему, какую только можно записать. Весь процессор теоретически можно построить из одинаковых кирпичей одного вида.</li>
+          <li><b>Сложение.</b> Чтобы сложить два бита и учесть перенос из младшего разряда, нужно около тридцати транзисторов. Чтобы сложить два 64-битных числа - шестьдесят четыре таких схемы и хитрая надстройка, которая вычисляет все переносы заранее, а не ждёт, пока они пройдут цепочкой. Иначе сложение не уложилось бы в один удар.</li>
+        </ul>
+        <table class="t" style="font-size:13.5px;margin-top:8px">
+          <tr><th>Этаж</th><th>Из чего</th><th>Транзисторов</th></tr>
+          <tr><td>кран</td><td class="d">кремний, изолятор, металл</td><td class="d">1</td></tr>
+          <tr><td>логический элемент</td><td class="d">краны</td><td class="d">2-6</td></tr>
+          <tr><td>сумматор на 64 бита</td><td class="d">элементы</td><td class="d">несколько тысяч</td></tr>
+          <tr><td>умножитель на 64 бита</td><td class="d">сумматоры</td><td class="d">десятки тысяч</td></tr>
+          <tr><td>ядро</td><td class="d">всё перечисленное и память</td><td class="d">сотни миллионов</td></tr>
+        </table>
+      </div>
+      <div class="pimg"><img src="assets/p_canals.png" alt=""><div class="pcap">Модель из каналов и шлюзов. Вся логика компьютера - это вопрос, дойдёт ли вода до выхода при таком положении заслонок.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s15">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · память и кристалл</div>
+    <h2>Защёлка на шесть кранов и карта кристалла: куда ушли миллиарды</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Как запомнить бит.</b> Два элемента «не», включённые по кругу: выход первого идёт на вход второго и обратно. У такого кольца два устойчивых положения. Добавим дверцу, которая открывается по удару барабана, и получим защёлку: она запоминает вход в момент удара и держит его до следующего.</li>
+          <li><b>Регистр.</b> Шестьдесят четыре защёлки в ряд. Это рабочая ячейка процессора для одного числа. У программы их шестнадцать-тридцать две, внутри ядра - несколько сотен.</li>
+          <li><b>Корабль из защёлок.</b> Весь процессор - это чередование: ряд защёлок, за ним логика, за ней следующий ряд защёлок. Удар барабана - и содержимое каждого ряда, пройдя через логику, перешло в следующий. Это и есть скамьи из главы 5.</li>
+        </ul>
+        <div class="note gold"><b>Неожиданный счёт.</b> Арифметика, ради которой всё затевалось, занимает на кристалле несколько процентов. Остальное - память и схемы, которые решают, что считать следующим.</div>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что на кристалле</th><th>Примерная доля площади</th></tr>
+          <tr><td>кэш третьего уровня, общий</td><td class="d">треть</td></tr>
+          <tr><td>ядра: их собственные кэши</td><td class="d">четверть</td></tr>
+          <tr><td>ядра: угадывание, очереди, перестановка приказов</td><td class="d">пятая часть</td></tr>
+          <tr><td>ядра: собственно арифметика</td><td class="d">несколько процентов</td></tr>
+          <tr><td>встроенная графика, если есть</td><td class="d">от десятой до трети</td></tr>
+          <tr><td>связь с памятью и внешним миром</td><td class="d">десятая</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Оговорка.</b> Доли условные: они сильно разные у настольного, серверного и телефонного кристалла.</div>
+        <div class="note" style="margin-top:10px"><b>Упаковка.</b> Кристалл размером с ноготь припаян к зелёной подложке, которая разводит его тысячи контактов на площадь спичечного коробка. Сверху металлическая крышка: она не защищает, а отводит тепло. У настольных процессоров 1700-1850 контактов, у серверных больше шести тысяч.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s16">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · литография</div>
+    <h2>Как это рисуют: пятьдесят тысяч взрывов олова в секунду</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_droplet.png" alt=""><div class="pcap">Капля расплавленного олова под ударом лазера. Вспышка плазмы даёт свет с длиной волны 13,5 нанометра: им и рисуют транзисторы.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Принцип.</b> Как фотопечать. Пластину кремния покрывают светочувствительным лаком, светят через шаблон, проявляют, травят, напыляют. Слой за слоем, под сотню слоёв. На один процессор уходит три-четыре месяца.</li>
+          <li><b>Беда.</b> Нельзя нарисовать линию тоньше длины волны света. Двадцать лет отрасль жила на ультрафиолете в 193 нанометра и хитростями выжимала из него детали в десять раз мельче. К 2015 году хитрости кончились.</li>
+          <li><b>Новый свет.</b> Длина волны 13,5 нанометра. Он поглощается всем: воздухом, стеклом, любой линзой. Поэтому всё происходит в вакууме, а вместо линз - зеркала, отполированные так, что на зеркале размером с Германию самая высокая неровность была бы меньше миллиметра.</li>
+          <li><b>Источник.</b> Капли олова диаметром с треть волоса летят через камеру. Каждую лазер бьёт дважды: первым импульсом расплющивает в блин, вторым превращает в плазму. Пятьдесят тысяч капель в секунду, круглые сутки.</li>
+          <li><b>Кто делает.</b> Одна компания в мире, нидерландская ASML. Машина весит под двести тонн, стоит двести миллионов долларов, едет заказчику в сорока контейнерах. Новейшая модель - вдвое дороже.</li>
+        </ul>
+        <div class="note gold"><b>Узкое место цивилизации.</b> Все передовые процессоры, видеокарты и память мира проходят через несколько сотен таких машин одного производителя. Запасного варианта нет.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s17">
+  <div class="bgimg"><img src="assets/ch_command.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">4 · Приказ</div>
+    <h1>Весь компьютер умеет шесть вещей</h1>
+    <p class="lead">Игра, браузер, нейросеть и операционная система состоят из одних и тех же приказов, и их удивительно мало. Взять число из памяти. Положить число в память. Сложить. Сравнить. Перейти в другое место программы. Перейти, если сравнение дало такой-то результат. Всё остальное - сочетания. Глава про то, как выглядит один приказ, где процессор держит числа, с которыми работает, и почему внутри современной машины приказы совсем не те, что написаны в программе.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s18">
+  <div class="content">
+    <div class="kicker">4 · Приказ · команда и регистры</div>
+    <h2>Команда - это несколько байт. Регистр - это карман</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что такое команда.</b> Число. Первые биты говорят, что делать, остальные - с чем. Программа в памяти выглядит как длинная лента таких чисел, и процессор не отличает её от данных ничем, кроме того, что по ней идёт указатель текущего приказа.</li>
+          <li><b>Регистры.</b> Несколько ячеек прямо в процессоре, по 64 бита каждая. До них не надо идти: они под рукой. Почти все действия делаются над регистрами, а память нужна, чтобы загрузить в них данные и выгрузить результат.</li>
+          <li><b>Указатель приказа.</b> Особый регистр: адрес следующей команды. Обычно после каждой команды он сдвигается на её длину. Команда перехода записывает в него другое число, и в этом вся суть условий, циклов и вызовов функций.</li>
+          <li><b>Почему регистров мало.</b> Номер регистра занимает место в каждой команде. Четыре бита - шестнадцать регистров, пять бит - тридцать два.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что написал человек</th><th>Что получил процессор</th></tr>
+          <tr><td>цена = количество × стоимость + доставка</td><td class="d">взять «количество» из памяти в регистр 1<br>взять «стоимость» в регистр 2<br>умножить регистр 1 на регистр 2<br>взять «доставку» в регистр 2<br>сложить регистр 1 и регистр 2<br>положить регистр 1 в память как «цену»</td></tr>
+          <tr><td>если цена больше тысячи, дать скидку</td><td class="d">сравнить регистр 1 с тысячей<br>если не больше, перейти через пять команд<br>...команды скидки...</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Масштаб.</b> Одна строка человека - от трёх до двадцати команд. Щелчок мышью по кнопке - несколько миллионов. Секунда игры - десятки миллиардов. Процессор не делает ничего сложного. Он делает очень простое невообразимо быстро.</div>
+        <div class="note" style="margin-top:10px"><b>Кто переводит.</b> Компилятор. Он же решает, какие числа держать в регистрах, а какие в памяти, и от этого решения скорость программы зависит в разы.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s19">
+  <div class="content">
+    <div class="kicker">4 · Приказ · два языка</div>
+    <h2>Два набора приказов, на которых говорит почти весь мир</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th></th><th>x86-64: настольные, ноутбуки, серверы</th><th>ARM64: телефоны, планшеты, компьютеры Apple, часть серверов</th></tr>
+      <tr><td>Родословная</td><td class="d">8086, 1978 год; расширен до 32 бит в 1985 и до 64 в 2003</td><td class="d">Acorn, 1985 год; 64-битная версия написана заново в 2011</td></tr>
+      <tr><td>Длина команды</td><td class="d">от 1 до 15 байт</td><td class="d">всегда 4 байта</td></tr>
+      <tr><td>Регистров общего назначения</td><td class="d">16</td><td class="d">31</td></tr>
+      <tr><td>Работа с памятью</td><td class="d">почти любая команда может сама сходить в память</td><td class="d">только две команды: загрузить и выгрузить</td></tr>
+      <tr><td>Команд всего</td><td class="d">больше тысячи, с учётом расширений несколько тысяч</td><td class="d">несколько сотен</td></tr>
+      <tr><td>Кто может делать процессоры</td><td class="d">Intel и AMD, по взаимным лицензиям</td><td class="d">любой, кто купил лицензию: сотни компаний</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div>
+        <ul class="pts">
+          <li><b>Чем плоха переменная длина.</b> Чтобы узнать, где начинается следующая команда, надо разобрать текущую. Чтобы разобрать шесть команд за один такт, приходится начинать разбор с каждого байта сразу и потом выбрасывать лишнее. Это самая прожорливая часть носа корабля.</li>
+          <li><b>Чем хороша.</b> Частые команды короткие, программа получается компактнее и лучше помещается в кэш.</li>
+        </ul>
+      </div>
+      <div class="note gold"><b>Почему старый язык не умер.</b> Сорок лет программ. Каждая новая модель обязана выполнять всё, что выполняла предыдущая, вплоть до игр 1990 года. Обратная совместимость - одновременно главный груз этого семейства и главная причина, по которой оно до сих пор стоит в каждом офисе.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s20">
+  <div class="content">
+    <div class="kicker">4 · Приказ · перевод на ходу</div>
+    <h2>Внутри процессора приказы совсем не те, что в программе</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Трюк 1995 года.</b> Сложную команду вида «прибавь к ячейке памяти число из регистра» разборщик режет на три простых действия: загрузить ячейку во временный регистр, сложить, выгрузить обратно. Эти внутренние действия называют микрооперациями. Всё, что дальше разборщика, работает только с ними.</li>
+          <li><b>Склейка.</b> Бывает и наоборот: пару «сравнить» и «перейти, если» разборщик склеивает в одно действие, потому что они всегда идут вместе.</li>
+          <li><b>Кэш переведённого.</b> Разбор дорог. Поэтому результат запоминают: несколько тысяч уже переведённых действий лежат в отдельной быстрой памяти. Цикл, который крутится миллион раз, разбирается один раз, а дальше нос корабля отдыхает.</li>
+          <li><b>Совсем сложное.</b> Редкие громоздкие команды выполняет маленькая программа, зашитая в сам процессор. Её можно обновлять: это те самые «обновления микрокода», которые приходят вместе с обновлениями системы и иногда чинят ошибки в железе.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">три слоя одного и того же</div>
+          <div class="row"><div class="bx dk"><b>что написал человек</b><span>строка на языке высокого уровня</span></div><div class="arr">→</div><div class="bx"><b>что лежит в файле</b><span>команды набора 1978 года с расширениями</span></div><div class="arr">→</div><div class="bx cy"><b>что выполняет ядро</b><span>микрооперации: внутренний язык, свой у каждой модели</span></div></div>
+          <div class="cap">Третий слой никто снаружи не видит и не может использовать напрямую. Производитель меняет его в каждом поколении как хочет.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Зачем это понимать.</b> Набор приказов, о котором столько спорят, - это фасад. Скорость определяется тем, что за фасадом. Поэтому современные процессоры двух «враждующих» семейств внутри устроены почти одинаково, а процессор телефонной родословной смог обогнать настольные: разница в фасаде оказалась гораздо меньше разницы в исполнении.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s21">
+  <div class="bgimg"><img src="assets/ch_benches.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">5 · Скамьи</div>
+    <h1>Не ждать, пока приказ дойдёт до кормы</h1>
+    <p class="lead">Простейший процессор берёт приказ, разбирает, выполняет, записывает результат и только потом берётся за следующий. Четыре шага на приказ, и три четверти корабля в каждый момент стоит без дела. В 1989 году массовые процессоры стали делать иначе: пока первый приказ выполняется, второй уже разбирается, а третий выбирается из памяти. Это конвейер. Глава про то, как он устроен, что его останавливает и почему конвейер из тридцати одной ступени оказался тупиком.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s22">
+  <div class="content">
+    <div class="kicker">5 · Скамьи · устройство</div>
+    <h2>Конвейер: каждый удар один приказ сходит с кормы</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_relay.png" alt=""><div class="pcap">Цепочка с вёдрами. Каждый делает одно движение, ведро идёт пять шагов, но с конца цепочки вёдра выходят с каждым взмахом.</div></div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Удар</th><th>Выборка</th><th>Разбор</th><th>Исполнение</th><th>Память</th><th>Запись</th></tr>
+          <tr><td>1</td><td class="d">приказ А</td><td class="d"></td><td class="d"></td><td class="d"></td><td class="d"></td></tr>
+          <tr><td>2</td><td class="d">Б</td><td class="d">А</td><td class="d"></td><td class="d"></td><td class="d"></td></tr>
+          <tr><td>3</td><td class="d">В</td><td class="d">Б</td><td class="d">А</td><td class="d"></td><td class="d"></td></tr>
+          <tr><td>4</td><td class="d">Г</td><td class="d">В</td><td class="d">Б</td><td class="d">А</td><td class="d"></td></tr>
+          <tr><td>5</td><td class="d">Д</td><td class="d">Г</td><td class="d">В</td><td class="d">Б</td><td class="d">А готов</td></tr>
+          <tr><td>6</td><td class="d">Е</td><td class="d">Д</td><td class="d">Г</td><td class="d">В</td><td class="d">Б готов</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Что изменилось.</b> Один приказ по-прежнему идёт через корабль пять ударов. Но готовые приказы теперь сходят каждый удар, а не каждый пятый. Производительность выросла впятеро без единого лишнего транзистора в арифметике.</li>
+          <li><b>Второй выигрыш.</b> Работа каждой скамьи впятеро короче, чем вся работа целиком. Значит, барабан можно бить чаще. Конвейер одновременно увеличил и число приказов за удар, и число ударов.</li>
+          <li><b>Плата.</b> Между скамьями стоят ряды защёлок, и в каждый момент в корабле пять недоделанных приказов, которые зависят друг от друга.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s23">
+  <div class="content">
+    <div class="kicker">5 · Скамьи · помехи</div>
+    <h2>Три вещи, которые ломают конвейер</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>Приказ ждёт результата соседа</h3>
+        <p>Приказ Б использует число, которое считает приказ А. Но А ещё на третьей скамье, результат не записан. Б пришёл слишком рано.</p>
+        <p>Лечение: обходной провод. Результат А берут прямо с выхода сумматора и подают на вход Б, не дожидаясь записи. Если и это не спасает, Б стоит на месте один удар, и за ним стоят все. В конвейере образуется пузырь.</p>
+      </div>
+      <div class="card">
+        <h3>Приказ ждёт память</h3>
+        <p>Нужное число не оказалось в кэше. За ним надо идти на планку: сто наносекунд, это пятьсот ударов барабана.</p>
+        <p>Простой конвейер в это время стоит целиком. Все пять скамей, все пятьсот ударов. Об этом была целая глава в «Торнадо», а что с этим делает умный процессор, покажет глава 7.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">Переход</h3>
+        <p>Приказ «если больше нуля, перейти туда-то». Куда идти дальше, станет известно, только когда он дойдёт до исполнения. А за ним уже надо что-то выбирать и разбирать.</p>
+        <p>Если просто ждать, каждый переход стоит несколько пустых ударов. А переход - это каждая пятая-шестая команда любой программы. Конвейер простаивал бы половину времени.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Общее у всех трёх.</b> Конвейер хорош, пока приказы независимы и идут подряд. Настоящие программы состоят из зависимостей и развилок. Вся дальнейшая сложность процессора - это борьба с пузырями.</div>
+      <div class="note gold"><b>Третья помеха - главная.</b> Первые две лечатся терпением. Третья лечится только одним способом: не ждать ответа, а угадать его и идти дальше. Этим занят лоцман, и ему посвящена следующая глава.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s24">
+  <div class="content">
+    <div class="kicker">5 · Скамьи · длина</div>
+    <h2>Тридцать одна скамья: как гонка за гигагерцами завела в тупик</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Соблазн.</b> Чем мельче нарезана работа, тем короче каждая скамья и тем чаще можно бить в барабан. А покупатель в 2000 году выбирал процессор по одному числу: мегагерцам.</li>
+          <li><b>Pentium 4.</b> Двадцать скамей в первой версии, тридцать одна в версии 2004 года. Некоторые скамьи не делали вообще ничего: на них сигнал просто ехал по проводу с одного края кристалла на другой, потому что за один удар не успевал.</li>
+          <li><b>Расплата первая.</b> При ошибке угадывания перехода приходится выбросить всё, что вошло в конвейер после него. Чем длиннее конвейер, тем больше выбрасывается: тридцать ударов работы вместо десяти.</li>
+          <li><b>Расплата вторая.</b> Каждая скамья - это ряд защёлок, а защёлки потребляют энергию на каждом ударе. Тридцать рядов на частоте в четыре гигагерца дали те самые сто с лишним ватт из первой главы.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Процессор</th><th>Год</th><th>Скамей</th><th>Частота</th></tr>
+          <tr><td>486</td><td class="d">1989</td><td class="d">5</td><td class="d">25-50 МГц</td></tr>
+          <tr><td>Pentium</td><td class="d">1993</td><td class="d">5</td><td class="d">60-200 МГц</td></tr>
+          <tr><td>Pentium III</td><td class="d">1999</td><td class="d">10</td><td class="d">до 1,4 ГГц</td></tr>
+          <tr><td>Pentium 4, поздний</td><td class="d">2004</td><td class="d">31</td><td class="d">3,8 ГГц</td></tr>
+          <tr><td>Core 2</td><td class="d">2006</td><td class="d">14</td><td class="d">3 ГГц</td></tr>
+          <tr><td>современные</td><td class="d">2020-е</td><td class="d">14-20</td><td class="d">5-6 ГГц</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Разворот 2006 года.</b> Новый процессор Intel имел вдвое более короткий конвейер и меньшую частоту, чем его предшественник, и был быстрее на треть при вдвое меньшем потреблении. Его сделала не главная команда, а израильское отделение, которое разрабатывало экономные процессоры для ноутбуков на основе старого, «устаревшего» ядра.</div>
+        <div class="note" style="margin-top:10px"><b>Урок.</b> Гигагерцы - не скорость. Скорость - это частота, умноженная на число приказов за удар. Второе число на коробке не пишут.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s25">
+  <div class="bgimg"><img src="assets/ch_pilot.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">6 · Лоцман</div>
+    <h1>Корабль поворачивает раньше, чем узнаёт, куда надо</h1>
+    <p class="lead">На носу стоит человек с фонарём и смотрит в туман. Впереди развилка. Правильный рукав станет известен через пятнадцать ударов, когда до неё дойдёт приказ о сравнении. Ждать нельзя: за это время корабль должен пройти сотню приказов. Лоцман говорит «налево», и корабль идёт налево на полной скорости. Он прав в девяноста восьми случаях из ста. Глава про то, как это возможно и чего стоят оставшиеся два.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s26">
+  <div class="content">
+    <div class="kicker">6 · Лоцман · как угадывает</div>
+    <h2>Память о прошлых развилках: от двух бит до маленькой нейросети</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Почему вообще можно угадать.</b> Переходы в программах очень однообразны. Цикл на тысячу повторов - это 999 раз «вернуться в начало» и один раз «выйти». Проверка на ошибку почти всегда даёт «ошибки нет». Достаточно помнить, что было в прошлый раз.</li>
+          <li><b>Два бита.</b> Простейший лоцман: на каждый переход счётчик от нуля до трёх. Пошли налево - прибавил, направо - убавил. Больше единицы - угадываю «налево». Нужно ошибиться дважды подряд, чтобы он передумал. Уже это даёт девять попаданий из десяти.</li>
+          <li><b>История.</b> Умнее: помнить не только этот переход, а последние несколько сотен развилок по всей программе. «Если три развилки назад свернули направо, а потом дважды налево, то здесь будет направо». Лоцман держит таблицы на десятки тысяч таких узоров разной длины и выбирает самый длинный совпавший.</li>
+          <li><b>Куда.</b> Отдельная таблица помнит не «налево или направо», а сам адрес, куда вёл переход в прошлый раз. Нужна для вызовов функций через указатель: там вариантов не два, а сколько угодно.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Лоцман</th><th>Годы</th><th>Попаданий</th></tr>
+          <tr><td>всегда «вперёд»</td><td class="d">до 1990</td><td class="d">около 60%</td></tr>
+          <tr><td>«назад - да, вперёд - нет»</td><td class="d">1990</td><td class="d">70-80%</td></tr>
+          <tr><td>два бита на переход</td><td class="d">1993</td><td class="d">85-93%</td></tr>
+          <tr><td>с общей историей</td><td class="d">с 1995</td><td class="d">95-97%</td></tr>
+          <tr><td>таблицы узоров разной длины</td><td class="d">с 2010-х</td><td class="d">98-99,5%</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Сколько это стоит.</b> Лоцман современного ядра - это сотни килобайт таблиц и логика, сравнимая по площади с самой арифметикой. Одна из самых дорогих частей корабля занята не вычислениями, а гаданием.</div>
+        <div class="note" style="margin-top:10px"><b>Чего он не может.</b> Угадать переход, зависящий от по-настоящему случайных данных. «Если очередное число из потока чётное» - тут никакая история не поможет, попаданий будет половина.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s27">
+  <div class="content">
+    <div class="kicker">6 · Лоцман · цена промаха</div>
+    <h2>Два промаха из ста стоят четверть скорости</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что происходит при ошибке.</b> Выясняется, что свернули не туда. Всё, что вошло в корабль после этой развилки, выполнялось зря. Это сотня-другая приказов. Их выбрасывают, восстанавливают состояние на момент развилки и начинают выбирать с правильного места. Потеря - пятнадцать-двадцать ударов.</li>
+          <li><b>Арифметика.</b> Переход - каждая шестая команда. Корабль проходит шесть приказов за удар, то есть встречает развилку каждый удар. При двух промахах из ста - один промах на пятьдесят ударов, и каждый стоит двадцать. Больше четверти времени уходит на то, чтобы вернуться и пойти правильно.</li>
+          <li><b>Что это значит.</b> Улучшить угадывание с 98 до 99 процентов - это не один процент скорости, а пятнадцать. Поэтому лоцман растёт с каждым поколением быстрее всего остального.</li>
+        </ul>
+        <div class="note gold"><b>Знаменитый опыт.</b> В 2012 году программист заметил: один и тот же цикл «сложить все числа больше 128» работает вшестеро быстрее, если массив заранее отсортировать. Числа те же, действий столько же. В отсортированном массиве условие сначала тысячи раз подряд ложно, потом тысячи раз истинно, и лоцман не ошибается. В перемешанном он ошибается в половине случаев.</div>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что делают программисты</th><th>Зачем</th></tr>
+          <tr><td>заменяют условие арифметикой</td><td class="d">вместо «если больше, прибавить» - «прибавить, умноженное на ноль или единицу»: развилки нет, угадывать нечего</td></tr>
+          <tr><td>сортируют или группируют данные</td><td class="d">одинаковые случаи подряд угадываются почти идеально</td></tr>
+          <tr><td>выносят редкое в сторону</td><td class="d">обработку ошибок кладут отдельно, чтобы основной путь был прямым</td></tr>
+          <tr><td>подсказывают компилятору</td><td class="d">«эта ветка почти всегда верна»: он расположит код так, чтобы лоцману было проще</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Мост к «Плантации».</b> У видеокарты лоцмана нет вообще. Там бригада из тридцати двух просто выполняет обе ветки и выбрасывает лишнюю. Два противоположных ответа на один вопрос: умные угадывают, многочисленные перебирают.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s28">
+  <div class="bgimg"><img src="assets/ch_ooo.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">7 · Не по порядку</div>
+    <h1>Приказы выполняются в том порядке, в каком удобно, а сдаются в том, в каком отданы</h1>
+    <p class="lead">Приказ застрял: ждёт число из памяти, это пятьсот ударов. За ним в очереди двести приказов, из которых сто пятьдесят от него никак не зависят. Простой корабль стоит. Умный выполняет эти сто пятьдесят, пока первый ждёт, и никому об этом не говорит. Глава про самую сложную часть процессора: как выполнять программу вперемешку, сохраняя видимость строгого порядка, и как из этого выросла самая большая дыра в безопасности за историю отрасли.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s29">
+  <div class="content">
+    <div class="kicker">7 · Не по порядку · ширина</div>
+    <h2>Шесть приказов за удар: корабль стал не только длинным, но и широким</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Идея.</b> Поставить не один сумматор, а четыре. Не одну дорогу в память, а три. Тогда за один удар можно выполнить несколько приказов сразу, если они не зависят друг от друга.</li>
+          <li><b>Числа.</b> Современное ядро разбирает шесть-десять приказов за удар, держит десять-восемнадцать исполнительных устройств и сдаёт с кормы до восьми готовых приказов за удар.</li>
+          <li><b>На практике.</b> Реальная программа даёт в среднем от одного до четырёх приказов за удар. Остальное съедают зависимости между приказами, промахи кэша и ошибки лоцмана.</li>
+          <li><b>Почему не шестнадцать.</b> Каждый приказ надо сверить со всеми остальными в том же ударе: не зависит ли он от них. Число проверок растёт как квадрат ширины. Вдвое шире - вчетверо больше схем сравнения, а прибавка скорости всё меньше.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Процессор</th><th>Год</th><th>Приказов за удар на входе</th><th>Приказов в работе одновременно</th></tr>
+          <tr><td>486</td><td class="d">1989</td><td class="d">1</td><td class="d">5, по порядку</td></tr>
+          <tr><td>Pentium</td><td class="d">1993</td><td class="d">2</td><td class="d">10, по порядку</td></tr>
+          <tr><td>Pentium Pro</td><td class="d">1995</td><td class="d">3</td><td class="d">40</td></tr>
+          <tr><td>Core 2</td><td class="d">2006</td><td class="d">4</td><td class="d">96</td></tr>
+          <tr><td>Intel 2021 года</td><td class="d">2021</td><td class="d">6</td><td class="d">512</td></tr>
+          <tr><td>AMD 2024 года</td><td class="d">2024</td><td class="d">8</td><td class="d">448</td></tr>
+          <tr><td>Intel 2024 года</td><td class="d">2024</td><td class="d">8</td><td class="d">576</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Что на самом деле выросло.</b> С 2006 года частота поднялась в полтора-два раза, а скорость одного ядра - в четыре-пять. Разницу дали последние два столбца: ядро стало вдвое шире и вшестеро «глубже». Весь рост последних двадцати лет - это умение держать в работе больше приказов сразу.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s30">
+  <div class="content">
+    <div class="kicker">7 · Не по порядку · механика</div>
+    <h2>Бирки, очередь и сходни: как устроен беспорядок</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_gangway.png" alt=""><div class="pcap">На сходнях строгая очередь по номерам, хотя ящики собирали кто как успел.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Бирка с номером.</b> Каждый приказ, входя в середину корабля, получает порядковый номер и место в длинном списке: несколько сотен строк. В этом списке приказы стоят строго в том порядке, в каком написаны в программе.</li>
+          <li><b>Переименование.</b> Программа использует шестнадцать регистров и постоянно перезаписывает одни и те же. Два приказа, которые пишут в «регистр 1», на самом деле никак не связаны, но выглядят зависимыми. Процессор держит несколько сотен настоящих регистров и каждому приказу выдаёт свой. Ложные зависимости исчезают, остаются только настоящие.</li>
+          <li><b>Ожидание.</b> Приказ стоит в очереди, пока не готовы оба числа, которые ему нужны. Как только готовы, его берёт первое свободное исполнительное устройство. Порядок получается какой угодно.</li>
+          <li><b>Сходни.</b> Результат считается окончательным, только когда приказ дошёл до головы списка и все приказы перед ним уже сданы. До этого момента его можно отменить без следа.</li>
+        </ul>
+        <div class="note gold"><b>Зачем сходни.</b> Если приказ номер 100 вызвал ошибку (деление на ноль, запретный адрес), программа должна увидеть мир таким, будто приказы 101-300 ещё не начинались, хотя половина из них давно посчитана. Сходни дают эту иллюзию. Придумал схему Роберт Томасуло в IBM в 1967 году; в обычные процессоры она пришла через двадцать восемь лет.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s31">
+  <div class="content">
+    <div class="kicker">7 · Не по порядку · призраки</div>
+    <h2>Гребки по воде, которой может не быть, и дыра размером во все процессоры мира</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Работа наперёд.</b> Лоцман сказал «налево», и корабль выполняет сотни приказов из левого рукава, не зная, верно ли это. Если угадал, они уже готовы. Если нет, их стирают, и по правилам от них не остаётся ничего.</li>
+          <li><b>Что остаётся на самом деле.</b> Стираются регистры и записи в память. Но призрачный приказ, читая память, подтянул её в кэш. Кэш назад не откатывают. А программа может измерить, быстро или медленно читается ячейка, и по этому понять, была ли она в кэше.</li>
+          <li><b>Атака.</b> Обмануть лоцмана, чтобы призрачный приказ прочитал байт, к которому у программы нет доступа, и в зависимости от его значения тронул одну из 256 ячеек своей памяти. Проверки доступа сработают и всё отменят. Но одна из 256 ячеек теперь читается быстро. Её номер - это и есть украденный байт.</li>
+          <li><b>3 января 2018 года.</b> Несколько групп независимо друг от друга опубликовали это. Уязвимы оказались практически все процессоры, выпущенные с 1995 года: все, что умеют работать наперёд. Страница в браузере могла читать память других вкладок, программа в облаке - память чужих виртуальных машин.</li>
+        </ul>
+        <div class="note gold"><b>Чем кончилось.</b> Ничем окончательным. Исправить это в железе - значит отказаться от работы наперёд, то есть от трёх четвертей скорости. Системы и браузеры обложились заплатками, которые на отдельных задачах стоили от 5 до 30% производительности, а новые варианты атаки находят каждый год. Двадцать лет гонки за скоростью построили на предположении, что отменённую работу никто не заметит.</div>
+      </div>
+      <div class="pimg"><img src="assets/p_ghosts.png" alt=""><div class="pcap">Призрачные гребцы делают гребок заранее. Если курс окажется неверным, они исчезнут. След на воде останется.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s32">
+  <div class="bgimg"><img src="assets/ch_hold.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">8 · Палуба, трюм и порт</div>
+    <h1>Половина корабля - это склад</h1>
+    <p class="lead">Самый быстрый гребец бесполезен, если ему нечего грести. За каждым числом из оперативной памяти надо ждать пятьсот ударов барабана. Поэтому на корабле три собственных склада, один другого больше и медленнее, и они занимают больше половины кристалла. Подробно про память и её устройство рассказано в «Торнадо»; здесь только то, что касается самого корабля: как устроены три уровня и почему последний из них недавно начали строить в три этажа.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s33">
+  <div class="content">
+    <div class="kicker">8 · Палуба, трюм и порт · три уровня</div>
+    <h2>Три склада и порт: чем ближе, тем меньше и быстрее</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Где</th><th>Объём</th><th>Ударов барабана до ответа</th><th>Чей</th></tr>
+          <tr><td>палуба: кэш первого уровня</td><td class="d">32-48 КБ на данные и столько же на команды</td><td class="d">4-5</td><td class="d">у каждого ядра свой</td></tr>
+          <tr><td>трюм: кэш второго уровня</td><td class="d">1-3 МБ</td><td class="d">14-16</td><td class="d">у каждого ядра свой</td></tr>
+          <tr><td>причал: кэш третьего уровня</td><td class="d">30-100 МБ</td><td class="d">50-70</td><td class="d">общий на все ядра</td></tr>
+          <tr><td>порт: оперативная память</td><td class="d">десятки гигабайт</td><td class="d">300-500</td><td class="d">общая на всё</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Почему не один большой быстрый.</b> Быстрота склада определяется его размером: чем он больше, тем длиннее провода и тем дольше поиск. Склад на сто мегабайт не может отвечать за четыре удара по законам физики.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Как ищут.</b> Память режут на строки по 64 байта. По средним битам адреса выбирают полку, на полке восемь-двенадцать мест. Адреса всех лежащих там строк сравнивают с нужным одновременно. Есть совпадение - попадание.</li>
+          <li><b>Кого выселять.</b> Полка полна, пришла новая строка. Выбрасывают ту, к которой дольше всех не обращались.</li>
+          <li><b>Подвоз заранее.</b> Отдельная схема следит, как программа ходит по памяти. Заметила, что читают подряд или с постоянным шагом, - начинает подтягивать следующие строки раньше, чем их попросят.</li>
+          <li><b>Общий причал.</b> Третий уровень один на все ядра, и через него они замечают друг друга: если одно ядро изменило строку, остальные обязаны выбросить свои копии. Два потока, которые пишут в соседние переменные одной строки, гоняют её между ядрами и тормозят оба.</li>
+        </ul>
+        <div class="note gold"><b>Счёт попаданий.</b> У обычной программы девяносто пять-девяносто девять обращений из ста находят нужное на палубе. Оставшиеся проценты определяют её скорость почти целиком: один поход в порт стоит как сотня попаданий.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s34">
+  <div class="content">
+    <div class="kicker">8 · Палуба, трюм и порт · этажи</div>
+    <h2>Причал в три этажа: зачем на процессор наклеили второй кристалл</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Задача.</b> Игры и симуляции бродят по сотням мегабайт данных, и общий склад в 32 мегабайта для них мал. Сделать его больше на том же кристалле нельзя: вырастет площадь и цена, удлинятся провода.</li>
+          <li><b>Решение 2022 года.</b> Второй кристалл, целиком из памяти, наклеили поверх первого, прямо над его собственным складом. Соединили тысячами медных столбиков диаметром в микроны. Склад вырос с 32 до 96 мегабайт, а расстояние до него не увеличилось: он не дальше, он выше.</li>
+          <li><b>Результат.</b> В играх прибавка в среднем 15%, в отдельных до 40%. В задачах, которым склада и так хватало, - ноль.</li>
+          <li><b>Плата.</b> Тепло. Кристалл-склад лежит между ядрами и крышкой, как одеяло. Первые такие процессоры работали на пониженной частоте. В следующем поколении слои поменяли местами: склад вниз, горячие ядра наверх, к крышке.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">во что обходится поход за числом</div>
+          <div class="row"><div class="bx cy"><b>палуба</b><span>1 нс: за это время выполняется 5 приказов</span></div><div class="bx"><b>трюм</b><span>3-4 нс: 15 приказов</span></div><div class="bx"><b>причал</b><span>10-15 нс: 60 приказов</span></div><div class="bx rd"><b>порт</b><span>80-100 нс: 400 приказов</span></div></div>
+          <div class="cap">Пока приказ ждёт порт, кормчий из главы 7 пытается выполнять другие. Но список на 500 строк заполняется за сто ударов, а ждать ещё четыреста. Тогда корабль всё-таки встаёт.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Зачем на самом деле нужен большой список приказов.</b> Не чтобы считать больше, а чтобы добраться до следующего похода в порт раньше, чем вернулся первый. Тогда два ожидания идут одновременно, а не друг за другом. Умение ждать параллельно дало современным ядрам больше, чем умение быстро считать.</div>
+        <div class="note" style="margin-top:10px"><b>Тот же приём.</b> Наклеить память поверх логики - это то, что в «Торнадо» делают для нейросетей, а в «Антарктиде» для флеша. Когда расти вширь некуда, все растут вверх.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s35">
+  <div class="bgimg"><img src="assets/ch_captain.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">9 · Капитан</div>
+    <h1>Колокол, по которому все бросают вёсла</h1>
+    <p class="lead">До сих пор корабль просто выполнял приказы подряд. Но кто решает, чья программа сейчас на вёслах? Что происходит, когда нажата клавиша или пришёл пакет из сети? Почему программа не может прочитать чужую память или остановить всю машину? На корабле есть капитан - операционная система, и есть колокол, который может прервать любую работу на полуслове. Глава про то, как процессор делит себя между сотней программ и не даёт им добраться друг до друга.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s36">
+  <div class="content">
+    <div class="kicker">9 · Капитан · два режима</div>
+    <h2>Матрос и капитан: один бит, который отделяет программу от системы</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Два режима.</b> В процессоре есть отметка: чьи приказы сейчас выполняются, системы или обычной программы. В режиме системы можно всё. В режиме программы часть приказов запрещена: нельзя трогать устройства, нельзя менять карту памяти, нельзя выключить колокол.</li>
+          <li><b>Что будет при попытке.</b> Процессор не выполнит запретный приказ, а сам передаст управление системе: «этот матрос полез куда не надо». Система обычно убивает программу.</li>
+          <li><b>Как попросить.</b> Программе нужно записать файл или отправить пакет, а к диску и сети ей нельзя. Есть особый приказ «позвать капитана»: процессор переключается в режим системы и прыгает в заранее назначенное место её кода. Система проверяет просьбу, выполняет и возвращает управление.</li>
+          <li><b>Цена.</b> Сто-триста наносекунд на один такой вызов: надо сохранить регистры, сменить стек, проверить аргументы. После 2018 года - дороже: заплатки от атаки из главы 7 заставляют при каждом переходе чистить часть состояния лоцмана и карты памяти.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Действие</th><th>Кто делает</th><th>Цена</th></tr>
+          <tr><td>сложить два числа</td><td class="d">программа сама</td><td class="d">доля наносекунды</td></tr>
+          <tr><td>вызвать свою функцию</td><td class="d">программа сама</td><td class="d">1-2 нс</td></tr>
+          <tr><td>узнать время</td><td class="d">хитрость: система заранее кладёт часы в память программы</td><td class="d">20 нс</td></tr>
+          <tr><td>прочитать файл, который в кэше</td><td class="d">система, по просьбе</td><td class="d">от 300 нс</td></tr>
+          <tr><td>создать новый поток</td><td class="d">система</td><td class="d">10-20 мкс</td></tr>
+          <tr><td>запустить новую программу</td><td class="d">система</td><td class="d">от миллисекунды</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Следствие.</b> Быстрые программы ходят к капитану редко и по-крупному: не «дай байт из файла» миллион раз, а «дай мегабайт» один раз. Разница между этими двумя способами прочитать один и тот же файл - сотни раз.</div>
+        <div class="note" style="margin-top:10px"><b>Вместе с картой.</b> Режимы и карта памяти из «Торнадо» работают в паре: карту может менять только система, а без карты программа не видит ничего чужого.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s37">
+  <div class="content">
+    <div class="kicker">9 · Капитан · прерывания</div>
+    <h2>Колокол: как внешний мир останавливает корабль на полуслове</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_bell.png" alt=""><div class="pcap">Удар колокола - и текущая работа отложена. Кто звонил и зачем, выясняется потом.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Задача.</b> Нажата клавиша. Процессор в этот момент считает что-то своё и не смотрит на клавиатуру. Опрашивать все устройства по кругу тысячи раз в секунду - расточительно.</li>
+          <li><b>Решение.</b> У процессора есть особый вход. Устройство подаёт на него сигнал. Процессор заканчивает текущий приказ, запоминает, где остановился, переключается в режим системы и прыгает в её обработчик для этого устройства. Обработчик забирает код клавиши и возвращает управление. Прерванная программа продолжает с того же места и ничего не знает.</li>
+          <li><b>Кто звонит.</b> Клавиатура, мышь, сеть, накопитель («данные готовы»), видеокарта («кадр показан»). И сам процессор: деление на ноль, обращение к странице, которой нет.</li>
+          <li><b>Главный звонарь - таймер.</b> Отдельная микросхема звонит сама, сотни или тысячи раз в секунду. По этому звонку система получает управление, даже если программа зависла в бесконечном цикле и ничего не просит. Без таймера одна зависшая программа останавливала бы весь компьютер, как это и было в системах восьмидесятых.</li>
+        </ul>
+        <div class="note gold"><b>Сколько их.</b> На обычном компьютере в покое - несколько тысяч прерываний в секунду. Под нагрузкой с быстрой сетью - сотни тысяч. Сетевые карты специально копят пакеты и звонят один раз на пачку, иначе процессор только и делал бы, что откликался на колокол.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s38">
+  <div class="content">
+    <div class="kicker">9 · Капитан · смена команды</div>
+    <h2>Триста программ на восьми галерах: смена экипажа за микросекунду</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Арифметика.</b> На обычном компьютере запущено триста-пятьсот процессов и несколько тысяч потоков. Ядер восемь. Одновременно работать могут восемь потоков, остальные ждут.</li>
+          <li><b>Очередь.</b> Большинство ждёт не процессор, а событие: клавишу, пакет, таймер. Они спят и ничего не стоят. Готовых работать прямо сейчас обычно единицы.</li>
+          <li><b>Квант.</b> Готовому потоку система даёт поработать несколько миллисекунд. Потом звонит таймер, и если есть другие готовые, корабль отдают следующему. Глаз видит, что всё работает одновременно.</li>
+          <li><b>Смена.</b> Сохранить регистры уходящего, загрузить регистры приходящего, сменить карту памяти. Сама процедура - одна-пять микросекунд.</li>
+          <li><b>Настоящая цена.</b> Новый поток приходит на корабль, где палуба и трюм забиты чужим грузом, а лоцман помнит чужие развилки. Первые тысячи приказов он идёт на ощупь, с промахами на каждом шагу. Скрытая цена смены в десятки раз больше явной.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что решает планировщик</th><th>Почему это трудно</th></tr>
+          <tr><td>кому дать ядро</td><td class="d">игре важна задержка, архиватору - общий объём работы</td></tr>
+          <tr><td>на какое ядро посадить</td><td class="d">лучше на то же, что в прошлый раз: там ещё лежит его груз</td></tr>
+          <tr><td>на большое или малое</td><td class="d">глава 10: у ядер разная сила</td></tr>
+          <tr><td>когда отобрать</td><td class="d">часто - отзывчиво, но дорого; редко - дёшево, но дёргано</td></tr>
+          <tr><td>будить ли спящее ядро</td><td class="d">пробуждение стоит времени и энергии: иногда выгоднее подождать занятое</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Откуда подтормаживания.</b> Мышь дёрнулась, звук щёлкнул: чаще всего это не нехватка мощности, а потоку, который должен был ответить за миллисекунду, не дали ядро вовремя. Корабль был свободен, капитан замешкался.</div>
+        <div class="note" style="margin-top:10px"><b>Почему потоков не надо много.</b> Тысяча потоков на восьми ядрах не работает быстрее восьми. Она работает медленнее: к полезной работе прибавляются смены экипажа.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s39">
+  <div class="bgimg"><img src="assets/ch_fleet.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">10 · Флот</div>
+    <h1>Когда одну галеру уже не ускорить, строят вторую</h1>
+    <p class="lead">В 2005 году производители процессоров перестали обещать скорость и начали обещать количество. Два ядра, четыре, шестнадцать, двести пятьдесят шесть. Это было не достижение, а признание: одну галеру больше не разогнать. Беда в том, что девять женщин не родят ребёнка за месяц, и программа, написанная для одного корабля, на флоте быстрее не идёт. Глава про то, что даёт флот, чего не даёт и почему галеры в нём теперь разного размера.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s40">
+  <div class="content">
+    <div class="kicker">10 · Флот · закон</div>
+    <h2>Закон Амдала: самая медленная часть определяет всё</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Формулировка.</b> Джин Амдал, 1967 год. Если часть работы нельзя разделить между кораблями, то именно она задаёт предел, сколько бы кораблей ни было.</li>
+          <li><b>Пример.</b> Программа работает сто секунд. Девяносто из них делятся идеально, десять - нет: прочитать файл, собрать результаты в один список. На бесконечном числе ядер делимая часть займёт ноль, неделимая останется: десять секунд. Ускорение вдесятеро и ни на волос больше.</li>
+          <li><b>Неприятный вывод.</b> Чтобы 256 ядер дали хотя бы стократное ускорение, неделимая часть должна быть меньше шести тысячных. В обычных программах она десятки процентов.</li>
+          <li><b>Где флот работает.</b> Там, где задач много и они независимы: сервер обслуживает тысячи людей, каждый запрос на своём ядре. Сборка программы из тысяч файлов. Обработка видео по кускам. И там, где не важен порядок: «Плантация» целиком построена на таких задачах.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Неделимая доля</th><th>На 8 ядрах</th><th>На 64 ядрах</th><th>На 256 ядрах</th><th>Предел</th></tr>
+          <tr><td>50%</td><td class="d">1,8×</td><td class="d">2,0×</td><td class="d">2,0×</td><td class="d">2×</td></tr>
+          <tr><td>25%</td><td class="d">2,9×</td><td class="d">3,8×</td><td class="d">3,9×</td><td class="d">4×</td></tr>
+          <tr><td>10%</td><td class="d">4,7×</td><td class="d">8,8×</td><td class="d">9,7×</td><td class="d">10×</td></tr>
+          <tr><td>5%</td><td class="d">5,9×</td><td class="d">15,4×</td><td class="d">18,6×</td><td class="d">20×</td></tr>
+          <tr><td>1%</td><td class="d">7,5×</td><td class="d">39×</td><td class="d">72×</td><td class="d">100×</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Почему игра использует четыре ядра из шестнадцати.</b> Мир игры - одно общее состояние, которое должно меняться в строгом порядке: сначала ввод, потом физика, потом логика, потом кадр. Раздать это шестнадцати кораблям нельзя, можно только отщипнуть побочное: звук, подгрузку, расчёт частиц.</div>
+        <div class="note" style="margin-top:10px"><b>Вторая беда.</b> Корабли мешают друг другу. Общие данные приходится запирать на замок, и пока один держит замок, остальные стоят. Плохо написанная программа на шестнадцати ядрах работает медленнее, чем на четырёх.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s41">
+  <div class="content">
+    <div class="kicker">10 · Флот · двое на скамье</div>
+    <h2>Два потока на одном ядре: как продать шестнадцать при восьми</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_twoonbench.png" alt=""><div class="pcap">Двое на одной скамье с одним веслом. Пока один ждёт, второй гребёт. Два гребца не дают двойной скорости, но весло не простаивает.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Наблюдение.</b> Широкое ядро из главы 7 редко занято целиком. Приказ ждёт память - исполнительные устройства стоят. Лоцман ошибся - стоят. В среднем половина корабля в каждый момент ничего не делает.</li>
+          <li><b>Идея 2002 года.</b> Завести на одном ядре два набора регистров и два указателя приказа. Система видит два процессора и сажает на них два потока. Внутри они делят всё: исполнительные устройства, кэши, лоцмана. Когда один поток застрял, его простаивающие устройства достаются второму.</li>
+          <li><b>Сколько это даёт.</b> Дополнительные транзисторы - около пяти процентов. Прибавка в хорошем случае 20-30%, в среднем 15. В плохом - минус: два потока выталкивают друг у друга данные из кэша.</li>
+          <li><b>Что на коробке.</b> «8 ядер, 16 потоков». Настоящих галер восемь. Шестнадцать - это число команд, которые на них можно посадить.</li>
+          <li><b>Оборотная сторона.</b> Два потока в одном ядре видят друг друга через общий кэш и общего лоцмана теснее, чем кто-либо ещё. Половина атак семейства из главы 7 использует именно эту близость. Некоторые облака эту функцию отключают.</li>
+        </ul>
+        <div class="note gold"><b>Куда идёт дело.</b> Intel в поколении 2024 года убрала два потока на ядро из настольных процессоров: освободившуюся площадь и энергию выгоднее потратить на дополнительные маленькие ядра. AMD оставила.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s42">
+  <div class="content">
+    <div class="kicker">10 · Флот · большие и малые</div>
+    <h2>Флагманы и лодки: зачем в одном процессоре ядра разной силы</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Откуда идея.</b> Телефоны, 2011 год. Большое ядро быстро, но съедает батарею, даже когда проверяет почту. Рядом поставили маленькое: в три-четыре раза слабее, зато в десять раз экономнее. Лёгкие задачи идут на маленькие, тяжёлые будят большие.</li>
+          <li><b>В настольных.</b> С 2021 года то же делает Intel. Расчёт другой: маленькое ядро занимает четверть площади большого и даёт половину его скорости. На месте одного большого помещаются четыре маленьких, вместе вдвое производительнее. Для задач, которые хорошо делятся, это чистый выигрыш.</li>
+          <li><b>Чем малое отличается.</b> Уже: три-шесть приказов за удар вместо восьми. Список приказов вдвое короче. Лоцман проще. Меньше кэша. Барабан бьёт реже. Набор приказов тот же, программа разницы не видит.</li>
+          <li><b>Головная боль капитана.</b> Раньше все ядра были равны, и было всё равно, куда сажать поток. Теперь ошибка стоит дорого: игра, попавшая на малое ядро, теряет половину кадров. Процессор сам подсказывает системе, какой поток чем занят и куда его лучше посадить.</li>
+        </ul>
+        <table class="t" style="font-size:13.5px;margin-top:8px">
+          <tr><th>Где</th><th>Больших</th><th>Малых</th></tr>
+          <tr><td>телефон</td><td class="d">1-2</td><td class="d">4-6</td></tr>
+          <tr><td>настольный процессор Intel</td><td class="d">8</td><td class="d">16</td></tr>
+          <tr><td>ноутбук Apple</td><td class="d">4-12</td><td class="d">4-6</td></tr>
+          <tr><td>серверный процессор 2026 года</td><td class="d" colspan="2">до 256 одинаковых уплотнённых ядер</td></tr>
+        </table>
+      </div>
+      <div class="pimg"><img src="assets/p_bigsmall.png" alt=""><div class="pcap">Флагман и четыре лодки у одного причала. Тяжёлый груз возит флагман, почту развозят лодки.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s43">
+  <div class="content">
+    <div class="kicker">10 · Флот · замки</div>
+    <h2>Что бывает, когда два корабля тянутся к одному ящику</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Гонка.</b> Два потока увеличивают один счётчик. Каждый читает «пять», прибавляет единицу, пишет «шесть». Было два прибавления, а счётчик вырос на один. Такая ошибка проявляется раз в миллион запусков, только под нагрузкой и никогда у разработчика на столе.</li>
+          <li><b>Замок.</b> Перед работой с общими данными поток берёт замок, после - отпускает. Второй ждёт. Правильно, но медленно: пока один работает, остальные стоят, и это та самая неделимая часть из закона Амдала.</li>
+          <li><b>Взаимная блокировка.</b> Первый взял замок А и ждёт Б. Второй взял Б и ждёт А. Оба стоят вечно. Программа не упала и не работает: она «зависла».</li>
+          <li><b>Атомарные приказы.</b> Процессор умеет выполнить «прочитать, сравнить и записать» как одно неделимое действие, запретив остальным ядрам трогать эту строку кэша на несколько ударов. На этом единственном приказе построены все замки, очереди и счётчики мира.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Беда</th><th>Как выглядит</th><th>Чем лечат</th></tr>
+          <tr><td>гонка</td><td class="d">редкие неверные результаты</td><td class="d">замки, неделимые приказы</td></tr>
+          <tr><td>взаимная блокировка</td><td class="d">вечное зависание</td><td class="d">брать замки всегда в одном порядке</td></tr>
+          <tr><td>спор за замок</td><td class="d">больше ядер - не быстрее</td><td class="d">мельче замки, меньше общего</td></tr>
+          <tr><td>общая строка кэша</td><td class="d">потоки не делят данные, а тормозят</td><td class="d">разнести переменные по разным строкам</td></tr>
+          <tr><td>порядок записей в память</td><td class="d">одно ядро видит изменения другого не в том порядке</td><td class="d">явные барьеры; самое тёмное место в программировании</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Почему это так трудно.</b> Внутри одного ядра процессор сам прячет весь свой беспорядок за сходнями: глава 7. Между ядрами сходней нет. Программист видит настоящий порядок событий, а он не тот, что в тексте программы. Половина хитростей прошлых глав, вывернутая наизнанку, становится его личной проблемой.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s44">
+  <div class="bgimg"><img src="assets/ch_wide.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">11 · Широкие вёсла</div>
+    <h1>Шестнадцать чисел одним гребком</h1>
+    <p class="lead">Третий способ успеть больше за удар: не выполнять больше приказов, а сделать каждый приказ шире. Не «сложи два числа», а «сложи шестнадцать пар чисел разом». Звук, видео, сжатие, шифрование и нейросети состоят из одинаковых действий над длинными рядами чисел. Глава про широкие приказы, про то, почему самые широкие из них заставляли процессор сбавлять ход, и про числа с запятой, в которых ноль целых одна десятая не равна самой себе.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s45">
+  <div class="content">
+    <div class="kicker">11 · Широкие вёсла · векторы</div>
+    <h2>Векторные приказы: от восьми байт до шестидесяти четырёх</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Идея.</b> Завести особые регистры в несколько раз шире обычных и приказы, которые работают с ними как с рядом отдельных чисел. Один приказ «сложить» складывает восемь, шестнадцать или шестьдесят четыре пары за те же несколько ударов, что и одну.</li>
+          <li><b>Где нужно.</b> Сделать картинку ярче: прибавить число к миллиону байт. Найти символ в строке: сравнить с ним шестьдесят четыре байта разом. Умножить матрицы. Посчитать контрольную сумму. Сегодня так работает даже обычное копирование памяти и поиск конца строки.</li>
+          <li><b>Кто пишет.</b> Чаще всего компилятор: видит простой цикл над массивом и сам заменяет его широкими приказами. Сложные случаи пишут вручную, и это одна из немногих областей, где человек до сих пор обгоняет компилятор в разы.</li>
+          <li><b>Условие.</b> Данные должны лежать подряд и обрабатываться одинаково. Список, разбросанный по памяти, и цикл с развилками широким веслом не возьмёшь. Опять «подряд» против «где попало» из «Торнадо».</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Год</th><th>Ширина регистра</th><th>Сколько чисел разом</th><th>Для чего придумали</th></tr>
+          <tr><td>1997</td><td class="d">64 бита</td><td class="d">8 байт</td><td class="d">звук и видео</td></tr>
+          <tr><td>1999</td><td class="d">128 бит</td><td class="d">4 дробных</td><td class="d">трёхмерные игры</td></tr>
+          <tr><td>2011</td><td class="d">256 бит</td><td class="d">8 дробных</td><td class="d">научные расчёты</td></tr>
+          <tr><td>2017</td><td class="d">512 бит</td><td class="d">16 дробных или 64 байта</td><td class="d">серверы, нейросети</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Почему не шире.</b> Шестнадцать чисел разом - это уже маленькая «Плантация» внутри ядра. Дальше выгоднее отдать работу настоящей видеокарте: у неё таких вёсел двадцать тысяч. Процессорные векторы живут там, где данных слишком мало или они слишком разнородны, чтобы везти их на плантацию.</div>
+        <div class="note" style="margin-top:10px"><b>В телефонах.</b> У другого семейства свои широкие приказы, по 128 бит, и новый набор, где ширину выбирает сам процессор: одна программа работает и на узком, и на широком ядре.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s46">
+  <div class="content">
+    <div class="kicker">11 · Широкие вёсла · расплата</div>
+    <h2>Самое широкое весло, от которого корабль шёл медленнее</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что случилось.</b> Приказы на 512 бит включают огромные схемы, которые в обычное время обесточены. Потребление ядра подскакивает. Чтобы не перегреться и не просадить напряжение, процессоры первых поколений при встрече с таким приказом сбрасывали частоту на несколько сотен мегагерц и держали её сниженной ещё миллисекунды после.</li>
+          <li><b>Ловушка.</b> Программа использует широкий приказ изредка, например в функции копирования памяти. Этот кусок стал быстрее вдвое. Но из-за него всё остальное, написанное обычными приказами, работает на пониженной частоте. В сумме - медленнее, чем без широких вёсел вообще.</li>
+          <li><b>Скандал.</b> Разработчики серверных программ ругались публично, автор ядра Linux желал этому набору приказов «мучительной смерти». Часть программ научилась его избегать.</li>
+          <li><b>Развязка.</b> В 2021 году Intel убрала эти приказы из настольных процессоров: маленькие ядра их не умели, а процессор, где половина ядер понимает приказ, а половина нет, не работает. Годом позже, по иронии, их добавила AMD, уже без сброса частоты.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">одна и та же программа</div>
+          <div class="row"><div class="bx"><b>без широких приказов</b><span>4,5 ГГц всё время</span></div><div class="bx am"><b>с редкими широкими, старое ядро</b><span>3,8 ГГц всё время: проигрыш</span></div><div class="bx cy"><b>с плотными широкими</b><span>3,8 ГГц, но вдвое больше работы за удар: выигрыш</span></div></div>
+          <div class="cap">Числа условные, соотношение настоящее. Широкие приказы окупались, только если программа состояла из них почти целиком.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Общий урок.</b> У любой хитрости из этой лекции есть цена, и платит её не обязательно тот, кто хитростью пользуется. Барабан на корабле один. Тот, кто взял весло потяжелее, замедляет всех.</div>
+        <div class="note" style="margin-top:10px"><b>Проверка на месте.</b> Программа при запуске спрашивает процессор, какие наборы приказов он знает, и выбирает одну из нескольких заготовленных версий своих самых горячих функций.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s47">
+  <div class="content">
+    <div class="kicker">11 · Широкие вёсла · дроби</div>
+    <h2>Числа с запятой: почему 0,1 + 0,2 не равно 0,3 и как пять пропущенных клеток стоили полмиллиарда</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_abacus.png" alt=""><div class="pcap">Счёты, на которых не хватает одной костяшки. Почти всегда они считают верно.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Как хранится дробь.</b> Как в записи «1,5 умножить на десять в шестой», только в двоичной системе: знак, значащие цифры и порядок. В 64 битах помещается 53 двоичные цифры, это шестнадцать десятичных. Стандарт принят в 1985 году, и с тех пор все компьютеры мира считают дроби одинаково.</li>
+          <li><b>Откуда ошибка.</b> Одна десятая в двоичной системе - бесконечная дробь, как одна треть в десятичной. В 53 цифры она не помещается, хвост отрезают. Сложили две обрезанные дроби - получили 0,30000000000000004. Это не ошибка компьютера, это свойство записи.</li>
+          <li><b>Когда это убивает.</b> 1991 год, зенитный комплекс считал время в десятых долях секунды, умножая счётчик на обрезанную одну десятую. За сто часов непрерывной работы набежала треть секунды. Ракета-цель за это время пролетала полкилометра. Комплекс её не увидел, погибли 28 человек.</li>
+          <li><b>Пять клеток.</b> 1994 год. Новый процессор Pentium делил по таблице из 1066 клеток. При переносе на кристалл пять клеток остались пустыми. Одно деление из девяти миллиардов давало ошибку в четвёртом знаке. Нашёл её математик, считавший простые числа-близнецы.</li>
+        </ul>
+        <div class="note gold"><b>Чем кончилось.</b> Сначала Intel предлагала замену только тем, кто докажет, что ему нужна точность. После шума в газетах - всем. Списание составило 475 миллионов долларов. Слово «Pentium» с тех пор знают и те, кто никогда не слышал слова «процессор».</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s48">
+  <div class="bgimg"><img src="assets/ch_heat.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">12 · Жар</div>
+    <h1>Двести пятьдесят ватт с площади ногтя</h1>
+    <p class="lead">Всё, что процессор потребляет, превращается в тепло, до последнего ватта. Это тепло надо унести с кристалла размером с ноготь быстрее, чем оно его расплавит. С 2004 года именно тепло, а не транзисторы, определяет, насколько быстр компьютер. Глава про то, откуда берутся ватты, почему процессор разгоняется на секунды и тут же сбавляет, как он спит между двумя нажатиями клавиш и что случилось с поколением, которое грели слишком усердно.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s49">
+  <div class="content">
+    <div class="kicker">12 · Жар · откуда ватты</div>
+    <h2>Формула на всю главу: ёмкость, напряжение в квадрате, частота</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_cooler.png" alt=""><div class="pcap">Башенный охладитель: медные трубки с испаряющейся жидкостью уносят тепло от крышки процессора к рёбрам, с которых его сдувает вентилятор.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Откуда тепло.</b> Затвор транзистора - крошечный конденсатор. Чтобы открыть кран, его заряжают; чтобы закрыть, разряжают. Заряд каждый раз уходит в землю, и его энергия превращается в тепло. Миллиарды кранов, миллиарды раз в секунду.</li>
+          <li><b>Формула.</b> Мощность равна суммарной ёмкости, умноженной на квадрат напряжения и на частоту. Из неё следует всё остальное.</li>
+          <li><b>Квадрат напряжения.</b> Поднять напряжение на 10% - это плюс 21% тепла. А поднимать приходится, чтобы краны успевали срабатывать на высокой частоте. Последние 10% частоты стоят 30-40% мощности. Поэтому процессор «на пределе» и процессор «чуть ниже предела» различаются по скорости на проценты, а по потреблению вдвое.</li>
+          <li><b>Утечка.</b> Закрытый кран не закрыт до конца. Через миллиарды закрытых кранов течёт ток, даже когда процессор ничего не делает. Чем горячее кристалл, тем больше утечка, а от неё он греется ещё сильнее.</li>
+        </ul>
+        <div class="note gold"><b>Число на коробке.</b> «125 ватт» у настольного процессора - это расчётная мощность для длительной работы. В рывке тот же процессор берёт 250. У ноутбучных разница бывает четырёхкратной. Охлаждение, рассчитанное на число с коробки, обнаруживает это в первый же тяжёлый запуск.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s50">
+  <div class="content">
+    <div class="kicker">12 · Жар · рывок и сон</div>
+    <h2>Рывок, удушье и сон: процессор никогда не работает на одной скорости</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Состояние</th><th>Что происходит</th><th>Сколько длится</th></tr>
+          <tr><td>рывок</td><td class="d">частота и напряжение выше расчётных, пока кристалл холодный и есть запас по питанию</td><td class="d">секунды - минута</td></tr>
+          <tr><td>установившийся режим</td><td class="d">частота снижена до той, при которой охлаждение справляется</td><td class="d">сколько угодно</td></tr>
+          <tr><td>удушье</td><td class="d">кристалл дошёл до 95-100 градусов; процессор сам режет частоту, чтобы не сгореть</td><td class="d">пока не остынет</td></tr>
+          <tr><td>лёгкий сон</td><td class="d">ядру нечего делать: барабан для него остановлен</td><td class="d">микросекунды</td></tr>
+          <tr><td>глубокий сон</td><td class="d">с ядра снято напряжение, состояние сохранено в стороне</td><td class="d">миллисекунды и дольше</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Сколько спит.</b> Когда вы печатаете текст, каждое ядро больше 95% времени находится в одном из двух нижних состояний и просыпается на доли миллисекунды по колоколу.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Зачем рывок.</b> Открыть программу, отрисовать страницу, отозваться на щелчок: работа на секунду. Кристалл и крышка успевают впитать это тепло, не перегревшись. Процессор сознательно берёт вдвое больше, чем может рассеять.</li>
+          <li><b>«Быстрее сделал - раньше уснул».</b> Выгоднее на мгновение разогнаться до предела, закончить работу и отключить ядро совсем, чем долго тянуть вполсилы. Утечка идёт всё время, пока ядро под напряжением.</li>
+          <li><b>Одно ядро или все.</b> Когда занято одно ядро, оно получает весь запас по теплу и идёт на максимальной частоте. Когда заняты все шестнадцать, каждому достаётся меньше. Поэтому число на коробке достижимо только для одного-двух ядер.</li>
+        </ul>
+        <div class="note gold"><b>Тёмный кремний.</b> Транзисторов на кристалле больше, чем можно включить одновременно: не хватит ни питания, ни охлаждения. В каждый момент заметная часть процессора обесточена. Его проектируют, заранее зная, что весь сразу он не заработает никогда.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s51">
+  <div class="content">
+    <div class="kicker">12 · Жар · слишком усердно</div>
+    <h2>Поколение, которое сожгли напряжением, и гелий для рекорда</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>2022-2024.</b> Старшие настольные процессоры Intel двух поколений подряд начали сбоить у части владельцев: вылеты игр, ошибки распаковки, синие экраны. Сначала грешили на материнские платы, которые ради места в тестах снимали все ограничения мощности.</li>
+          <li><b>Причина.</b> Летом 2024 года Intel признала: ошибка во встроенной программе процессора заставляла его запрашивать слишком высокое напряжение. Под ним со временем деградировала схема, разносящая удар барабана по ядру. Удар начинал приходить искажённым, и ядру требовалось всё больше напряжения, чтобы работать без сбоев.</li>
+          <li><b>Необратимо.</b> Исправление встроенной программы останавливало порчу, но не лечило уже пострадавшие кристаллы. Таким процессорам помогала только замена. Гарантию на затронутые модели продлили на два года.</li>
+          <li><b>Мораль.</b> Последние проценты скорости были куплены ценой запаса прочности. Корабль, который гребёт на пределе с первого дня, изнашивается не за десять лет, а за два.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Чем охлаждают</th><th>Температура</th><th>Что получается</th></tr>
+          <tr><td>воздух, башня</td><td class="d">кристалл 70-95 °C</td><td class="d">обычная работа</td></tr>
+          <tr><td>вода, замкнутый контур</td><td class="d">на 10-15 градусов ниже</td><td class="d">рывок длится дольше</td></tr>
+          <tr><td>жидкий азот</td><td class="d">-196 °C</td><td class="d">7-8 ГГц на минуты, для рекордов</td></tr>
+          <tr><td>жидкий гелий</td><td class="d">-269 °C</td><td class="d">9,1-9,2 ГГц на секунды</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Что показывает рекорд.</b> Холодный кремний переключается быстрее и не течёт. Одно ядро под гелием проходит девять гигагерц и выше. То есть барабан мог бы бить вдвое чаще уже сейчас. Мешает не транзистор, а невозможность унести тепло.</div>
+        <div class="note" style="margin-top:10px"><b>Мост к «Плантации».</b> У видеокарты та же плотность тепла при вдвое большей площади. Там вопрос решили размером: килограмм меди и три вентилятора. У процессора под крышкой места меньше, и он упирается раньше.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s52">
+  <div class="bgimg"><img src="assets/ch_future.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">13 · Новые верфи</div>
+    <h1>Транзистор из лент, корабль из кусков и приказы, которые никому не принадлежат</h1>
+    <p class="lead">Закон Мура хоронят каждый год с 2005-го, а транзисторов на кристалле по-прежнему становится вдвое больше каждые два-три года. Только даётся это уже не уменьшением, а архитектурой: транзистор перестраивают в третье измерение, питание подводят с изнанки, процессор собирают из отдельных плиток, а сами приказы впервые за пятьдесят лет стали общими. Последняя глава про то, из чего строят корабли сейчас.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s53">
+  <div class="content">
+    <div class="kicker">13 · Новые верфи · транзистор</div>
+    <h2>Что значит «два нанометра» в 2026 году</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Ленты вместо ребра.</b> Канал транзистора теперь - стопка из трёх-четырёх горизонтальных лент толщиной в несколько нанометров, и затвор охватывает каждую со всех сторон. Кран закрывается плотнее, течёт меньше, а ширину лент можно менять: широкие для скорости, узкие для экономии.</li>
+          <li><b>Питание с изнанки.</b> Раньше и сигнальные провода, и толстые шины питания шли над транзисторами, в одних и тех же слоях, и мешали друг другу. Теперь питание подводят снизу, сквозь утоньшенную пластину. Сверху остаются только сигналы. Меньше потерь напряжения, плотнее разводка.</li>
+          <li><b>Кто умеет.</b> Три компании в мире: тайваньская TSMC, корейская Samsung и американская Intel. Серийный выпуск у всех трёх начался в 2025 году. Первые большие процессоры этого класса вышли в 2026-м.</li>
+          <li><b>Цена.</b> Завод - двадцать-тридцать миллиардов долларов. Разработка одного процессора под новый процесс - больше полумиллиарда. Позволить себе это могут с десяток заказчиков на планете.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Годы</th><th>Форма транзистора</th><th>Что это дало</th></tr>
+          <tr><td>до 2011</td><td class="d">плоский: затвор лежит сверху</td><td class="d">сорок лет простого уменьшения</td></tr>
+          <tr><td>2011-2024</td><td class="d">ребро: затвор с трёх сторон</td><td class="d">спасло от утечек на двенадцать лет</td></tr>
+          <tr><td>с 2025</td><td class="d">ленты: затвор со всех сторон</td><td class="d">ещё несколько поколений</td></tr>
+          <tr><td>в лабораториях</td><td class="d">два транзистора друг над другом</td><td class="d">вдвое плотнее без уменьшения</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Что стало с законом Мура.</b> Плотность по-прежнему растёт, но три вещи, которые раньше шли в комплекте, отвалились. Транзистор больше не дешевеет: новый процесс дороже старого в пересчёте на штуку. Не становится быстрее сам по себе. И не становится экономнее в прежнем темпе. Осталось только «больше».</div>
+        <div class="note" style="margin-top:10px"><b>Напомним.</b> «Два нанометра» - название. Самая мелкая настоящая деталь там - толщина ленты канала, около пяти нанометров, это два десятка атомов кремния.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s54">
+  <div class="content">
+    <div class="kicker">13 · Новые верфи · плитки</div>
+    <h2>Корабль из кусков: почему большой процессор больше не делают одним кристаллом</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_tiles.png" alt=""><div class="pcap">Плитки на общей подложке. Каждая сделана отдельно, по своему процессу, проверена и только потом собрана с остальными.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Беда большого кристалла.</b> Дефекты рассыпаны по пластине случайно. Чем больше кристалл, тем вероятнее, что один попадёт на него, и тогда в брак идёт весь. У кристалла вчетверо большей площади выход годных падает в разы: об этом было в «Плантации».</li>
+          <li><b>Решение.</b> Сделать восемь маленьких кристаллов по восемь-тридцать два ядра, каждый проверить отдельно и собрать годные на одной подложке. Серверный процессор 2026 года на 256 ядер - это восемь таких плиток с ядрами и две с вводом-выводом.</li>
+          <li><b>Второй выигрыш.</b> Не всё надо делать по самому дорогому процессу. Ядра - по новейшему. Ввод-вывод и питание - по старому и дешёвому: им мелкие транзисторы ни к чему.</li>
+          <li><b>Третий.</b> Из одних и тех же плиток собирается вся линейка: одна плитка - настольный процессор, две - мощный настольный, восемь - серверный. Проектировать приходится одно ядро, а не десять процессоров.</li>
+          <li><b>Плата.</b> Связь между плитками медленнее и прожорливее, чем внутри кристалла. Поэтому следующий шаг - класть плитки друг на друга и соединять тысячами столбиков, как причал в три этажа из главы 8.</li>
+        </ul>
+        <div class="note gold"><b>Куда это ведёт.</b> Процессор перестаёт быть микросхемой и становится маленькой платой в корпусе: ядра от одного завода, память от другого, графика от третьего. Граница между «процессором» и «компьютером» проходит уже не по корпусу.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s55">
+  <div class="content">
+    <div class="kicker">13 · Новые верфи · кто строит</div>
+    <h2>Открытые приказы, свой кристалл у каждого и компьютер на одной плитке</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>Приказы без хозяина</h3>
+        <p>Беркли, 2010 год. Группе нужен был набор приказов для учебных процессоров, а за существующие надо было платить и просить разрешения. Написали свой, пятый по счёту в этой лаборатории, и выложили бесплатно.</p>
+        <p>Пользоваться может кто угодно, ничего не платя. За пятнадцать лет таких ядер выпущено больше десяти миллиардов: в основном это крошечные управляющие чипы в наушниках, накопителях и видеокартах. Настольных и серверных пока единицы.</p>
+      </div>
+      <div class="card">
+        <h3>Свой процессор у каждого</h3>
+        <p>Двадцать лет процессоры делали две компании, остальные покупали. Теперь Apple, Amazon, Google, Microsoft и производители телефонов проектируют собственные, под свои задачи, и заказывают их на тех же заводах.</p>
+        <p>Облачная компания знает свою нагрузку точнее любого поставщика и убирает из кристалла всё, что ей не нужно. Каждый второй новый сервер в крупнейшем облаке работает уже на его собственном процессоре.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">Всё на одной плитке</h3>
+        <p>Процессорные ядра, графика, блок для нейросетей, контроллеры и память - в одном корпусе, вплотную. Так устроены телефоны с 2010-х и ноутбуки Apple с 2020 года.</p>
+        <p>Память рядом с ядрами даёт широкую дорогу без разъёмов: то, о чём были «Плантация» и «Торнадо». Плата та же, что там: ничего нельзя заменить и добавить. Компьютер становится единой деталью.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Что общего у всех трёх.</b> Универсальный процессор «на все случаи» уступает место специальным. Тот же урок, что у платы Voodoo 1996 года из «Плантации»: когда работа известна заранее и её много, узкий специалист бьёт универсала.</div>
+      <div class="note gold"><b>Чего не меняется.</b> Барабан, скамьи, лоцман, кормчий и склады есть в каждом из этих кораблей, чьи бы приказы они ни выполняли. Идеи 1989-1995 годов пережили и гонку гигагерц, и смену форм транзистора, и смену хозяев.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s56">
+  <div class="content">
+    <div class="kicker">Итоги · карта</div>
+    <h2>Весь корабль на одном листе</h2>
+    <table class="t" style="font-size:12.5px">
+      <tr><th>Хитрость</th><th>Что позволяет успеть</th><th>Чем платят</th><th>Что бывает, когда ошибается</th><th>Глава</th></tr>
+      <tr><td>Барабан</td><td class="d">всем менять состояние в один миг</td><td class="d">до трети энергии</td><td class="d">слишком быстрый удар - каша в результатах</td><td class="d">1</td></tr>
+      <tr><td>Скамьи</td><td class="d">начинать новый приказ, не закончив прежний</td><td class="d">защёлки, зависимости</td><td class="d">пузырь: все ждут одного</td><td class="d">5</td></tr>
+      <tr><td>Лоцман</td><td class="d">не останавливаться на развилках</td><td class="d">сотни килобайт таблиц</td><td class="d">20 ударов работы в мусор</td><td class="d">6</td></tr>
+      <tr><td>Кормчий</td><td class="d">выполнять то, что готово, а не то, что первое</td><td class="d">самая сложная часть ядра</td><td class="d">ничего не видно снаружи, кроме главы 7</td><td class="d">7</td></tr>
+      <tr><td>Работа наперёд</td><td class="d">считать то, что, возможно, понадобится</td><td class="d">энергия на выброшенное</td><td class="d">след в кэше: утечка чужой памяти</td><td class="d">7</td></tr>
+      <tr><td>Склады</td><td class="d">не ходить в порт за каждым числом</td><td class="d">больше половины кристалла</td><td class="d">промах: 500 ударов простоя</td><td class="d">8</td></tr>
+      <tr><td>Колокол и режимы</td><td class="d">делить корабль между программами</td><td class="d">цена каждой смены экипажа</td><td class="d">подтормаживания</td><td class="d">9</td></tr>
+      <tr><td>Флот</td><td class="d">делать несколько дел разом</td><td class="d">замки, гонки, закон Амдала</td><td class="d">шестнадцать ядер медленнее четырёх</td><td class="d">10</td></tr>
+      <tr><td>Широкие вёсла</td><td class="d">шестнадцать чисел одним приказом</td><td class="d">тепло и частота для всех</td><td class="d">быстрее кусок, медленнее целое</td><td class="d">11</td></tr>
+    </table>
+    <div class="cols" style="margin-top:10px">
+      <div class="note"><b>Три вопроса из начала.</b> Что позволяет успеть, чем платят, что бывает при ошибке. Ни одна хитрость в таблице не бесплатна и ни одна не срабатывает всегда. Процессор - это стопка ставок, каждая из которых выигрывает в девяноста пяти случаях из ста и оплачивает остальные пять.</div>
+      <div class="note gold"><b>Одна мысль на всю лекцию.</b> Программа видит послушную машину, которая выполняет приказы по одному, по порядку и без ошибок. Такой машины не существует с 1995 года. Под ней корабль, который гадает, переставляет, работает наперёд и выбрасывает сделанное, и тратит больше сил на то, чтобы это скрыть, чем на сами вычисления.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s57">
+  <div class="bgimg"><img src="assets/final_end.png" alt=""></div>
+  <div class="content">
+    <h1 class="fin">Барабан бьёт. Всё остальное - догадки</h1>
+    <p class="lead">Калькулятор, которому не хватило двенадцати микросхем, шлюз в канале, шесть кранов в кольце, капля олова под лазером, свиток и стопка табличек, пять скамей и тридцать одна, человек с фонарём на носу, отсортированный массив, бирки и сходни, призрачные гребцы и след на воде, причал в три этажа, колокол, двое на одной скамье, флагман и лодки, девять женщин и один месяц, шестнадцать чисел одним гребком, пять пустых клеток, квадрат напряжения и баллон с гелием.</p>
+    <p class="lead" style="margin-top:14px">Пока вы читали это предложение, корабль под вашими пальцами проспал девяносто пять процентов времени, несколько тысяч раз проснулся по колоколу, угадал около миллиарда развилок и в десятках миллионов из них ошибся. Вы не заметили ни того, ни другого. В этом и состоит его работа.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+
+
+<div class="lightbox" id="lb"><img id="lbimg" src="" alt=""><div class="lbcap" id="lbcap"></div><div class="lbx">esc ✕</div></div>
+<script>
+  // лайтбокс для картинок деталей (и любых img с data-zoom)
+  (function(){
+    const lb = document.getElementById('lb'), im = document.getElementById('lbimg'), cap = document.getElementById('lbcap');
+    document.addEventListener('click', e => {
+      const t = e.target;
+      if (t.tagName === 'IMG' && (t.closest('.pimg') || t.dataset.zoom !== undefined)) {
+        im.src = t.src; const c = t.closest('.pimg'); const pc = c ? c.querySelector('.pcap') : null;
+        cap.textContent = pc ? pc.textContent : ''; lb.classList.add('open'); e.stopPropagation();
+      } else if (lb.classList.contains('open')) { lb.classList.remove('open'); im.src = ''; }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) { lb.classList.remove('open'); im.src = ''; e.stopPropagation(); } }, true);
+  })();
+</script>
+<script>
+  const slides = () => document.querySelectorAll('.slide');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    document.getElementById('prog').style.width = (scrollY / h * 100) + '%';
+  });
+  document.addEventListener('keydown', e => {
+    const arr = [...slides()];
+    const cur = arr.findIndex(s => s.getBoundingClientRect().top > -innerHeight/2);
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); arr[Math.min(cur+1, arr.length-1)]?.scrollIntoView(); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); arr[Math.max(cur-1, 0)]?.scrollIntoView(); }
+    if (e.key === 'Home') { e.preventDefault(); arr[0].scrollIntoView(); }
+    if (e.key === 'End') { e.preventDefault(); arr[arr.length-1].scrollIntoView(); }
+  });
+  // нумерация страниц автоматом
+  addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.slide').forEach((s, i) => {
+      const p = s.querySelector('.pagenum'); if (p) p.textContent = String(i+1).padStart(2, '0');
+    });
+  });
+</script>
+</body>
+</html>

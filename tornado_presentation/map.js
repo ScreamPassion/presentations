@@ -341,5 +341,5 @@ window.PRESENTATIONS.push({
  "folder": "tornado_presentation",
  "entry": "index.html",
  "group": "Железо и код",
- "order": 3
+ "order": 4
 });
