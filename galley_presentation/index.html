@@ -173,6 +173,7 @@
           <tr><td>палуба, трюм, порт</td><td class="d">кэши и оперативная память</td><td class="d">8</td></tr>
           <tr><td>капитан и колокол</td><td class="d">операционная система и прерывания</td><td class="d">9</td></tr>
           <tr><td>флот</td><td class="d">много ядер</td><td class="d">10</td></tr>
+          <tr><td>верфь</td><td class="d">кремний, завод и литография</td><td class="d">13</td></tr>
         </table>
         <div class="note gold" style="margin-top:12px"><b>Связи.</b> «Плантация» - видеокарта. «Торнадо» - память, и про кэш с виртуальными адресами подробно сказано там. «Антарктида» - накопители. Здесь тот, кто всем этим командует.</div>
       </div>
@@ -364,8 +365,8 @@
       <tr><td>1995</td><td class="d">Pentium Pro</td><td class="d">5,5 млн</td><td class="d">выполнение не по порядку, внутренние простые действия</td><td class="d">7</td></tr>
       <tr><td>2003</td><td class="d">Athlon 64</td><td class="d">106 млн</td><td class="d">64 бита для обычных компьютеров: придумала AMD, Intel пришлось перенять</td><td class="d">4</td></tr>
       <tr><td>2005</td><td class="d">первые двухъядерные</td><td class="d">230 млн</td><td class="d">две галеры на одном кристалле</td><td class="d">10</td></tr>
-      <tr><td>2020</td><td class="d">Apple M1</td><td class="d">16 млрд</td><td class="d">процессор телефонной родословной обгоняет настольные</td><td class="d">13</td></tr>
-      <tr><td>2026</td><td class="d">серверный на 256 ядер</td><td class="d">около 200 млрд</td><td class="d">первый большой процессор класса «два нанометра»</td><td class="d">13</td></tr>
+      <tr><td>2020</td><td class="d">Apple M1</td><td class="d">16 млрд</td><td class="d">процессор телефонной родословной обгоняет настольные</td><td class="d">14</td></tr>
+      <tr><td>2026</td><td class="d">серверный на 256 ядер</td><td class="d">около 200 млрд</td><td class="d">первый большой процессор класса «два нанометра»</td><td class="d">14</td></tr>
     </table>
     <div class="cols" style="margin-top:12px">
       <div class="note"><b>Что видно.</b> Все главные идеи пришли за шесть лет, с 1989 по 1995. Тридцать лет после этого - те же идеи, сделанные шире и глубже, и больше ядер.</div>
@@ -380,7 +381,7 @@
   <div class="content">
     <div class="kicker">3 · Что внутри</div>
     <h1>Из песка кран, из кранов сумматор, из сумматоров корабль</h1>
-    <p class="lead">Процессор целиком собран из одной детали: переключателя, который пропускает ток или не пропускает. Таких в нём миллиарды, и больше нет ничего. Глава поднимается по этажам: один кран, два крана как логическое «и», сотня кранов как сумматор, шесть кранов как память на один бит. А потом смотрит на кристалл сверху и на машину, которая всё это рисует светом с длиной волны в тринадцать нанометров.</p>
+    <p class="lead">Процессор целиком собран из одной детали: переключателя, который пропускает ток или не пропускает. Таких в нём миллиарды, и больше нет ничего. Глава поднимается по этажам: один кран, два крана как логическое «и», сотня кранов как сумматор, шесть кранов как память на один бит. А потом смотрит на кристалл сверху. Как всё это производят, расскажет глава 13.</p>
   </div>
   <div class="pagenum"></div>
 </section>
@@ -465,27 +466,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s16">
-  <div class="content">
-    <div class="kicker">3 · Что внутри · литография</div>
-    <h2>Как это рисуют: пятьдесят тысяч взрывов олова в секунду</h2>
-    <div class="part">
-      <div class="pimg"><img src="assets/p_droplet.png" alt=""><div class="pcap">Капля расплавленного олова под ударом лазера. Вспышка плазмы даёт свет с длиной волны 13,5 нанометра: им и рисуют транзисторы.</div></div>
-      <div>
-        <ul class="pts">
-          <li><b>Принцип.</b> Как фотопечать. Пластину кремния покрывают светочувствительным лаком, светят через шаблон, проявляют, травят, напыляют. Слой за слоем, под сотню слоёв. На один процессор уходит три-четыре месяца.</li>
-          <li><b>Беда.</b> Нельзя нарисовать линию тоньше длины волны света. Двадцать лет отрасль жила на ультрафиолете в 193 нанометра и хитростями выжимала из него детали в десять раз мельче. К 2015 году хитрости кончились.</li>
-          <li><b>Новый свет.</b> Длина волны 13,5 нанометра. Он поглощается всем: воздухом, стеклом, любой линзой. Поэтому всё происходит в вакууме, а вместо линз - зеркала, отполированные так, что на зеркале размером с Германию самая высокая неровность была бы меньше миллиметра.</li>
-          <li><b>Источник.</b> Капли олова диаметром с треть волоса летят через камеру. Каждую лазер бьёт дважды: первым импульсом расплющивает в блин, вторым превращает в плазму. Пятьдесят тысяч капель в секунду, круглые сутки.</li>
-          <li><b>Кто делает.</b> Одна компания в мире, нидерландская ASML. Машина весит под двести тонн, стоит двести миллионов долларов, едет заказчику в сорока контейнерах. Новейшая модель - вдвое дороже.</li>
-        </ul>
-        <div class="note gold"><b>Узкое место цивилизации.</b> Все передовые процессоры, видеокарты и память мира проходят через несколько сотен таких машин одного производителя. Запасного варианта нет.</div>
-      </div>
-    </div>
-  </div>
-  <div class="pagenum"></div>
-</section>
-<section class="slide chapter" id="s17">
+<section class="slide chapter" id="s16">
   <div class="bgimg"><img src="assets/ch_command.png" alt=""></div>
   <div class="content">
     <div class="kicker">4 · Приказ</div>
@@ -495,7 +476,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s18">
+<section class="slide" id="s17">
   <div class="content">
     <div class="kicker">4 · Приказ · команда и регистры</div>
     <h2>Команда - это несколько байт. Регистр - это карман</h2>
@@ -522,7 +503,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s19">
+<section class="slide" id="s18">
   <div class="content">
     <div class="kicker">4 · Приказ · два языка</div>
     <h2>Два набора приказов, на которых говорит почти весь мир</h2>
@@ -548,7 +529,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s20">
+<section class="slide" id="s19">
   <div class="content">
     <div class="kicker">4 · Приказ · перевод на ходу</div>
     <h2>Внутри процессора приказы совсем не те, что в программе</h2>
@@ -574,7 +555,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide chapter" id="s21">
+<section class="slide chapter" id="s20">
   <div class="bgimg"><img src="assets/ch_benches.png" alt=""></div>
   <div class="content">
     <div class="kicker">5 · Скамьи</div>
@@ -584,7 +565,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s22">
+<section class="slide" id="s21">
   <div class="content">
     <div class="kicker">5 · Скамьи · устройство</div>
     <h2>Конвейер: каждый удар один приказ сходит с кормы</h2>
@@ -611,7 +592,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s23">
+<section class="slide" id="s22">
   <div class="content">
     <div class="kicker">5 · Скамьи · помехи</div>
     <h2>Три вещи, которые ломают конвейер</h2>
@@ -640,7 +621,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s24">
+<section class="slide" id="s23">
   <div class="content">
     <div class="kicker">5 · Скамьи · длина</div>
     <h2>Тридцать одна скамья: как гонка за гигагерцами завела в тупик</h2>
@@ -671,7 +652,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide chapter" id="s25">
+<section class="slide chapter" id="s24">
   <div class="bgimg"><img src="assets/ch_pilot.png" alt=""></div>
   <div class="content">
     <div class="kicker">6 · Лоцман</div>
@@ -681,7 +662,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s26">
+<section class="slide" id="s25">
   <div class="content">
     <div class="kicker">6 · Лоцман · как угадывает</div>
     <h2>Память о прошлых развилках: от двух бит до маленькой нейросети</h2>
@@ -711,7 +692,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s27">
+<section class="slide" id="s26">
   <div class="content">
     <div class="kicker">6 · Лоцман · цена промаха</div>
     <h2>Два промаха из ста стоят четверть скорости</h2>
@@ -739,7 +720,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide chapter" id="s28">
+<section class="slide chapter" id="s27">
   <div class="bgimg"><img src="assets/ch_ooo.png" alt=""></div>
   <div class="content">
     <div class="kicker">7 · Не по порядку</div>
@@ -749,7 +730,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s29">
+<section class="slide" id="s28">
   <div class="content">
     <div class="kicker">7 · Не по порядку · ширина</div>
     <h2>Шесть приказов за удар: корабль стал не только длинным, но и широким</h2>
@@ -780,7 +761,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s30">
+<section class="slide" id="s29">
   <div class="content">
     <div class="kicker">7 · Не по порядку · механика</div>
     <h2>Бирки, очередь и сходни: как устроен беспорядок</h2>
@@ -800,7 +781,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s31">
+<section class="slide" id="s30">
   <div class="content">
     <div class="kicker">7 · Не по порядку · призраки</div>
     <h2>Гребки по воде, которой может не быть, и дыра размером во все процессоры мира</h2>
@@ -819,7 +800,7 @@
   </div>
   <div class="pagenum"></div>
 </section>
-<section class="slide chapter" id="s32">
+<section class="slide chapter" id="s31">
   <div class="bgimg"><img src="assets/ch_hold.png" alt=""></div>
   <div class="content">
     <div class="kicker">8 · Палуба, трюм и порт</div>
@@ -829,7 +810,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s33">
+<section class="slide" id="s32">
   <div class="content">
     <div class="kicker">8 · Палуба, трюм и порт · три уровня</div>
     <h2>Три склада и порт: чем ближе, тем меньше и быстрее</h2>
@@ -858,7 +839,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s34">
+<section class="slide" id="s33">
   <div class="content">
     <div class="kicker">8 · Палуба, трюм и порт · этажи</div>
     <h2>Причал в три этажа: зачем на процессор наклеили второй кристалл</h2>
@@ -885,7 +866,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide chapter" id="s35">
+<section class="slide chapter" id="s34">
   <div class="bgimg"><img src="assets/ch_captain.png" alt=""></div>
   <div class="content">
     <div class="kicker">9 · Капитан</div>
@@ -895,7 +876,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s36">
+<section class="slide" id="s35">
   <div class="content">
     <div class="kicker">9 · Капитан · два режима</div>
     <h2>Матрос и капитан: один бит, который отделяет программу от системы</h2>
@@ -926,7 +907,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s37">
+<section class="slide" id="s36">
   <div class="content">
     <div class="kicker">9 · Капитан · прерывания</div>
     <h2>Колокол: как внешний мир останавливает корабль на полуслове</h2>
@@ -946,7 +927,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s38">
+<section class="slide" id="s37">
   <div class="content">
     <div class="kicker">9 · Капитан · смена команды</div>
     <h2>Триста программ на восьми галерах: смена экипажа за микросекунду</h2>
@@ -977,7 +958,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide chapter" id="s39">
+<section class="slide chapter" id="s38">
   <div class="bgimg"><img src="assets/ch_fleet.png" alt=""></div>
   <div class="content">
     <div class="kicker">10 · Флот</div>
@@ -987,7 +968,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s40">
+<section class="slide" id="s39">
   <div class="content">
     <div class="kicker">10 · Флот · закон</div>
     <h2>Закон Амдала: самая медленная часть определяет всё</h2>
@@ -1017,7 +998,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s41">
+<section class="slide" id="s40">
   <div class="content">
     <div class="kicker">10 · Флот · двое на скамье</div>
     <h2>Два потока на одном ядре: как продать шестнадцать при восьми</h2>
@@ -1038,7 +1019,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s42">
+<section class="slide" id="s41">
   <div class="content">
     <div class="kicker">10 · Флот · большие и малые</div>
     <h2>Флагманы и лодки: зачем в одном процессоре ядра разной силы</h2>
@@ -1064,7 +1045,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s43">
+<section class="slide" id="s42">
   <div class="content">
     <div class="kicker">10 · Флот · замки</div>
     <h2>Что бывает, когда два корабля тянутся к одному ящику</h2>
@@ -1093,7 +1074,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide chapter" id="s44">
+<section class="slide chapter" id="s43">
   <div class="bgimg"><img src="assets/ch_wide.png" alt=""></div>
   <div class="content">
     <div class="kicker">11 · Широкие вёсла</div>
@@ -1103,7 +1084,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s45">
+<section class="slide" id="s44">
   <div class="content">
     <div class="kicker">11 · Широкие вёсла · векторы</div>
     <h2>Векторные приказы: от восьми байт до шестидесяти четырёх</h2>
@@ -1132,7 +1113,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s46">
+<section class="slide" id="s45">
   <div class="content">
     <div class="kicker">11 · Широкие вёсла · расплата</div>
     <h2>Самое широкое весло, от которого корабль шёл медленнее</h2>
@@ -1159,7 +1140,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s47">
+<section class="slide" id="s46">
   <div class="content">
     <div class="kicker">11 · Широкие вёсла · дроби</div>
     <h2>Числа с запятой: почему 0,1 + 0,2 не равно 0,3 и как пять пропущенных клеток стоили полмиллиарда</h2>
@@ -1178,7 +1159,7 @@
   </div>
   <div class="pagenum"></div>
 </section>
-<section class="slide chapter" id="s48">
+<section class="slide chapter" id="s47">
   <div class="bgimg"><img src="assets/ch_heat.png" alt=""></div>
   <div class="content">
     <div class="kicker">12 · Жар</div>
@@ -1188,7 +1169,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s49">
+<section class="slide" id="s48">
   <div class="content">
     <div class="kicker">12 · Жар · откуда ватты</div>
     <h2>Формула на всю главу: ёмкость, напряжение в квадрате, частота</h2>
@@ -1208,7 +1189,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s50">
+<section class="slide" id="s49">
   <div class="content">
     <div class="kicker">12 · Жар · рывок и сон</div>
     <h2>Рывок, удушье и сон: процессор никогда не работает на одной скорости</h2>
@@ -1237,7 +1218,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s51">
+<section class="slide" id="s50">
   <div class="content">
     <div class="kicker">12 · Жар · слишком усердно</div>
     <h2>Поколение, которое сожгли напряжением, и гелий для рекорда</h2>
@@ -1266,19 +1247,153 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide chapter" id="s52">
-  <div class="bgimg"><img src="assets/ch_future.png" alt=""></div>
+<section class="slide chapter" id="s51">
+  <div class="bgimg"><img src="assets/ch_yard.png" alt=""></div>
   <div class="content">
-    <div class="kicker">13 · Новые верфи</div>
-    <h1>Транзистор из лент, корабль из кусков и приказы, которые никому не принадлежат</h1>
-    <p class="lead">Закон Мура хоронят каждый год с 2005-го, а транзисторов на кристалле по-прежнему становится вдвое больше каждые два-три года. Только даётся это уже не уменьшением, а архитектурой: транзистор перестраивают в третье измерение, питание подводят с изнанки, процессор собирают из отдельных плиток, а сами приказы впервые за пятьдесят лет стали общими. Последняя глава про то, из чего строят корабли сейчас.</p>
+    <div class="kicker">13 · Верфь</div>
+    <h1>Самая сложная вещь, которую люди делают серийно</h1>
+    <p class="lead">Двенадцать глав были про то, как корабль устроен и как он ходит. Эта про то, где и как его строят. Путь начинается с кварцевого песка, идёт через кристалл весом в несколько центнеров и чистоту в одиннадцать девяток, через завод ценой в десятки миллиардов долларов и через машину, которую умеет делать одна компания на планете. От песка до готового процессора проходит около полугода, и почти на каждом шаге в мире есть два-три поставщика, а иногда один.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s52">
+  <div class="content">
+    <div class="kicker">13 · Верфь · кремний</div>
+    <h2>Из песка в кристалл: одиннадцать девяток и затравка толщиной с карандаш</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_ingot.png" alt=""><div class="pcap">Выращивание кристалла. Затравку опускают в расплав и медленно тянут вверх, вращая. Кремний застывает на ней, повторяя её решётку атом в атом.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Сырьё.</b> Кварц, то есть оксид кремния. Его плавят с углём в дуговой печи и получают кремний чистотой 98-99%. Для алюминиевых сплавов годится, для процессора это грязь.</li>
+          <li><b>Очистка.</b> Кремний превращают в летучую жидкость, перегоняют её, как спирт, и осаждают обратно на раскалённые стержни. На выходе одиннадцать девяток: один чужой атом на сто миллиардов своих. Три четверти такого кремния в мире делают две компании, немецкая и американская.</li>
+          <li><b>Кристалл.</b> Чистоты мало: атомы должны стоять в одной решётке без единого шва. Кремний плавят в кварцевом тигле при 1420 градусах, касаются расплава затравкой и тянут её вверх по миллиметру в минуту. За несколько суток вырастает цилиндр диаметром 300 миллиметров и длиной до двух метров. Весь он висит на шейке толщиной в несколько миллиметров.</li>
+          <li><b>Пластины.</b> Слиток режут проволокой с алмазной крошкой на диски толщиной меньше миллиметра, шлифуют и полируют до неровностей в доли нанометра. Половину таких пластин в мире выпускают две японские компании.</li>
+        </ul>
+        <div class="note gold"><b>Перо в олове.</b> Способ открыл в 1916 году польский химик Ян Чохральский: по рассказам, он по рассеянности макнул перо не в чернильницу, а в тигель с расплавленным оловом, и вытянул за ним тонкую нить, которая оказалась одним кристаллом.</div>
+      </div>
+    </div>
   </div>
   <div class="pagenum"></div>
 </section>
 
 <section class="slide" id="s53">
   <div class="content">
-    <div class="kicker">13 · Новые верфи · транзистор</div>
+    <div class="kicker">13 · Верфь · завод</div>
+    <h2>Завод, где человек - главный источник грязи</h2>
+    <div class="dg">
+      <div class="band">один слой из сотни: круг, который пластина проходит снова и снова</div>
+      <div class="row">
+        <div class="bx dk"><b>нанести</b><span>плёнку металла или изолятора толщиной в несколько атомов</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>покрыть лаком</b><span>светочувствительным, ровным слоем</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>засветить</b><span>через шаблон: рисунок одного слоя</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>проявить и протравить</b><span>убрать всё, что не закрыто лаком</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>легировать</b><span>вбить в кремний нужные примеси пучком ионов</span></div>
+        <div class="arr">→</div>
+        <div class="bx dk"><b>выровнять</b><span>отполировать поверхность под следующий слой</span></div>
+      </div>
+      <div class="cap">Больше тысячи операций и три-четыре месяца на одну пластину. Ошибка на любом шаге - и партию ценой в миллионы долларов везут в переплавку.</div>
+    </div>
+    <div class="cols" style="margin-top:14px">
+      <div>
+        <ul class="pts">
+          <li><b>Чистота.</b> Пылинка размером с сотую долю волоса накрывает сотни транзисторов. Воздух в цехе меняется несколько раз в минуту, и в нём остаются считаные частицы на кубометр: это в тысячи раз чище операционной.</li>
+          <li><b>Люди.</b> Человек теряет миллионы частиц кожи в минуту, поэтому он в комбинезоне с головой и к пластинам не прикасается. Они ездят под потолком в закрытых контейнерах, по рельсам, от станка к станку.</li>
+          <li><b>Жёлтый свет.</b> Лак чувствителен к синему и ультрафиолету, как фотоплёнка. Поэтому в зале литографии освещение жёлтое.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="note"><b>Что завод ест.</b> Десятки тысяч тонн сверхчистой воды в сутки: обычная водопроводная оставила бы на пластине слой соли. Электричества - как небольшой город. Землетрясение, скачок напряжения или засуха останавливают линию, а вместе с ней поставки половине мира.</div>
+        <div class="note gold" style="margin-top:10px"><b>Цена входа.</b> Передовой завод стоит от двадцати миллиардов долларов и устаревает за пять-семь лет. Поэтому из двух десятков компаний, которые делали передовые процессоры в 2000 году, к 2026-му осталось три.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s54">
+  <div class="content">
+    <div class="kicker">13 · Верфь · свет</div>
+    <h2>Как это рисуют: пятьдесят тысяч взрывов олова в секунду</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_droplet.png" alt=""><div class="pcap">Капля расплавленного олова под ударом лазера. Вспышка плазмы даёт свет с длиной волны 13,5 нанометра: им и рисуют транзисторы.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Принцип.</b> Как фотопечать. Пластину кремния покрывают светочувствительным лаком, светят через шаблон, проявляют, травят, напыляют. Слой за слоем, под сотню слоёв. На один процессор уходит три-четыре месяца.</li>
+          <li><b>Беда.</b> Нельзя нарисовать линию тоньше длины волны света. Двадцать лет отрасль жила на ультрафиолете в 193 нанометра и хитростями выжимала из него детали в десять раз мельче. К 2015 году хитрости кончились.</li>
+          <li><b>Новый свет.</b> Длина волны 13,5 нанометра. Он поглощается всем: воздухом, стеклом, любой линзой. Поэтому всё происходит в вакууме, а вместо линз - зеркала, отполированные так, что на зеркале размером с Германию самая высокая неровность была бы меньше миллиметра.</li>
+          <li><b>Источник.</b> Капли олова диаметром с треть волоса летят через камеру. Каждую лазер бьёт дважды: первым импульсом расплющивает в блин, вторым превращает в плазму. Пятьдесят тысяч капель в секунду, круглые сутки.</li>
+          <li><b>Машина.</b> Весит под двести тонн, стоит около двухсот миллионов долларов, едет заказчику в сорока контейнерах. Делает её одна компания в мире, и о ней следующий слайд.</li>
+        </ul>
+        <div class="note gold"><b>Узкое место цивилизации.</b> Все передовые процессоры, видеокарты и память мира проходят через несколько сотен таких машин одного производителя. Запасного варианта нет.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s55">
+  <div class="content">
+    <div class="kicker">13 · Верфь · одна компания</div>
+    <h2>ASML: как фирма из сарая под Эйндховеном стала незаменимой</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_scanner.png" alt=""><div class="pcap">Сборка литографической машины. Внутри вакуум, зеркала и два стола, которые носят пластину и шаблон с перегрузкой в несколько g и останавливают их с точностью до атомов.</div></div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Год</th><th>Что произошло</th></tr>
+          <tr><td>1984</td><td class="d">Philips и ASM International выделяют в общую фирму отдел, который делал установки для засветки пластин. Тридцать человек и времянка рядом с заводом Philips</td></tr>
+          <tr><td>1986</td><td class="d">договор с немецкой Zeiss: оптика с тех пор только оттуда</td></tr>
+          <tr><td>90-е</td><td class="d">начало работ над светом в 13,5 нанометра. Японские Nikon и Canon, тогдашние лидеры, со временем от него отказались</td></tr>
+          <tr><td>2012</td><td class="d">Intel, TSMC и Samsung покупают доли в ASML, чтобы оплатить разработку: одному поставщику такое не поднять</td></tr>
+          <tr><td>2013</td><td class="d">куплен американский производитель источников света Cymer</td></tr>
+          <tr><td>2019</td><td class="d">первые серийные процессоры, нарисованные новым светом. Тогда же машины запрещено продавать в Китай</td></tr>
+          <tr><td>2025</td><td class="d">за год отгружено 48 таких машин. Это весь мировой выпуск</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:10px"><b>Почему нет второго.</b> Машина - это сборка: зеркала делает Zeiss, лазер для оловянных капель - немецкая Trumpf, источник - бывшая Cymer, ещё несколько тысяч поставщиков - остальное. Повторить надо не машину, а тридцать лет совместной доводки всех этих фирм.</div>
+        <div class="note" style="margin-top:10px"><b>Следующая модель.</b> Зеркала крупнее, детали мельче. Сто пятьдесят тонн, двести пятьдесят ящиков, по оценкам 350-400 миллионов долларов за штуку. К осени 2026 года в мире работает десять таких.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s56">
+  <div class="content">
+    <div class="kicker">13 · Верфь · кто печёт и сколько годных</div>
+    <h2>Чертят одни, строят другие, четверть тонет на стапеле</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_wafermap.png" alt=""><div class="pcap">Проверка пластины. Сотни одинаковых кристаллов, и каждый испытывают иглами ещё до резки. Годные пойдут в корпус, остальные в отход.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Разделение труда.</b> В 1987 году на Тайване открылась TSMC: завод, который не проектирует своих микросхем, а печёт чужие. AMD, Nvidia, Apple и Qualcomm заводов не имеют: они чертят. Передовые процессоры печь умеют трое: TSMC, Samsung и Intel, и подавляющая часть приходится на первую.</li>
+          <li><b>Арифметика.</b> Пластина новейшего процесса стоит около тридцати тысяч долларов. Настольных кристаллов на ней около двухсот сорока, серверных - меньше сотни.</li>
+          <li><b>Выход годных.</b> Один дефект убивает кристалл целиком. При одном дефекте на десять квадратных сантиметров годным выйдет три настольных кристалла из четырёх и только каждый второй большой серверный. Поэтому большие корабли собирают из плиток: об этом следующая глава.</li>
+          <li><b>Сортировка.</b> Годные неодинаковы: одни держат частоту выше, другие греются сильнее. Их испытывают и продают под разными названиями. Старшая и младшая модель часто сошли с одной пластины.</li>
+          <li><b>Корпус.</b> Пластину режут, кристаллы сажают на подложку, накрывают крышкой и проверяют снова. Это другие заводы, чаще в Малайзии, Вьетнаме и Китае: процессор успевает объехать планету раньше, чем его первый раз включат.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s57">
+  <div class="bgimg"><img src="assets/ch_future.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">14 · Новые верфи</div>
+    <h1>Транзистор из лент, корабль из кусков и приказы, которые никому не принадлежат</h1>
+    <p class="lead">Закон Мура хоронят каждый год с 2005-го, а транзисторов на кристалле по-прежнему становится вдвое больше каждые два-три года. Только даётся это уже не уменьшением, а архитектурой: транзистор перестраивают в третье измерение, питание подводят с изнанки, процессор собирают из отдельных плиток, а сами приказы впервые за пятьдесят лет стали общими. Последняя глава про то, из чего строят корабли сейчас.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s58">
+  <div class="content">
+    <div class="kicker">14 · Новые верфи · транзистор</div>
     <h2>Что значит «два нанометра» в 2026 году</h2>
     <div class="cols">
       <div>
@@ -1305,9 +1420,9 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s54">
+<section class="slide" id="s59">
   <div class="content">
-    <div class="kicker">13 · Новые верфи · плитки</div>
+    <div class="kicker">14 · Новые верфи · плитки</div>
     <h2>Корабль из кусков: почему большой процессор больше не делают одним кристаллом</h2>
     <div class="part">
       <div class="pimg"><img src="assets/p_tiles.png" alt=""><div class="pcap">Плитки на общей подложке. Каждая сделана отдельно, по своему процессу, проверена и только потом собрана с остальными.</div></div>
@@ -1326,9 +1441,9 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s55">
+<section class="slide" id="s60">
   <div class="content">
-    <div class="kicker">13 · Новые верфи · кто строит</div>
+    <div class="kicker">14 · Новые верфи · кто строит</div>
     <h2>Открытые приказы, свой кристалл у каждого и компьютер на одной плитке</h2>
     <div class="cols3">
       <div class="card">
@@ -1355,7 +1470,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide" id="s56">
+<section class="slide" id="s61">
   <div class="content">
     <div class="kicker">Итоги · карта</div>
     <h2>Весь корабль на одном листе</h2>
@@ -1379,7 +1494,7 @@
   <div class="pagenum"></div>
 </section>
 
-<section class="slide chapter" id="s57">
+<section class="slide chapter" id="s62">
   <div class="bgimg"><img src="assets/final_end.png" alt=""></div>
   <div class="content">
     <h1 class="fin">Барабан бьёт. Всё остальное - догадки</h1>

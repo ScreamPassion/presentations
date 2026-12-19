@@ -14,7 +14,7 @@
 |---|-------------|---------|
 | 1 | [От кнопки до процесса — анатомия запуска ПК](https://screampassion.github.io/presentations/hwd_presentation/index.html) | 40 |
 | 2 | [Плантация. Рабы, которые рисуют треугольники](https://screampassion.github.io/presentations/plantation_presentation/index.html) | 72 |
-| 3 | [Галера. Гребцы, которые гребут в такт](https://screampassion.github.io/presentations/galley_presentation/index.html) | 57 |
+| 3 | [Галера. Гребцы, которые гребут в такт](https://screampassion.github.io/presentations/galley_presentation/index.html) | 62 |
 | 4 | [Антарктида. Материк холодных данных](https://screampassion.github.io/presentations/antarctica_presentation/index.html) | 61 |
 | 5 | [Торнадо. Память, которая живёт, пока крутится](https://screampassion.github.io/presentations/tornado_presentation/index.html) | 54 |
 | 6 | [Базы данных: от страницы на диске до триграмм](https://screampassion.github.io/presentations/db_presentation/index.html) | 73 |
