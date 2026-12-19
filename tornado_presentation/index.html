@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../favicon.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Торнадо. Память, которая живёт, пока крутится</title>
+<style>
+  :root {
+    --bg: #0a0e14; --panel: #10161f; --panel2: #151d29;
+    --text: #d7e0ea; --dim: #8a97a8; --faint: #55606e;
+    --cyan: #b48cff; --amber: #ffb347; --green: #6ee7a0; --red: #ff6b7a;
+    --line: #223041;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+  .slide {
+    min-height: 100vh; scroll-snap-align: start; position: relative;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 56px 72px; width: 100%; overflow: hidden;
+  }
+  .slide.chapter { justify-content: flex-end; padding-bottom: 90px; }
+  .bgimg { position: absolute; inset: 0; z-index: 0; }
+  .bgimg img { width: 100%; height: 100%; object-fit: cover; opacity: .45; }
+  .bgimg::after { content:''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,14,20,.55) 0%, rgba(10,14,20,.25) 45%, rgba(10,14,20,.92) 100%); }
+  .content { position: relative; z-index: 1; width: 100%; max-width: 1256px; margin: 0 auto; }
+  .kicker { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; font-weight: 600; }
+  .kicker.amber { color: var(--amber); }
+  h1 { font-size: 54px; font-weight: 800; line-height: 1.1; margin-bottom: 18px; }
+  h2 { font-size: 36px; font-weight: 700; margin-bottom: 22px; line-height: 1.15; }
+  h2 .n { color: var(--faint); font-weight: 400; margin-right: 12px; font-size: 24px; }
+  .lead { font-size: 19px; color: var(--dim); max-width: 860px; line-height: 1.55; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; align-items: stretch; }
+  ul.pts { list-style: none; margin-top: 6px; }
+  ul.pts li { padding: 9px 0 9px 26px; position: relative; font-size: 16.5px; line-height: 1.5; color: var(--text); border-bottom: 1px solid rgba(34,48,65,.5); }
+  ul.pts li:last-child { border-bottom: none; }
+  ul.pts li::before { content: '▸'; position: absolute; left: 2px; color: var(--cyan); }
+  ul.pts li b { color: #fff; }
+  ul.pts.amber li::before { color: var(--amber); }
+  .dim { color: var(--dim); } .cy { color: var(--cyan); } .am { color: var(--amber); } .gr { color: var(--green); } .rd { color: var(--red); }
+  code, .mono { font-family: 'Cascadia Code', Consolas, monospace; font-size: .92em; color: var(--amber); background: rgba(255,179,71,.08); padding: 1px 6px; border-radius: 4px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .card h3 { font-size: 17px; margin-bottom: 10px; color: var(--cyan); }
+  .card h3.am { color: var(--amber); }
+  .card p, .card li { font-size: 15px; color: var(--dim); line-height: 1.55; }
+  .card ul { list-style: none; }
+  .card ul li { padding: 5px 0 5px 18px; position: relative; }
+  .card ul li::before { content: '·'; position: absolute; left: 4px; color: var(--faint); font-weight: bold; }
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 26px 0; flex-wrap: wrap; }
+  .flow .step { background: var(--panel); border: 1px solid var(--line); padding: 13px 16px; font-size: 14px; line-height: 1.4; position: relative; flex: 1; min-width: 130px; }
+  .flow .step:first-child { border-radius: 10px 0 0 10px; }
+  .flow .step:last-child { border-radius: 0 10px 10px 0; }
+  .flow .step + .step { border-left: none; }
+  .flow .step::after { content: '→'; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--cyan); z-index: 2; font-weight: bold; }
+  .flow .step:last-child::after { content: none; }
+  .flow .step b { display: block; color: var(--cyan); margin-bottom: 3px; font-size: 13.5px; }
+  .flow .step span { color: var(--dim); font-size: 12.5px; }
+  .flow.amber .step b { color: var(--amber); }
+  .flow.amber .step::after { color: var(--amber); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+  table.t th { text-align: left; color: var(--cyan); font-weight: 600; padding: 8px 12px; border-bottom: 2px solid var(--line); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; }
+  table.t td { padding: 8px 12px; border-bottom: 1px solid rgba(34,48,65,.5); color: var(--text); }
+  table.t td.d { color: var(--dim); }
+  table.t tr:last-child td { border-bottom: none; }
+  .svgbox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 20px; overflow-x: auto; }
+  .svgbox svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .note { margin-top: 18px; padding: 14px 18px; background: rgba(70,212,255,.06); border-left: 3px solid var(--cyan); border-radius: 0 10px 10px 0; font-size: 15px; color: var(--dim); line-height: 1.5; }
+  .note.warn { background: rgba(255,107,122,.06); border-color: var(--red); }
+  .note.gold { background: rgba(255,179,71,.07); border-color: var(--amber); }
+  .note b { color: var(--text); }
+  .pagenum { position: absolute; right: 30px; bottom: 22px; color: var(--faint); font-size: 13px; font-family: Consolas, monospace; z-index: 2; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--amber)); width: 0; z-index: 10; transition: width .2s; }
+  .hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); color: var(--faint); font-size: 12px; z-index: 10; opacity: .7; }
+  /* HTML-диаграммы вместо SVG (кириллица в Consolas не влезала в боксы) */
+  .dg { display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; }
+  .dg .row { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+  .dg .bx { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; text-align: center; flex: 1 1 0; min-width: 0; line-height: 1.35; }
+  .dg .bx b { display: block; color: var(--text); font-size: 13.5px; font-weight: 600; }
+  .dg .bx span { display: block; color: var(--dim); font-size: 12px; }
+  .dg .bx.cy { border-color: var(--cyan); } .dg .bx.cy b { color: var(--cyan); }
+  .dg .bx.am { border-color: var(--amber); } .dg .bx.am b { color: var(--amber); }
+  .dg .bx.gr { border-color: var(--green); } .dg .bx.gr b { color: var(--green); }
+  .dg .bx.rd { border-color: var(--red); } .dg .bx.rd b { color: var(--red); }
+  .dg .bx.dk { background: var(--bg); border-style: dashed; }
+  .dg .bx.dk b { color: var(--faint); font-weight: 400; }
+  .dg .arr { color: var(--cyan); font-weight: bold; flex: 0 0 auto; font-size: 16px; }
+  .dg .arr.am { color: var(--amber); } .dg .arr.gr { color: var(--green); } .dg .arr.rd { color: var(--red); }
+  .dg .cap { color: var(--faint); font-size: 12.5px; text-align: center; line-height: 1.5; }
+  .dg .lbl { color: var(--dim); font-size: 12.5px; }
+  .dg .lbl.mono { font-family: Consolas, monospace; background: none; padding: 0; }
+  .dg .col { display: flex; flex-direction: column; gap: 6px; }
+  .dg .stack { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .dg .stack .bx { padding: 5px 10px; }
+  .dg ol { margin: 0; padding-left: 20px; color: var(--dim); font-size: 13px; line-height: 1.65; }
+  .dg ol li.am { color: var(--amber); }
+  .dg .side { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .dg .band { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; color: var(--cyan); }
+  .dg .band.am { color: var(--amber); }
+  .dg .mark { color: var(--faint); font-family: Consolas, monospace; font-size: 12px; }
+  .dg .mark.rd { color: var(--red); }
+  .tl { position: relative; height: 210px; border-bottom: 2px solid var(--line); margin: 8px 0 4px; }
+  .tl .bar { position: absolute; height: 18px; border-radius: 3px; opacity: .85; }
+  .tl .bar span { position: absolute; left: 4px; bottom: 21px; white-space: nowrap; font-size: 12px; font-family: Consolas, monospace; }
+  .tl .bar.cy { background: var(--cyan); } .tl .bar.cy span { color: var(--cyan); }
+  .tl .bar.am { background: var(--amber); } .tl .bar.am span { color: var(--amber); }
+  .tl .bar.gr { background: var(--green); } .tl .bar.gr span { color: var(--green); }
+  .tl .bar.rd { background: var(--red); } .tl .bar.rd span { color: var(--red); }
+  .tlx { display: flex; justify-content: space-between; color: var(--faint); font-size: 12px; font-family: Consolas, monospace; }
+  .eye svg { max-width: 220px; display: block; }
+  .slide.dense .bgimg img { opacity: .22; }
+  .slide.dense .bgimg::after { background: linear-gradient(180deg, rgba(10,14,20,.7), rgba(10,14,20,.85)); }
+  .cols5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch; }
+  .cols5 .card { padding: 16px 16px; }
+  .cols5 .card h3 { font-size: 15px; }
+  .cols5 .card p { font-size: 13px; line-height: 1.45; }
+  .cols5 .card p + p { margin-top: 8px; }
+  .part { display: grid; grid-template-columns: 1.15fr 2fr; gap: 18px; align-items: start; }
+  .part.rev { grid-template-columns: 2fr 1.15fr; }
+  .part .pimg img { cursor: zoom-in; transition: transform .15s; }
+  .part .pimg img:hover { transform: scale(1.02); }
+  .lightbox { position: fixed; inset: 0; background: rgba(6,9,14,.94); z-index: 100; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 80px rgba(0,0,0,.7); }
+  .lightbox .lbcap { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: var(--dim); font-size: 14px; max-width: 80vw; text-align: center; }
+  .lightbox .lbx { position: absolute; top: 14px; right: 22px; color: var(--faint); font-size: 28px; font-family: Consolas, monospace; }
+  .part .pimg img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .part .pcap { color: var(--dim); font-size: 12.5px; line-height: 1.5; margin-top: 8px; padding: 0 4px; }
+  table.pt { font-size: 12.5px; margin-top: 0; }
+  table.pt th { font-size: 11.5px; padding: 5px 8px; }
+  table.pt td { padding: 4px 8px; line-height: 1.3; vertical-align: top; }
+  table.pt td:first-child { width: 19%; }
+  table.pt td:nth-child(2) { width: 46%; }
+  @media (max-width: 1100px) { .cols, .cols3 { grid-template-columns: 1fr; } h1 { font-size: 40px; } .slide { padding: 40px 30px; } }
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="hint">↑↓ / PgUp PgDn / колесо — навигация</div>
+
+<section class="slide chapter" id="s1">
+  <div class="bgimg"><img src="assets/cover.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Гвендолин-ночные-лекции</div>
+    <h1>Торнадо. Память, которая живёт, пока крутится</h1>
+    <p class="lead">У торнадо два свойства. Он засасывает всё подряд и отдаёт где попало. И он существует, только пока вращается: остановился - и всё, что он нёс, разом упало на землю. Оперативная память устроена точно так же. Пятьдесят с лишним слайдов про то, почему шестнадцать миллиардов дырявых вёдер надо доливать шестнадцать раз в секунду, как программа находит свои вещи, разбросанные по всей планке, откуда берутся «недостаточно памяти» при свободных гигабайтах и почему один перевернувшийся бит однажды добавил кандидату четыре тысячи голосов.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s2">
+  <div class="content">
+    <div class="kicker">Вступление</div>
+    <h2>Словарь бури: одна метафора на всю лекцию</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Первое свойство: берёт всё, кладёт куда попало.</b> Память раздаёт место всем, кто просит, пока оно есть. Два предмета, созданных подряд, оказываются в разных концах планки. Чтобы потом хоть что-то найти, нужна карта разрушений: кто куда упал. Половина лекции про эту карту.</li>
+          <li><b>Второе свойство: живёт, пока крутится.</b> Бит в памяти - это заряд в конденсаторе, который течёт. Его надо непрерывно доливать. Пропало питание - вихрь встал, всё упало. Вторая половина лекции про это.</li>
+          <li><b>Правило лекции.</b> У каждого явления спрашиваем, какое из двух свойств за ним стоит. Почти всё, что люди знают про память («не хватает», «тормозит», «вылетело», «синий экран»), сводится к одному из них.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13px">
+          <tr><th>В буре</th><th>В железе и системе</th><th>Глава</th></tr>
+          <tr><td>вращение</td><td class="d">регенерация: доливка заряда каждые 64 мс</td><td class="d">3, 4</td></tr>
+          <tr><td>воронка</td><td class="d">адресное пространство программы</td><td class="d">6, 7</td></tr>
+          <tr><td>карта разрушений</td><td class="d">таблица страниц: где что упало</td><td class="d">7</td></tr>
+          <tr><td>глаз бури</td><td class="d">стек: единственное место, где порядок</td><td class="d">8</td></tr>
+          <tr><td>обломки</td><td class="d">мусор в куче и его сборщик</td><td class="d">8</td></tr>
+          <tr><td>бег за вещами</td><td class="d">промахи кэша</td><td class="d">9</td></tr>
+          <tr><td>след на земле</td><td class="d">файл подкачки</td><td class="d">10</td></tr>
+          <tr><td>скорость ветра</td><td class="d">частота и задержки планок</td><td class="d">5</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Связи.</b> «Антарктида» - про то, что остаётся, когда выключили свет. «Плантация» - про видеопамять, родную сестру обычной. Здесь всё, что существует только при включённом питании.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s3">
+  <div class="content">
+    <div class="kicker">Вступление · карта</div>
+    <h2>Путь одного байта: от слова «дай» до конденсатора</h2>
+    <div class="dg">
+      <div class="row">
+        <div class="bx dk"><b>Программа</b><span>«дай мне место под сто чисел»</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>Распределитель</b><span>отрезает кусок от своего запаса, выдаёт адрес</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>Система</b><span>адрес выдуманный: настоящего места ещё нет</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>Таблица страниц</b><span>при первом обращении выдуманный адрес привязывают к настоящему</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>Контроллер памяти</b><span>планка, микросхема, строка, столбец</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>Ячейка</b><span>транзистор и конденсатор с зарядом</span></div>
+      </div>
+      <div class="row">
+        <div class="bx dk"><b>засасывает всё, отдаёт где попало</b><span>главы 6-9: программа, система, карта</span></div>
+        <div class="bx dk"><b>живёт, пока крутится</b><span>главы 3-5: ячейка, заряд, скорость</span></div>
+      </div>
+      <div class="cap">Между просьбой программы и физической ячейкой три слоя обмана. Каждый показывает верхнему ровную бесконечную полку и прячет от него, что внизу всё разбросано и течёт. Лекция идёт справа налево: сначала ячейка, потом обман.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s4">
+  <div class="bgimg"><img src="assets/ch_why.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">1 · Зачем вихрь</div>
+    <h1>Стол, на котором лежит всё, что нужно прямо сейчас</h1>
+    <p class="lead">Процессор выполняет несколько команд за наносекунду. Самый быстрый накопитель отвечает за двадцать тысяч наносекунд. Если бы процессор ходил за каждым числом на склад, он простаивал бы 99,99% времени. Память - это рабочий стол между мастером и складом: на нём мало места и всё исчезает в конце смены, зато до любой вещи можно дотянуться не глядя.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s5">
+  <div class="content">
+    <div class="kicker">1 · Зачем вихрь · место в иерархии</div>
+    <h2>Почему нельзя обойтись одним накопителем или одним кэшем</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Где</th><th>Время ответа</th><th>Объём</th><th>Если наносекунда - секунда</th></tr>
+          <tr><td>регистр процессора</td><td class="d">0,2 нс</td><td class="d">сотни байт</td><td class="d">мгновенно</td></tr>
+          <tr><td>кэш первого уровня</td><td class="d">1 нс</td><td class="d">десятки КБ</td><td class="d">секунда</td></tr>
+          <tr><td>кэш третьего уровня</td><td class="d">10-20 нс</td><td class="d">десятки МБ</td><td class="d">четверть минуты</td></tr>
+          <tr><td>оперативная память</td><td class="d">60-100 нс</td><td class="d">десятки ГБ</td><td class="d">полторы минуты</td></tr>
+          <tr><td>быстрый накопитель</td><td class="d">20 000-100 000 нс</td><td class="d">терабайты</td><td class="d">от шести часов до суток</td></tr>
+          <tr><td>жёсткий диск</td><td class="d">10 000 000 нс</td><td class="d">десятки ТБ</td><td class="d">четыре месяца</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Что видно.</b> Между памятью и накопителем разрыв в тысячу раз. Между кэшем и памятью - в сто. Память стоит ровно посередине, и заменить её нечем ни с одной стороны.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Почему не сделать всё кэшем.</b> Ячейка кэша - шесть транзисторов, ячейка памяти - один транзистор и конденсатор. Гигабайт памяти в исполнении кэша стоил бы как автомобиль и занимал бы ладонь кремния.</li>
+          <li><b>Почему не работать прямо с накопителя.</b> Он в тысячу раз медленнее и изнашивается от записи. Программа меняет свои данные миллионы раз в секунду: флеш умер бы за день.</li>
+          <li><b>Плата за скорость.</b> Память не помнит ничего без питания. Это не недосмотр, а условие сделки: самая простая, самая плотная и самая дешёвая быстрая ячейка получается только текучей.</li>
+        </ul>
+        <div class="note gold"><b>Что на столе.</b> Сама система, все запущенные программы и их данные, копии недавно прочитанных файлов. Всё, чем компьютер занят в эту секунду. На накопителе лежит то, чем он мог бы заняться.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s6">
+  <div class="content">
+    <div class="kicker">1 · Зачем вихрь · чем занята</div>
+    <h2>Свободная память - это потерянная память</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Наблюдение.</b> Диспетчер задач показывает: занято 70%. Вы закрываете программу, а цифра почти не меняется. Система как будто жадничает.</li>
+          <li><b>Что происходит.</b> Каждый прочитанный с накопителя файл система оставляет в памяти: вдруг понадобится снова. Второй запуск программы потому и быстрее первого: её файлы уже на столе. Эта копия называется файловым кэшем.</li>
+          <li><b>Почему это не жадность.</b> Кэш отдаётся по первому требованию. Программе нужна память - система мгновенно выбрасывает самые старые копии файлов: они всё равно есть на накопителе. Память, которая просто пустует, не приносит никакой пользы.</li>
+          <li><b>Как читать цифры.</b> Важно не «свободно», а «доступно»: свободное плюс то, что можно отдать без потерь. У здоровой системы свободно почти ноль, а доступно много.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">типичные 32 гигабайта через час работы</div>
+          <div class="row"><div class="bx am"><b>программы</b><span>12 ГБ: отдать нельзя</span></div><div class="bx"><b>система и драйверы</b><span>3 ГБ</span></div><div class="bx cy"><b>кэш файлов</b><span>14 ГБ: отдаётся мгновенно</span></div><div class="bx dk"><b>совсем пусто</b><span>3 ГБ</span></div></div>
+          <div class="cap">«Занято 90%» здесь означает «свободно для программ 17 гигабайт». Числа условные, пропорции типичные.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Первое появление вихря.</b> Память втягивает всё, что проходит мимо: каждый открытый файл, каждую картинку из браузера, каждую библиотеку. Не потому что нужно, а потому что может. Отпускает только под давлением.</div>
+        <div class="note" style="margin-top:10px"><b>Программы-«очистители памяти».</b> Выбрасывают файловый кэш и показывают красивую цифру. После этого всё читается с накопителя заново. Вред, оформленный как польза.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s7">
+  <div class="bgimg"><img src="assets/ch_history.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась</div>
+    <h1>Ртуть, зелёные точки и ткань из железных колечек</h1>
+    <p class="lead">Запомнить бит оказалось труднее, чем посчитать. Первые двадцать лет инженеры перепробовали звук в трубе со ртутью, пятна на экране и кольца, которые вручную нанизывали на проволоку. Потом один человек в IBM понял, что хватит одного транзистора и одного конденсатора, и за четыре года всё остальное исчезло. Глава про то, как память перестала помнить и почему это была победа.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s8">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась · до кремния</div>
+    <h2>Три способа запомнить бит без транзистора</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_tube.png" alt=""><div class="pcap">Запоминающая трубка сороковых: каждая точка на экране - бит. Заряд держится долю секунды, и луч обегает экран по кругу, подновляя его.</div></div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Память</th><th>Годы</th><th>Как держит бит</th><th>Чем плоха</th></tr>
+          <tr><td>ртутные линии задержки</td><td class="d">1947-1955</td><td class="d">звуковой импульс бежит по трубе со ртутью; на выходе его ловят и запускают снова</td><td class="d">бит доступен, только когда доплывёт до конца; ртуть надо греть до точной температуры</td></tr>
+          <tr><td>запоминающая трубка</td><td class="d">1947-1955</td><td class="d">пятно заряда на экране телевизионной трубки</td><td class="d">тысяча бит на трубку; капризна, стареет за месяцы</td></tr>
+          <tr><td>ферритовые сердечники</td><td class="d">1953-1975</td><td class="d">направление намагниченности колечка диаметром в миллиметр</td><td class="d">собирается вручную под микроскопом</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Уже тогда.</b> И линия задержки, и трубка держали бит только в движении: импульс надо было гнать по кругу, пятно подновлять. Вихрь появился раньше транзистора.</li>
+          <li><b>Первая программа.</b> Манчестер, 21 июня 1948 года. Машина с памятью на одной трубке, 32 слова по 32 бита, впервые выполнила программу, записанную в ту же память, что и данные. С этого дня компьютер - это то, что мы под ним понимаем.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s9">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась · сердечники</div>
+    <h2>Память, которую ткали: двадцать лет господства колечек</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Устройство.</b> Колечко из феррита намагничивается по часовой стрелке или против. Через каждое проходят три-четыре проволочки: две выбирают его по строке и столбцу, третья читает. Матрица 64 на 64 колечка - 4096 бит на рамке размером с ладонь.</li>
+          <li><b>Не забывает.</b> Намагниченность держится без питания. Машину выключали на ночь, утром включали, и программа продолжала с того же места. Такого у оперативной памяти не будет больше никогда.</li>
+          <li><b>Чтение стирает.</b> Чтобы узнать, что в колечке, его перемагничивали в «ноль» и смотрели, дёрнулся ли ток. Если дёрнулся, там была единица, и её надо было тут же записать обратно. Запомним этот приём: он вернётся в кремнии.</li>
+          <li><b>Руки.</b> Нанизывать колечки на проволоку машина не умела. Это делали работницы текстильных фабрик, под лупой. Постоянную память бортового компьютера «Аполлона» в НАСА называли «памятью маленьких старушек».</li>
+          <li><b>След в языке.</b> Аварийный снимок памяти программы до сих пор называется «дамп ядра», хотя правильнее «дамп сердечников»: по-английски это одно слово.</li>
+        </ul>
+        <div class="note gold"><b>Цена.</b> К концу шестидесятых - около цента за бит. Мегабайт стоил как несколько домов. Память была самой дорогой частью машины, и программисты экономили каждый байт так, как сегодня не экономят гигабайты.</div>
+      </div>
+      <div class="pimg"><img src="assets/p_core.png" alt=""><div class="pcap">Рамка памяти на сердечниках. Каждое колечко - один бит, и каждое кто-то надел на проволоку вручную.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s10">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялась · кремний</div>
+    <h2>Один транзистор, один конденсатор: идея, которая убила всё остальное</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Роберт Деннард, IBM, 1966.</b> Память на транзисторах уже была, по шесть штук на бит: дорого и просторно. Деннард понял, что бит можно хранить как заряд крошечного конденсатора, а транзистор нужен один, чтобы открывать и закрывать к нему доступ. Патент выдан в 1968 году.</li>
+          <li><b>Подвох.</b> Конденсатор течёт. Заряд уходит за доли секунды. Память надо непрерывно перечитывать и перезаписывать. Отсюда слово «динамическая» в названии.</li>
+          <li><b>Intel 1103, октябрь 1970.</b> Первая серийная микросхема по этой идее: 1024 бита. Капризная, с тремя напряжениями питания, но дешевле сердечников. К 1974 году сердечники перестали ставить в новые машины.</li>
+          <li><b>С тех пор.</b> Ячейка не изменилась. В микросхеме 2026 года шестнадцать миллиардов тех же пар «транзистор и конденсатор», которые нарисовал Деннард.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Год</th><th>Сколько стоил мегабайт</th><th>Типичный объём в компьютере</th></tr>
+          <tr><td>1970</td><td class="d">десятки тысяч долларов</td><td class="d">килобайты</td></tr>
+          <tr><td>1980</td><td class="d">около 6000 долларов</td><td class="d">16-64 КБ</td></tr>
+          <tr><td>1990</td><td class="d">около 100 долларов</td><td class="d">1-4 МБ</td></tr>
+          <tr><td>2000</td><td class="d">около доллара</td><td class="d">64-128 МБ</td></tr>
+          <tr><td>2010</td><td class="d">1-2 цента</td><td class="d">4 ГБ</td></tr>
+          <tr><td>2024</td><td class="d">0,3 цента</td><td class="d">16-32 ГБ</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Сделка Деннарда.</b> Отказаться от способности помнить ради плотности и цены. Сердечник помнил всегда и стоил цент за бит. Конденсатор помнит шестьдесят миллисекунд и стоит миллиардную долю цента. Индустрия выбрала второе без колебаний.</div>
+        <div class="note" style="margin-top:10px"><b>Про 640 килобайт.</b> Фразу «640 килобайт хватит всем» приписывают Гейтсу. Он её отрицает, и источника никто не нашёл. Сам предел настоящий: так поделили адреса в первом персональном компьютере IBM.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s11">
+  <div class="bgimg"><img src="assets/ch_cell.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">3 · Что внутри</div>
+    <h1>Шестнадцать миллиардов дырявых вёдер</h1>
+    <p class="lead">В одной микросхеме памяти вдвое больше конденсаторов, чем людей на Земле. Каждый держит несколько десятков тысяч электронов и теряет их за секунду. Глава про то, как устроено ведро, почему заглянуть в него значит вылить, как из миллиардов вёдер выбрать одно за десять наносекунд и что стоит на планке кроме самих микросхем.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s12">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · ячейка</div>
+    <h2>Ведро и кран: как выглядит один бит</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_bucket.png" alt=""><div class="pcap">Ячейка динамической памяти: ведро с дырками, которое доливают раньше, чем оно опустеет наполовину.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Конденсатор.</b> Две проводящие обкладки и изолятор между ними. Заряжен - единица, разряжен - ноль. Чтобы он хоть что-то держал при ширине в полтора десятка нанометров, его делают очень высоким: столбик, у которого высота в пятьдесят раз больше толщины. Микросхема памяти в разрезе - лес таких столбиков.</li>
+          <li><b>Сколько там.</b> Ёмкость около десяти фемтофарад. Это несколько десятков тысяч электронов. Капля воды содержит их в миллиарды миллиардов раз больше.</li>
+          <li><b>Транзистор.</b> Кран между конденсатором и общей шиной. Закрыт - заряд заперт. Открыт - конденсатор соединён с проводом, по которому его читают или заряжают.</li>
+          <li><b>Почему течёт.</b> Закрытый кран не идеален: электроны понемногу просачиваются через него и через изолятор. Большинство ячеек держат заряд секунды. Самые слабые - десятые доли секунды. Срок назначают по худшим.</li>
+          <li><b>Тепло.</b> Утечка растёт с температурой. Выше 85 градусов доливать приходится вдвое чаще.</li>
+        </ul>
+        <div class="note gold"><b>Почему так, а не иначе.</b> Это самая маленькая ячейка памяти, какую вообще умеют делать: по площади шесть квадратиков минимального размера. Всё, что надёжнее, занимает в разы больше кремния.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s13">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · чтение</div>
+    <h2>Заглянуть в ведро - значит его вылить</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Беда чтения.</b> Чтобы узнать, есть ли заряд, конденсатор соединяют с проводом. Провод длинный, на нём сидят тысячи других ячеек, и его собственная ёмкость в десять раз больше. Заряд из ведра растекается по проводу, и напряжение на нём сдвигается на какие-то сто милливольт. Ведро после этого пусто.</li>
+          <li><b>Усилитель.</b> На конце каждого провода стоит схема, которая ловит этот крошечный сдвиг и раздувает его до полного напряжения: чуть выше середины стало единицей, чуть ниже - нулём.</li>
+          <li><b>Запись обратно.</b> Раздутое напряжение стоит на том же проводе, а кран ещё открыт. Конденсатор заряжается заново до полного уровня. Чтение автоматически восстанавливает то, что разрушило.</li>
+          <li><b>Знакомый приём.</b> Точно так же читали ферритовые колечки: стереть, посмотреть, записать обратно. Шестьдесят лет, другой материал, тот же трюк.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">один цикл чтения</div>
+          <div class="row"><div class="bx dk"><b>подготовка</b><span>все провода столбцов выставить ровно на половину напряжения</span></div><div class="arr">→</div><div class="bx"><b>открыть строку</b><span>тысячи кранов разом; заряды растеклись по проводам</span></div><div class="arr">→</div><div class="bx cy"><b>усилить</b><span>сдвиг в 100 мВ превращается в полный ноль или единицу</span></div><div class="arr">→</div><div class="bx am"><b>закрыть</b><span>все ячейки строки заряжены заново</span></div></div>
+          <div class="cap">Читается и восстанавливается всегда целая строка. Нужный бит из неё потом выбирают по номеру столбца.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Отсюда регенерация.</b> Раз чтение строки доливает все её вёдра, доливка - это просто чтение вхолостую. Контроллер обходит строки по кругу, каждую не реже раза в 64 миллисекунды. В микросхеме сотни тысяч строк: команда «освежить следующую» идёт каждые несколько микросекунд, всю жизнь компьютера.</div>
+        <div class="note" style="margin-top:10px"><b>Цена вращения.</b> В это время память занята и не отвечает: проценты времени под нагрузкой. А в простое почти всё электричество планки уходит только на то, чтобы не забыть.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s14">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · два сорта</div>
+    <h2>Память, которая не течёт, существует. Она в двадцать раз толще</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>Динамическая: планки</th><th>Статическая: кэш процессора</th></tr>
+          <tr><td>Из чего бит</td><td class="d">транзистор и конденсатор</td><td class="d">шесть транзисторов, замкнутых в кольцо</td></tr>
+          <tr><td>Течёт</td><td class="d">да, доливать каждые 64 мс</td><td class="d">нет: кольцо само себя держит, пока есть питание</td></tr>
+          <tr><td>Чтение разрушает</td><td class="d">да</td><td class="d">нет</td></tr>
+          <tr><td>Время ответа</td><td class="d">десятки наносекунд</td><td class="d">меньше наносекунды</td></tr>
+          <tr><td>Площадь ячейки</td><td class="d">1</td><td class="d">20-30</td></tr>
+          <tr><td>Сколько ставят</td><td class="d">десятки гигабайт</td><td class="d">десятки мегабайт</td></tr>
+          <tr><td>Без питания</td><td class="d">забывает</td><td class="d">забывает</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Обе энергозависимы.</b> Статическая не требует доливки, но питание ей нужно постоянно. Вихрь можно сделать ровнее, остановить нельзя.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Как работает кольцо.</b> Два инвертора смотрят друг на друга: выход первого - вход второго и наоборот. У такой пары два устойчивых положения, и она стоит в одном из них сколько угодно. Ещё два транзистора - дверцы для чтения и записи.</li>
+          <li><b>Почему не сделать всю память такой.</b> Тридцать два гигабайта статической памяти заняли бы площадь двадцати с лишним обычных планок и грелись бы соответственно.</li>
+          <li><b>Разделение труда.</b> Быстрое и толстое стоит прямо в процессоре, в количестве мегабайт. Медленное и плотное - на планках, в количестве гигабайт. Процессор держит в первом копию того куска второго, с которым работает прямо сейчас.</li>
+        </ul>
+        <div class="note gold"><b>Запомним до главы 9.</b> Сто наносекунд до планки против одной до кэша. Вся разница между быстрой и медленной программой - в том, как часто ей приходится ходить на планку.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s15">
+  <div class="content">
+    <div class="kicker">3 · Что внутри · планка</div>
+    <h2>Что стоит на планке кроме восьми чёрных прямоугольников</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_module.png" alt=""><div class="pcap">Планка памяти: ряд одинаковых микросхем и гребёнка из 288 контактов.</div></div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Деталь</th><th>Что делает</th></tr>
+          <tr><td>Микросхемы памяти</td><td class="d">8 или 16 штук, в каждой 2-4 гигабайта. Каждая отдаёт по 8 бит, вместе выходит слово в 64 бита</td></tr>
+          <tr><td>Девятая и десятая микросхемы</td><td class="d">на серверных планках: лишние биты для исправления ошибок, глава 4</td></tr>
+          <tr><td>Микросхема-паспорт</td><td class="d">крошечная постоянная память: объём, допустимые частоты и задержки. Плата читает её при включении</td></tr>
+          <tr><td>Преобразователь питания</td><td class="d">в пятом поколении переехал с материнской платы на саму планку: ближе к потребителю - чище напряжение</td></tr>
+          <tr><td>Буфер</td><td class="d">на серверных планках: усиливает и выравнивает сигналы, чтобы на один канал можно было посадить больше планок</td></tr>
+          <tr><td>Гребёнка</td><td class="d">288 контактов; вырез-ключ сдвинут у каждого поколения, чтобы нельзя было вставить не то</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Адрес ячейки.</b> Какая планка, какая микросхема, какая из сотен тысяч строк, какой из тысяч столбцов. Сначала контроллер называет строку и ждёт, пока она вся прочитается в усилители. Потом называет столбец. Эти два ожидания и есть те цифры, что пишут на коробке.</li>
+          <li><b>Одна строка открыта.</b> Пока строка прочитана и стоит в усилителях, любые её биты доступны быстро. Читать память подряд выгодно ещё на уровне микросхемы.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s16">
+  <div class="bgimg"><img src="assets/ch_spin.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">4 · Живёт, пока крутится</div>
+    <h1>Что будет, если вихрь остановить, заморозить или раскачать</h1>
+    <p class="lead">Память, которую надо непрерывно доливать, ведёт себя странно на краях. Выключенная, она забывает не сразу. Замороженная, помнит часами. Если долго стучать по одной строке, меняются соседние. А раз в несколько месяцев в неё прилетает частица из космоса и переворачивает бит без всякой причины. Глава про четыре способа, которыми вихрь выходит из-под контроля.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s17">
+  <div class="content">
+    <div class="kicker">4 · Живёт, пока крутится · заморозка</div>
+    <h2>Торнадо можно заморозить: память забывает не мгновенно</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_frozen.png" alt=""><div class="pcap">Баллончик со сжатым воздухом, перевёрнутый вверх дном, охлаждает микросхемы до минус пятидесяти. Этого хватает, чтобы вынуть планку и унести.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Привычное представление.</b> Выключил питание - память чиста. На этом строится защита: ключ шифрования диска лежит только в памяти, значит выключенный ноутбук в безопасности.</li>
+          <li><b>Принстон, 2008.</b> Группа исследователей проверила, как быстро на самом деле разряжаются конденсаторы. При комнатной температуре заметная часть бит держится от нескольких секунд до минут. Охлаждённая баллончиком планка за десять минут без питания теряет меньше одного процента. В жидком азоте - 0,17% за час.</li>
+          <li><b>Атака.</b> Выдернуть питание у работающего или спящего компьютера, сразу загрузиться с флешки и снять копию памяти. Или охладить планки, переставить в свою машину и прочитать там. В снятой копии найти ключи шифрования: у них узнаваемая структура, которая переживает даже несколько процентов перевёрнутых бит.</li>
+          <li><b>Почему холод помогает.</b> Утечка заряда - тепловой процесс. Чем холоднее, тем медленнее течёт ведро.</li>
+        </ul>
+        <div class="note gold"><b>Мост к «Антарктиде».</b> Между оперативной памятью и ледяным архивом разница не качественная, а количественная. Любая память - это заряд или намагниченность, которые утекают с какой-то скоростью. У ленты на это уходит тридцать лет, у флеша десять, у конденсатора секунда. Холод замедляет все три.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s18">
+  <div class="content">
+    <div class="kicker">4 · Живёт, пока крутится · молоток</div>
+    <h2>Молоток по строке: как чтением испортить чужие данные</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Теснота.</b> Строки ячеек стоят в двух десятках нанометров друг от друга. Каждое открытие строки - скачок напряжения на длинном проводе, и соседние ячейки это чувствуют: их утечка на миг ускоряется.</li>
+          <li><b>Обычно не страшно.</b> За 64 миллисекунды между доливками строку открывают считанные разы.</li>
+          <li><b>Открытие 2014 года.</b> Исследователи из Карнеги-Меллона и Intel показали: если открывать одну и ту же строку сотни тысяч раз подряд, ячейки в соседних строках не доживают до доливки и переворачиваются. Из 129 проверенных планок разных лет уязвимы оказались 110.</li>
+          <li><b>Почему это дыра.</b> Программа читает только свою память, ничего не нарушая, а портит чужую: ту, что физически лежит в соседней строке. В 2015 году показали, как таким способом обычная программа получает права администратора, перевернув один бит в таблице страниц.</li>
+          <li><b>Защита.</b> Микросхемы стали считать обращения и досрочно доливать соседей «забитой» строки. Каждые пару лет находится способ обойти очередной счётчик. Уязвимость в исходном виде есть и у пятого поколения памяти.</li>
+        </ul>
+        <div class="note gold"><b>Что тут важно.</b> Это не ошибка программ, а свойство физики, которое вылезло, когда ячейки стали достаточно мелкими. Чем плотнее память, тем сильнее вёдра расплёскивают друг друга.</div>
+      </div>
+      <div class="pimg"><img src="assets/p_hammer.png" alt=""><div class="pcap">Стучим по одному ряду, подпрыгивают соседние. Атаку так и назвали: «молоток по строке».</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s19">
+  <div class="content">
+    <div class="kicker">4 · Живёт, пока крутится · космос</div>
+    <h2>Частица из космоса и лишние восемь бит, которые её ловят</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_cosmic.png" alt=""><div class="pcap">Нейтрон из космического ливня проходит сквозь кристалл и оставляет за собой след заряда. Если след задел конденсатор, бит перевернулся.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Откуда.</b> Космические лучи бьют в атмосферу и порождают ливни частиц. До земли доходят нейтроны. Попав в кремний, нейтрон выбивает облачко заряда, сравнимое с зарядом ячейки. Железо при этом цело: при следующей записи ячейка работает как обычно.</li>
+          <li><b>Высота.</b> На трёх километрах над морем таких событий на порядок больше, чем на уровне моря. В самолёте - в сотни раз. Под сотней метров скалы их почти нет.</li>
+          <li><b>Первая находка.</b> В 1978 году Intel искала причину случайных сбоев новой памяти. Виновником оказалась керамика корпусов: завод брал воду ниже по течению от старого уранового производства, и в корпуса попадали следы радиоактивных примесей. Альфа-частицы летели в кристалл с расстояния в миллиметр.</li>
+          <li><b>Масштаб.</b> Google в 2009 году опубликовал счёт по своим серверам за два с половиной года: ошибки памяти за год видит больше 8% планок. Это на порядки чаще, чем считали до того.</li>
+        </ul>
+        <div class="note gold"><b>Память с исправлением ошибок.</b> К каждым 64 битам данных дописывают 8 проверочных. Этого хватает, чтобы исправить любой один перевернувшийся бит и заметить любые два. Плата: планка на восьмую часть дороже. Такая память стоит во всех серверах и почти ни в одном домашнем компьютере.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s20">
+  <div class="content">
+    <div class="kicker">4 · Живёт, пока крутится · один бит</div>
+    <h2>Что может один бит: четыре тысячи голосов и чужой адрес</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Бельгия, 18 мая 2003.</b> Электронное голосование в коммуне Схарбек. У одной из кандидаток оказалось больше голосов, чем было возможно по списку. Лишних было ровно 4096. Это два в двенадцатой степени: в счётчике перевернулся тринадцатый бит. Ошибок в программе не нашли, комиссия записала в отчёт «самопроизвольная инверсия бита».</li>
+          <li><b>Адрес с опечаткой, которой никто не делал.</b> В 2011 году исследователь зарегистрировал три десятка доменов, отличающихся от популярных одним битом в одной букве. За полгода на них пришло больше пятидесяти тысяч запросов от компьютеров, в памяти которых адрес испортился между набором и отправкой.</li>
+          <li><b>Тихо.</b> Чаще всего перевёрнутый бит не замечает никто. Он попал в пустое место, в пиксель картинки, в данные, которые не понадобились. Иногда он попадает в файл перед записью на диск, и тогда порча становится вечной: об этом была «Антарктида».</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Куда попал бит</th><th>Что видит человек</th></tr>
+          <tr><td>в неиспользуемую память</td><td class="d">ничего</td></tr>
+          <tr><td>в картинку или звук</td><td class="d">ничего или точку на экране</td></tr>
+          <tr><td>в число</td><td class="d">неверный результат без единого предупреждения</td></tr>
+          <tr><td>в адрес</td><td class="d">программа вылетает «без причины»</td></tr>
+          <tr><td>в код системы</td><td class="d">синий экран</td></tr>
+          <tr><td>в данные перед записью на диск</td><td class="d">испорченный файл, который обнаружат через годы</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Спор.</b> Автор ядра Linux в 2021 году публично ругал производителей процессоров за то, что память с исправлением ошибок доступна только в дорогих серверных моделях. Его довод: редкие необъяснимые сбои, которые годами списывают на программы, на деле часто оказываются памятью, и проверить это обычному человеку нечем.</div>
+        <div class="note" style="margin-top:10px"><b>Пятое поколение.</b> В нём микросхема исправляет одиночные ошибки внутри себя. Это помогает, но по дороге от микросхемы до процессора бит по-прежнему ничем не защищён.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s21">
+  <div class="bgimg"><img src="assets/ch_speed.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">5 · Скорость ветра</div>
+    <h1>Шесть тысяч на коробке и десять наносекунд, которые не меняются двадцать лет</h1>
+    <p class="lead">На упаковке памяти два числа: большое, которое растёт с каждым поколением, и маленькое, которое почему-то тоже растёт. Продавцы говорят про первое, знатоки спорят про второе. Глава про то, что оба числа значат в наносекундах, почему двух планок лучше, чем одна, а четырёх хуже, чем две, и отчего новый компьютер при первом включении минуту показывает чёрный экран.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s22">
+  <div class="content">
+    <div class="kicker">5 · Скорость ветра · два числа</div>
+    <h2>Частота растёт, задержка стоит: арифметика этикетки</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Большое число.</b> Сколько миллионов передач в секунду по каждой линии. DDR5-6000 - шесть миллиардов бит в секунду на провод. Оно определяет поток: сколько гигабайт в секунду можно прокачать.</li>
+          <li><b>Откуда «DDR».</b> «Удвоенная скорость данных»: бит передаётся и на подъёме тактового сигнала, и на спаде. Поэтому настоящая частота вдвое ниже числа на коробке, и называть его мегагерцами неверно, хотя все называют.</li>
+          <li><b>Маленькое число.</b> Сколько тактов проходит от команды «дай столбец» до первых данных. Это задержка, и измерена она не во времени, а в тактах.</li>
+          <li><b>Пересчёт.</b> Такт у DDR5-6000 длится треть наносекунды. Задержка 30 тактов - это 10 наносекунд. У DDR4-3200 такт вдвое длиннее, и задержка 16 тактов - те же 10 наносекунд.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Поколение</th><th>Год</th><th>Типичная планка</th><th>Поток на канал</th><th>Задержка</th></tr>
+          <tr><td>DDR</td><td class="d">2000</td><td class="d">400, задержка 3</td><td class="d">3,2 ГБ/с</td><td class="d">15 нс</td></tr>
+          <tr><td>DDR2</td><td class="d">2003</td><td class="d">800, задержка 5</td><td class="d">6,4 ГБ/с</td><td class="d">12,5 нс</td></tr>
+          <tr><td>DDR3</td><td class="d">2007</td><td class="d">1600, задержка 9</td><td class="d">12,8 ГБ/с</td><td class="d">11,3 нс</td></tr>
+          <tr><td>DDR4</td><td class="d">2014</td><td class="d">3200, задержка 16</td><td class="d">25,6 ГБ/с</td><td class="d">10 нс</td></tr>
+          <tr><td>DDR5</td><td class="d">2021</td><td class="d">6000, задержка 30</td><td class="d">48 ГБ/с</td><td class="d">10 нс</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Главный вывод.</b> За двадцать лет поток вырос в пятнадцать раз, а время до первого бита - в полтора. Память научилась лить шире, но не научилась отвечать быстрее. Задержку задаёт физика ячейки: открыть строку, дождаться усилителей, выбрать столбец. Она почти не меняется.</div>
+        <div class="note" style="margin-top:10px"><b>Что выбирать.</b> Сравнивать задержки в тактах между планками разной частоты бессмысленно. Умножьте на длительность такта и сравнивайте наносекунды.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s23">
+  <div class="content">
+    <div class="kicker">5 · Скорость ветра · каналы</div>
+    <h2>Две планки лучше одной. Четыре хуже, чем две</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_bridge.png" alt=""><div class="pcap">Один канал и два. Скорость грузовика та же, мостов вдвое больше.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Канал.</b> Отдельный набор из 64 линий данных от процессора к гнезду. У обычного процессора каналов два, у рабочих станций четыре, у серверов восемь-двенадцать.</li>
+          <li><b>Одна планка.</b> Работает один канал. Второй простаивает. Поток вдвое меньше возможного. Ноутбук с одной планкой на 16 гигабайт в играх на встроенной графике проигрывает такому же с двумя по 8 до полутора-двух раз: встройке память служит и видеопамятью, и для неё ширина дороги решает всё.</li>
+          <li><b>Две планки.</b> По одной на канал. Это расчётный режим.</li>
+          <li><b>Четыре планки.</b> По две на канал. Сигнал теперь идёт по проводу с ответвлением, на конце которого висит вторая планка и отражает его обратно. На шести гигабитах в секунду это уже помеха. Плата вынуждена снизить частоту. Часто комплект, который работал на 6000 парой, вчетвером заводится только на 5200.</li>
+          <li><b>Разные планки.</b> Работают на параметрах худшей. Пара из одной коробки подобрана на заводе, две отдельно купленные планки той же модели - нет.</li>
+        </ul>
+        <div class="note gold"><b>Правило.</b> Нужно 64 гигабайта - берите две по 32, а не четыре по 16. Больше объём на планку, меньше планок на канал.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s24">
+  <div class="content">
+    <div class="kicker">5 · Скорость ветра · настройка</div>
+    <h2>Профиль, который забывают включить, и минута чёрного экрана</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что по умолчанию.</b> Новая планка запускается на безопасных стандартных параметрах, на которых заработает любая плата: для пятого поколения это 4800. Число с коробки - 6000 или 7200 - это разгон, проверенный производителем планки и записанный в её микросхему-паспорт как готовый профиль.</li>
+          <li><b>Профиль надо включить.</b> Одной строчкой в настройках платы. Заметная доля владельцев быстрой памяти никогда этого не делает и годами работает на стандартных параметрах.</li>
+          <li><b>Тренировка.</b> При включении плата не знает, с какой задержкой придёт сигнал по каждой из сотен линий: они разной длины, у каждой микросхемы свой разброс. Она подаёт пробные последовательности, сдвигает моменты выборки на пикосекунды и ищет окно, где данные читаются без ошибок. Для каждой линии отдельно.</li>
+          <li><b>Отсюда чёрный экран.</b> Первый запуск с новой памятью пятого поколения длится от тридцати секунд до нескольких минут. Потом результаты сохраняются, и следующие запуски быстрые, пока не поменяли планки или настройки.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Форма</th><th>Где стоит</th><th>Особенность</th></tr>
+          <tr><td>длинная планка</td><td class="d">настольные компьютеры, серверы</td><td class="d">288 контактов, меняется за минуту</td></tr>
+          <tr><td>короткая планка</td><td class="d">ноутбуки, компактные машины</td><td class="d">то же, вдвое короче</td></tr>
+          <tr><td>распаянная на плату</td><td class="d">тонкие ноутбуки, телефоны</td><td class="d">экономичнее и быстрее; заменить нельзя никогда</td></tr>
+          <tr><td>плоский прижимной модуль</td><td class="d">новые ноутбуки</td><td class="d">попытка совместить скорость распаянной со сменностью: вместо гребёнки - поле контактов под винтами</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Почему память перестают делать сменной.</b> На высоких частотах каждый сантиметр провода и каждый разъём портят сигнал. Гнездо с защёлками - худшее, что может быть на пути шести гигабит. Распаянная память быстрее и тоньше не из жадности производителя, а по законам электричества. Жадность начинается в цене за лишние гигабайты.</div>
+        <div class="note" style="margin-top:10px"><b>Сколько даёт быстрая память.</b> В большинстве задач проценты. В играх на мощной видеокарте и в сжатии - до десяти-пятнадцати. Объём важнее скорости: нехватка стоит разы, а не проценты.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s25">
+  <div class="bgimg"><img src="assets/ch_suck.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">6 · Засасывает всё</div>
+    <h1>Куда делись шестнадцать гигабайт</h1>
+    <p class="lead">В 1990 году текстовый редактор занимал триста килобайт. Сегодня программа для переписки с тем же назначением занимает гигабайт. Память выросла в десять тысяч раз, и её по-прежнему не хватает. Глава про первое свойство вихря: кто и зачем втягивает всё, до чего дотянется, какой предел у воронки и почему 32-битная программа не видит пятого гигабайта, сколько бы планок ни стояло.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s26">
+  <div class="content">
+    <div class="kicker">6 · Засасывает всё · кто ест</div>
+    <h2>Опись воронки: на что уходит память обычного компьютера</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Кто</th><th>Сколько</th><th>Почему столько</th></tr>
+          <tr><td>система сразу после загрузки</td><td class="d">3-5 ГБ</td><td class="d">ядро, сотня служб, оболочка, антивирус</td></tr>
+          <tr><td>браузер, 20 вкладок</td><td class="d">3-6 ГБ</td><td class="d">каждая вкладка - отдельный процесс со своим движком</td></tr>
+          <tr><td>мессенджер, заметки, музыка</td><td class="d">по 0,3-1 ГБ</td><td class="d">каждая программа несёт внутри собственный браузер</td></tr>
+          <tr><td>среда разработки</td><td class="d">2-8 ГБ</td><td class="d">индекс всего проекта в памяти</td></tr>
+          <tr><td>современная игра</td><td class="d">8-16 ГБ</td><td class="d">мир, звук, копии того, что лежит в видеопамяти</td></tr>
+          <tr><td>нейросеть на своём компьютере</td><td class="d">8-64 ГБ</td><td class="d">все веса модели целиком</td></tr>
+          <tr><td>кэш файлов</td><td class="d">всё остальное</td><td class="d">глава 1</td></tr>
+        </table>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Вкладка как процесс.</b> С 2008 года браузеры изолируют каждый сайт: упал один - остальные живы, и сайт не может заглянуть в память соседа. Плата - сотни мегабайт накладных расходов на каждую вкладку.</li>
+          <li><b>Браузер внутри программы.</b> Значительная часть настольных программ сегодня написана как веб-страница, к которой приложен собственный экземпляр браузера. Разработчику это вдесятеро дешевле. Пользователю это стоит полгигабайта на каждый такой значок.</li>
+          <li><b>Утечка.</b> Программа попросила память, перестала ею пользоваться и забыла вернуть. По отдельности это килобайты. За неделю работы без перезапуска - гигабайты. Вихрь, который только берёт.</li>
+        </ul>
+        <div class="note gold"><b>Закон, которому сорок лет.</b> Программы растут до тех пор, пока не заполнят всю доступную память. Удвоение планок не делает компьютер свободнее надолго: оно делает программистов расточительнее. Память дешевле времени разработчика, и расчёт верен, пока платит пользователь.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s27">
+  <div class="content">
+    <div class="kicker">6 · Засасывает всё · предел</div>
+    <h2>Размер воронки: почему четыре гигабайта были стеной и куда она отодвинулась</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Адрес - это число.</b> У каждого байта памяти есть номер. Сколько разных номеров может назвать программа, столько байт она и видит.</li>
+          <li><b>32 бита.</b> Два в тридцать второй степени - это 4 294 967 296 номеров. Ровно четыре гигабайта. Из них часть забирает система и устройства, поэтому старая Windows видела 3,2-3,5 гигабайта из четырёх установленных. Одной программе доставалось два.</li>
+          <li><b>Стена.</b> К 2005 году четыре гигабайта стали обычным объёмом, и адресов перестало хватать. Не памяти, а номеров для неё.</li>
+          <li><b>64 бита.</b> Номеров стало 18 квинтиллионов. Процессоры пока используют из них 48 бит: это 256 терабайт на программу. На новых серверах - 57 бит, 128 петабайт.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Ширина адреса</th><th>Сколько видно</th><th>Где встречалось</th></tr>
+          <tr><td>16 бит</td><td class="d">64 КБ</td><td class="d">домашние компьютеры восьмидесятых</td></tr>
+          <tr><td>20 бит</td><td class="d">1 МБ</td><td class="d">первый персональный компьютер IBM: из них 640 КБ программам</td></tr>
+          <tr><td>32 бита</td><td class="d">4 ГБ</td><td class="d">1985-2010</td></tr>
+          <tr><td>48 бит</td><td class="d">256 ТБ</td><td class="d">сегодня</td></tr>
+          <tr><td>57 бит</td><td class="d">128 ПБ</td><td class="d">новые серверы</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Что изменилось по сути.</b> Раньше адресов было меньше, чем памяти, и за них боролись. Теперь адресов в миллион раз больше, чем памяти, и ими разбрасываются. Программа может «занять» терабайт адресов, не использовав ни одной настоящей ячейки. Об этом вся следующая глава.</div>
+        <div class="note" style="margin-top:10px"><b>Потолок сверху.</b> Его теперь задаёт не процессор, а лицензия. Домашняя версия Windows отказывается видеть больше 128 гигабайт, профессиональная - больше двух терабайт.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s28">
+  <div class="content">
+    <div class="kicker">6 · Засасывает всё · обещания</div>
+    <h2>Система раздаёт больше, чем у неё есть</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Ленивая выдача.</b> Программа просит гигабайт. Система отвечает «держи» за микросекунду и не выделяет ничего: она только записывает, что эти адреса теперь разрешены. Настоящая память появляется, когда программа впервые что-то туда запишет, и ровно в том объёме, в каком записала.</li>
+          <li><b>Почему так.</b> Программы постоянно просят с запасом и не пользуются. Если бы система честно откладывала всё запрошенное, память кончалась бы при половине реальной загрузки.</li>
+          <li><b>Перезаклад.</b> Сумма обещаний всем программам может в несколько раз превышать объём планок и подкачки. Это как билеты на рейс, которых продано больше, чем кресел: расчёт на то, что все сразу не придут.</li>
+          <li><b>Когда пришли все.</b> Обещанное потребовали, а дать нечего. Linux в этот момент выбирает самый «жирный» и наименее важный процесс и убивает его без предупреждения. Windows перезаклада не допускает и отказывает раньше, при выдаче.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Число в диспетчере</th><th>Что оно значит на самом деле</th></tr>
+          <tr><td>виртуальная память процесса</td><td class="d">сколько адресов ему разрешено: может быть терабайт при реальных ста мегабайтах</td></tr>
+          <tr><td>выделенная</td><td class="d">сколько ему обещано под расписку</td></tr>
+          <tr><td>рабочий набор</td><td class="d">сколько его страниц прямо сейчас лежит в настоящей памяти</td></tr>
+          <tr><td>частный рабочий набор</td><td class="d">то же, минус общее с другими программами: самое честное число</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Почему программа убита, хотя «занимала мало».</b> Телефон и сервер под Linux убивают не того, кто попросил последним, а того, кого выгоднее убить. Телефоны делают это постоянно: приложение, свёрнутое час назад, при возврате запускается заново, потому что его давно нет в памяти.</div>
+        <div class="note" style="margin-top:10px"><b>Вопрос «сколько памяти занимает программа»</b> не имеет одного ответа. Четыре числа из таблицы могут отличаться в тысячу раз, и все четыре верны.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s29">
+  <div class="bgimg"><img src="assets/ch_virtual.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">7 · Отдаёт где попало</div>
+    <h1>Каждая программа живёт в собственной выдуманной вселенной</h1>
+    <p class="lead">Программа уверена, что память - это одна длинная ровная полка, которая принадлежит ей одной и начинается с нуля. Ничего из этого не правда. Её данные разбросаны клочками по всем планкам вперемешку с чужими, часть лежит на диске, часть не существует вовсе. Между иллюзией и действительностью стоит карта, в которую процессор заглядывает при каждом обращении. Глава про самый большой обман в компьютере и про то, почему без него ничего бы не работало.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s30">
+  <div class="content">
+    <div class="kicker">7 · Отдаёт где попало · страницы</div>
+    <h2>Страницы: память режут на куски по четыре килобайта и перемешивают</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Два адреса.</b> Виртуальный - тот, что видит программа. Физический - номер настоящей ячейки на планке. Программа знает только первый. Второй знают система и процессор.</li>
+          <li><b>Страница.</b> И то, и другое пространство нарезано на куски по 4096 байт. Любая виртуальная страница может быть привязана к любой физической. Соседние страницы программы лежат на планке где угодно: первая в начале, вторая в конце, третья нигде.</li>
+          <li><b>Зачем перемешивать.</b> Без этого каждой программе нужен был бы один непрерывный кусок настоящей памяти. После часа работы свободное место состояло бы из дыр, и программу на гигабайт некуда было бы поставить при десяти свободных. Страницы решают это раз и навсегда: любая свободная годится для чего угодно.</li>
+          <li><b>Откуда.</b> Манчестер, 1962 год, машина «Атлас». Память на сердечниках была мала, и инженеры научили машину притворяться, что её больше, подкачивая страницы с магнитного барабана.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">что думает программа</div>
+          <div class="row"><div class="bx cy"><b>стр. 0</b><span>код</span></div><div class="bx cy"><b>стр. 1</b><span>код</span></div><div class="bx cy"><b>стр. 2</b><span>данные</span></div><div class="bx cy"><b>стр. 3</b><span>данные</span></div><div class="bx cy"><b>стр. 4</b><span>данные</span></div></div>
+          <div class="band" style="margin-top:10px">что на планке</div>
+          <div class="row"><div class="bx dk"><b>чужое</b></div><div class="bx am"><b>стр. 3</b></div><div class="bx dk"><b>чужое</b></div><div class="bx am"><b>стр. 0</b></div><div class="bx dk"><b>свободно</b></div><div class="bx am"><b>стр. 2</b></div><div class="bx dk"><b>чужое</b></div></div>
+          <div class="cap">Страницы 1 нет в памяти: она на диске. Страницы 4 нет нигде: программа ещё ни разу к ней не обращалась.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Главная фраза лекции.</b> Вихрь отдаёт где попало, и это сделано нарочно. Порядка в настоящей памяти нет и не должно быть. Порядок существует только на карте, и вся хитрость в том, чтобы карта читалась быстро.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s31">
+  <div class="content">
+    <div class="kicker">7 · Отдаёт где попало · карта</div>
+    <h2>Карта разрушений: четыре каталога и шпаргалка на три тысячи строк</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_catalog.png" alt=""><div class="pcap">Каталог каталогов. Карточка в первом шкафу говорит, в каком ящике второго искать дальше.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Почему не одна таблица.</b> У программы 256 терабайт адресов, это 68 миллиардов страниц. Таблица на все заняла бы полтерабайта на каждую программу. Но используется из них ничтожная часть.</li>
+          <li><b>Дерево.</b> Адрес режут на пять кусков. Первые девять бит - номер строки в главном каталоге. Строка указывает на каталог второго уровня, следующие девять бит - строка в нём. И так четыре раза. Последние двенадцать бит - место внутри найденной страницы. Каталоги для неиспользуемых областей просто не создаются.</li>
+          <li><b>Цена.</b> Чтобы превратить один адрес в настоящий, надо прочитать из памяти четыре строки четырёх каталогов. Четыре обращения ради одного. Если бы так происходило каждый раз, компьютер работал бы впятеро медленнее.</li>
+          <li><b>Шпаргалка.</b> В процессоре есть маленькая очень быстрая память, которая помнит последние переводы: полторы-три тысячи пар «виртуальная страница - физическая». Попал в неё - перевод занял долю наносекунды.</li>
+          <li><b>Охват шпаргалки.</b> Три тысячи страниц по 4 килобайта - это 12 мегабайт. Программа, которая прыгает по гигабайтам, промахивается мимо шпаргалки постоянно.</li>
+        </ul>
+        <div class="note gold"><b>Большие страницы.</b> Лекарство: страницы по 2 мегабайта вместо 4 килобайт. Та же шпаргалка покрывает уже 6 гигабайт. Базы данных и виртуальные машины получают от этого 10-30% скорости даром. Цена - большой странице нужен цельный свободный кусок настоящей памяти, а его после суток работы найти трудно.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s32">
+  <div class="content">
+    <div class="kicker">7 · Отдаёт где попало · сбой страницы</div>
+    <h2>«Страницы нет»: исключение, на котором держится вся система</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что происходит.</b> Программа обращается по адресу, а в карте напротив этой страницы пусто. Процессор останавливает программу на полуслове и передаёт управление системе: «разбирайся».</li>
+          <li><b>Это не ошибка.</b> Это штатный механизм, который срабатывает тысячи раз в секунду. Система смотрит в свои записи, решает, что должно лежать на этой странице, кладёт, исправляет карту и возвращает управление. Программа продолжает с того же места и ничего не замечает.</li>
+          <li><b>Запуск программы.</b> Файл в сотни мегабайт не читается в память. Система только записывает: «страницы с такой по такую - это вон тот файл». Читается с диска ровно то, к чему программа действительно обратилась, и в тот момент, когда обратилась. Поэтому огромная программа стартует за секунду.</li>
+          <li><b>Настоящая ошибка.</b> Адрес, которого программе никто не обещал. Система убивает её с сообщением о нарушении доступа. Это самый частый вид падения программ вообще.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Чего не оказалось</th><th>Что делает система</th><th>Сколько стоит</th></tr>
+          <tr><td>страница обещана, но ещё не тронута</td><td class="d">берёт свободную, заполняет нулями</td><td class="d">микросекунда</td></tr>
+          <tr><td>страница - кусок файла, уже лежит в кэше</td><td class="d">просто дописывает строку в карту</td><td class="d">доля микросекунды</td></tr>
+          <tr><td>страница - кусок файла, в памяти нет</td><td class="d">читает с накопителя</td><td class="d">0,1 мс с флеша, 10 мс с диска</td></tr>
+          <tr><td>страница вытеснена в подкачку</td><td class="d">читает обратно</td><td class="d">то же; глава 10</td></tr>
+          <tr><td>адрес чужой или несуществующий</td><td class="d">убивает программу</td><td class="d">всё</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Почему нулями.</b> Физическая страница только что принадлежала другой программе, и в ней лежат её данные: пароли, письма, ключи. Отдать её как есть - значит отдать чужую память. Поэтому система обнуляет каждую страницу перед выдачей и в простое заготавливает чистые впрок.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s33">
+  <div class="content">
+    <div class="kicker">7 · Отдаёт где попало · что это даёт</div>
+    <h2>Четыре подарка одного обмана</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Подарок</th><th>Как получается</th></tr>
+          <tr><td>Стена между программами</td><td class="d">у каждой своя карта; чужих страниц в ней просто нет, назвать их адрес невозможно</td></tr>
+          <tr><td>Общее без копирования</td><td class="d">библиотека, нужная ста программам, лежит в памяти один раз, а в сто карт вписана одна и та же физическая страница</td></tr>
+          <tr><td>Копия по требованию</td><td class="d">процесс «раздваивается» мгновенно: обе копии смотрят на одни и те же страницы, помеченные «только чтение»; настоящая копия страницы делается, когда кто-то из двоих пытается в неё писать</td></tr>
+          <tr><td>Файл как память</td><td class="d">файл на диске привязывают к адресам, и программа читает его как обычный массив; подгрузкой занимается система</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Мост к «Плантации».</b> У видеокарты такая же карта для видеопамяти. Но там движок берёт память большими блоками и режет сам, поэтому дыры возникают этажом выше. Обычная программа делает то же самое со своей кучей, и об этом следующая глава.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Где попало как защита.</b> Раз адреса всё равно выдуманные, их можно выдумывать каждый раз по-новому. С начала 2000-х системы при каждом запуске размещают код, стек и кучу программы в случайных местах воронки. Взломщику, который хочет передать управление на определённую функцию, нужно сначала узнать, где она сегодня.</li>
+          <li><b>Цена случайности.</b> Никакая. Программе всё равно, какие у неё номера.</li>
+          <li><b>Ещё одна защита.</b> На каждой странице в карте стоят отметки: можно ли читать, писать, выполнять как код. Страница с данными не выполняется. Страница с кодом не переписывается. Половина классических приёмов взлома перестала работать после одного бита в карте.</li>
+        </ul>
+        <div class="note gold"><b>Итог главы.</b> Беспорядок в настоящей памяти - не побочный эффект, а основание всего: изоляции, экономии, быстрого запуска и защиты. Торнадо разбрасывает вещи, и именно поэтому каждому дому достаётся своя нетронутая вселенная.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s34">
+  <div class="bgimg"><img src="assets/ch_eye.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">8 · Глаз бури и обломки</div>
+    <h1>Стопка, в которой порядок, и свалка, в которой всё остальное</h1>
+    <p class="lead">Внутри своей воронки программа сама решает, куда класть. У неё два места. Стек - тихий глаз бури: всё лежит ровной стопкой, последнее положенное берётся первым, уборка не нужна. И куча - всё вокруг: куски любого размера, которые берутся и возвращаются в любом порядке. В куче живут дыры, утечки, сборщик мусора и семь из десяти уязвимостей в мире. Глава про оба места.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s35">
+  <div class="content">
+    <div class="kicker">8 · Глаз бури и обломки · два места</div>
+    <h2>Стек и куча: одна команда против сотни</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>Стек</th><th>Куча</th></tr>
+          <tr><td>Что лежит</td><td class="d">переменные функции, адрес возврата</td><td class="d">всё, что должно пережить функцию или чей размер заранее неизвестен</td></tr>
+          <tr><td>Как взять место</td><td class="d">сдвинуть один указатель: одна команда процессора</td><td class="d">найти подходящий свободный кусок: десятки-сотни команд</td></tr>
+          <tr><td>Как вернуть</td><td class="d">сдвинуть указатель обратно</td><td class="d">отдельной командой или через сборщик мусора</td></tr>
+          <tr><td>Порядок возврата</td><td class="d">строго обратный взятию</td><td class="d">любой</td></tr>
+          <tr><td>Дыры</td><td class="d">невозможны</td><td class="d">неизбежны</td></tr>
+          <tr><td>Размер</td><td class="d">1-8 МБ на поток</td><td class="d">сколько даст система</td></tr>
+          <tr><td>В кэше процессора</td><td class="d">почти всегда</td><td class="d">как повезёт</td></tr>
+        </table>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Почему стек такой быстрый.</b> Функция вызвана - её переменные легли на верх стопки. Функция вернулась - верх стопки снят. Никто ничего не ищет. Верх стопки постоянно в ходу и поэтому всегда лежит в самом быстром кэше.</li>
+          <li><b>Почему нельзя всё держать там.</b> Стопка работает, только пока вещи убирают в обратном порядке. Список сообщений в чате, открытый документ, уровень игры живут дольше любой функции и растут непредсказуемо.</li>
+          <li><b>Переполнение стека.</b> Функция вызывает сама себя, та снова себя, и так без конца. Стопка упирается в отведённые ей мегабайты. Система видит обращение к запретной странице за краем стека и убивает программу.</li>
+        </ul>
+        <div class="note gold"><b>Правило быстрых программ.</b> Всё, что можно, держать на стеке или в заранее выделенных кусках. Каждый поход в кучу - это поиск, возможная дыра и возможный промах кэша. Языки, которые кладут в кучу каждый мелкий объект, платят за это вдвое: и при выдаче, и при уборке.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s36">
+  <div class="content">
+    <div class="kicker">8 · Глаз бури и обломки · дыры</div>
+    <h2>Фрагментация кучи: свободного места полно, а положить некуда</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_parking.png" alt=""><div class="pcap">Свободных мест на парковке сорок. Автобусу нужно три подряд, и таких нет.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Как работает распределитель.</b> Он берёт у системы большие куски и режет их на мелкие по запросам программы. Возвращённые куски запоминает в списках свободного и выдаёт заново.</li>
+          <li><b>Как появляются дыры.</b> Программа взяла тысячу кусков по килобайту, потом вернула каждый второй. Свободно полмегабайта, но самым большим цельным куском остался один килобайт. Запрос на два килобайта в это место не помещается.</li>
+          <li><b>Почему нельзя сдвинуть.</b> В языках вроде Си адрес куска - это просто число, которое программа держит у себя в десятках мест. Переместить кусок означало бы найти и исправить все эти числа, а распределитель не знает, где они.</li>
+          <li><b>Чем лечат.</b> Раздельные полки по размерам: куски на 16, 32, 48, 64 байта берутся каждый из своей области, и дыра от куска в 32 байта всегда годится для другого куска в 32. Потери переезжают внутрь: запрос на 33 байта получает 48.</li>
+          <li><b>Чем это кончается на практике.</b> Сервер, работающий месяц, занимает вдвое больше памяти, чем те же данные после перезапуска. Памятью пользуется не программа, а дыры между её данными.</li>
+        </ul>
+        <div class="note gold"><b>Три этажа одной болезни.</b> Физическую память от неё спасли страницы: глава 7. Видеопамять болеет ею открыто: «Плантация». Куча программы болеет всегда, и вылечить её можно только тем, что умеет двигать объекты. Таких способа два: перезапуск и сборщик мусора.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s37">
+  <div class="content">
+    <div class="kicker">8 · Глаз бури и обломки · уборка</div>
+    <h2>Сборщик мусора: кто убирает обломки и почему все замирают</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Идея.</b> Программист только берёт память и никогда не возвращает. Время от времени специальная часть программы сама выясняет, до каких объектов ещё можно добраться по ссылкам, а остальное объявляет мусором. Придумано в 1959 году для языка Лисп.</li>
+          <li><b>Как ищет.</b> Начинает с того, что точно живо: переменные на стеке, глобальные. Идёт по ссылкам от объекта к объекту и помечает всё, до чего дошёл. Непомеченное никому не нужно.</li>
+          <li><b>Бонус.</b> Сборщик знает все ссылки, значит может двигать объекты и исправлять адреса. Он сдвигает живое в начало и получает один цельный свободный кусок. Фрагментации нет, а выдача памяти становится такой же дешёвой, как на стеке: сдвинуть указатель.</li>
+          <li><b>Наблюдение, на котором всё держится.</b> Большинство объектов умирает молодыми: создан, использован, забыт за миллисекунды. Поэтому новые объекты кладут в отдельную маленькую область и убирают её часто и быстро. Выжившие переезжают к старикам, которых проверяют редко.</li>
+          <li><b>Плата.</b> Пока сборщик двигает объекты, программа обязана стоять: иначе она обратится по адресу, который уже неверен. Паузы от миллисекунды до секунд. В игре это пропущенные кадры, на бирже - потерянные деньги.</li>
+        </ul>
+        <div class="note gold"><b>Вторая плата.</b> Чтобы убирать редко и быстро, сборщику нужен простор. Программа со сборщиком работает в полную силу, когда у неё в три-пять раз больше памяти, чем занимают живые данные. Вот ещё одна причина, по которой гигабайты уходят в никуда.</div>
+      </div>
+      <div class="pimg"><img src="assets/p_sweeper.png" alt=""><div class="pcap">Пауза на уборку: пока уборщик двигает вещи, все стоят, чтобы никто не потянулся за тем, что уже переехало.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s38">
+  <div class="content">
+    <div class="kicker">8 · Глаз бури и обломки · ошибки</div>
+    <h2>Семь уязвимостей из десяти - это ошибки обращения с памятью</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Ошибка</th><th>Что произошло</th><th>Чем кончается</th></tr>
+          <tr><td>Выход за границу</td><td class="d">записали одиннадцатый элемент в массив из десяти</td><td class="d">испорчен сосед; если сосед - адрес возврата, управление получает взломщик</td></tr>
+          <tr><td>Чтение за границей</td><td class="d">попросили сто байт из куска в десять</td><td class="d">наружу утекает чужое, что лежало рядом</td></tr>
+          <tr><td>Использование после возврата</td><td class="d">кусок вернули, а адрес оставили и пользуются</td><td class="d">там уже чужие данные; классика взлома браузеров</td></tr>
+          <tr><td>Двойной возврат</td><td class="d">один кусок вернули дважды</td><td class="d">списки распределителя испорчены</td></tr>
+          <tr><td>Утечка</td><td class="d">взяли и забыли вернуть</td><td class="d">память кончается через неделю</td></tr>
+          <tr><td>Неинициализированное</td><td class="d">прочитали то, во что ещё не писали</td><td class="d">поведение зависит от того, что там осталось от прошлого хозяина</td></tr>
+        </table>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Счёт.</b> Microsoft в 2019 году разобрала свои исправления безопасности за двенадцать лет: около 70% закрывали ошибки работы с памятью. Разработчики браузера Chrome получили ту же долю.</li>
+          <li><b>Кровоточащее сердце, 2014.</b> Библиотека, шифрующая половину интернета, отвечала на служебный запрос «повтори эти N байт» и не проверяла, что N совпадает с тем, что ей прислали. Попросили повторить 64 килобайта из одного присланного - она отдавала 64 килобайта того, что лежало в куче рядом: пароли, ключи, чужую переписку. Две строчки кода, два года незамеченными.</li>
+          <li><b>Лекарство.</b> Языки, в которых компилятор сам доказывает, что к памяти не обращаются за границей и после возврата, и при этом не нужен сборщик мусора. Android за пять лет перевёл новый код на такой язык, и доля ошибок памяти среди его уязвимостей упала с трёх четвертей до четверти.</li>
+        </ul>
+        <div class="note gold"><b>При чём тут вихрь.</b> Всё перечисленное возможно только потому, что в куче разное лежит вплотную и вперемешку: рядом с твоим массивом оказываются чужой пароль и адрес, по которому передадут управление. Вихрь кладёт где попало. Ошибка - это когда программа залезла к соседу.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s39">
+  <div class="bgimg"><img src="assets/ch_miss.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">9 · Бег за вещами</div>
+    <h1>Память отвечает за сто наносекунд. Для процессора это вечность</h1>
+    <p class="lead">Вихрь раскидал вещи по полю, и за каждой надо бежать. За сто наносекунд процессор успел бы выполнить четыре сотни команд, а вместо этого стоит и ждёт один байт с планки. Две программы, делающие одно и то же одинаковым числом действий, могут отличаться по скорости в пятьдесят раз только потому, что у одной вещи лежат рядом, а у другой где попало. Глава про цену беспорядка.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s40">
+  <div class="content">
+    <div class="kicker">9 · Бег за вещами · стена</div>
+    <h2>Стена памяти: процессор ускорился в тысячи раз, а планка почти нет</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Было.</b> В 1980 году обращение к памяти занимало примерно столько же, сколько одна команда процессора. Память не тормозила ничего.</li>
+          <li><b>Стало.</b> Процессоры ускорялись на половину в год, время доступа к памяти - на несколько процентов. К середине девяностых разрыв стал стократным. В 1995 году два исследователя назвали это «стеной памяти» и предсказали, что скорость компьютера скоро будет определять не процессор.</li>
+          <li><b>Чем закрыли.</b> Кэшами. Маленькие быстрые копии того, с чем работали недавно, прямо в процессоре, в три уровня. Сегодня больше половины площади ядра - это кэш.</li>
+          <li><b>Чем это обернулось.</b> Компьютер быстр ровно настолько, насколько часто попадает в кэш. Попадание - наносекунда. Промах - сто, и всё это время ядро стоит.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Откуда пришёл байт</th><th>Время</th><th>Сколько команд можно было выполнить</th></tr>
+          <tr><td>кэш первого уровня</td><td class="d">1 нс</td><td class="d">4-5</td></tr>
+          <tr><td>кэш второго уровня</td><td class="d">3-4 нс</td><td class="d">15</td></tr>
+          <tr><td>кэш третьего уровня</td><td class="d">10-20 нс</td><td class="d">60</td></tr>
+          <tr><td>планка</td><td class="d">60-100 нс</td><td class="d">300-400</td></tr>
+          <tr><td>планка плюс промах мимо шпаргалки адресов</td><td class="d">до 200 нс и больше</td><td class="d">под тысячу</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Что на самом деле измеряет «загрузка процессора».</b> Ядро, которое ждёт память, числится занятым на сто процентов. Диспетчер задач не отличает «считает» от «стоит и ждёт планку». Программа может показывать полную загрузку и при этом девять десятых времени ничего не делать.</div>
+        <div class="note" style="margin-top:10px"><b>Вспомним главу 5.</b> Десять наносекунд задержки на коробке - это только сама микросхема. Дорога до неё и обратно, контроллер и очереди добавляют остальное.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s41">
+  <div class="content">
+    <div class="kicker">9 · Бег за вещами · подряд и вразброс</div>
+    <h2>Шкафчики в ряд против записок на столбах</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_hunt.png" alt=""><div class="pcap">Массив - шкафчики вплотную. Связный список - записки на столбах, каждая говорит, куда идти дальше.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Массив.</b> Миллион чисел лежит подряд. Процессор читает первое, и вместе с ним в кэш приезжает строка в 64 байта: шестнадцать чисел разом. Следующие пятнадцать уже здесь. К тому же процессор замечает, что его читают подряд, и заранее подтягивает следующие строки. Промахов почти нет.</li>
+          <li><b>Связный список.</b> Тот же миллион чисел, но каждое лежит в отдельном куске кучи вместе с адресом следующего. Куски выданы в разное время и разбросаны по всей памяти. Чтобы узнать, где следующее число, надо сначала дождаться предыдущего. Угадать заранее нечего. Каждый шаг - промах.</li>
+          <li><b>Счёт.</b> Сложить миллион чисел из массива: около миллисекунды. Из списка, разбросанного по памяти: пятьдесят-сто. Алгоритм один и тот же, число шагов одно и то же.</li>
+          <li><b>Что в учебнике.</b> Там сказано, что вставка в середину списка дешевле, чем в массив: не надо сдвигать элементы. На практике для тысяч элементов массив выигрывает и здесь: сдвинуть память подряд быстрее, чем дойти до нужного места по запискам.</li>
+        </ul>
+        <div class="note gold"><b>Главное следствие первой половины лекции.</b> «Где попало» стоит не места, а времени. Память, в которой всё лежит вразброс, работает как диск из «Антарктиды», у которого головка ездит за каждым байтом. Только вместо головки бегает сам процессор.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s42">
+  <div class="content">
+    <div class="kicker">9 · Бег за вещами · приёмы</div>
+    <h2>Как программисты уговаривают вещи лежать рядом</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Приём</th><th>Суть</th><th>Где встречается</th></tr>
+      <tr><td>Массив вместо списка</td><td class="d">хранить сами данные подряд, а не адреса разбросанных кусков</td><td class="d">везде, где важна скорость</td></tr>
+      <tr><td>Поля отдельно</td><td class="d">вместо массива объектов «координата, цвет, имя, здоровье» - четыре массива: все координаты, все цвета. Проход по координатам не тащит в кэш имена</td><td class="d">игровые движки, базы данных с хранением по столбцам</td></tr>
+      <tr><td>Своя полка</td><td class="d">взять один большой кусок и выдавать из него подряд; вернуть всё разом в конце кадра или запроса</td><td class="d">игры, компиляторы, веб-серверы</td></tr>
+      <tr><td>Горячее и холодное врозь</td><td class="d">то, что читают каждый раз, держать плотно; редкое вынести отдельно</td><td class="d">ядра систем, структуры данных</td></tr>
+      <tr><td>Не делить строку кэша</td><td class="d">два потока пишут в разные переменные, которые лежат в одних 64 байтах: строка мечется между ядрами, оба стоят</td><td class="d">многопоточные счётчики и очереди</td></tr>
+      <tr><td>Память рядом с ядром</td><td class="d">в сервере с двумя процессорами у каждого свои планки; до чужих в полтора-два раза дальше</td><td class="d">базы данных, виртуальные машины</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Почему это не делает компилятор.</b> Он не знает, какие данные вы будете читать вместе. Расположение в памяти - единственное, что язык высокого уровня оставляет целиком на совести программиста, и одновременно то, от чего скорость зависит сильнее всего.</div>
+      <div class="note gold"><b>Обратная сторона сборщика мусора.</b> Он складывает живые объекты плотно и тем самым случайно помогает кэшу. А язык без сборщика, где всё разбросано по куче как попало, может оказаться медленнее. Порядок в памяти важнее того, кто его наводит.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s43">
+  <div class="bgimg"><img src="assets/ch_swap.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">10 · След на земле</div>
+    <h1>Что вихрь не удержал, он бросает на диск</h1>
+    <p class="lead">Когда память кончается, система не говорит «хватит». Она выбирает страницы, к которым давно не обращались, записывает их на накопитель и отдаёт освободившееся место тому, кто просит. Со стороны это выглядит как волшебство: памяти шестнадцать гигабайт, а занято двадцать. Потом вы переключаетесь на свёрнутое окно, и оно оживает десять секунд. Глава про подкачку, сжатие и сон.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s44">
+  <div class="content">
+    <div class="kicker">10 · След на земле · подкачка</div>
+    <h2>Подкачка: память взаймы у накопителя под тысячу процентов</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_floor.png" alt=""><div class="pcap">Стол переполнен. То, что не нужно прямо сейчас, перекладывают на пол и в соседнюю комнату. Достать обратно можно, но придётся встать.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Механизм.</b> Памяти не хватает. Система находит страницы, которых давно никто не трогал, пишет их в специальный файл на накопителе и помечает в карте: «нет в памяти, лежит там-то». Физическую страницу отдаёт нуждающемуся.</li>
+          <li><b>Возврат.</b> Программа обращается к вытесненной странице. Срабатывает уже знакомое «страницы нет». Система читает страницу с накопителя, при необходимости вытесняя вместо неё другую. Программа ничего не заметила, кроме задержки.</li>
+          <li><b>Цена задержки.</b> С флеша - сто микросекунд вместо ста наносекунд: в тысячу раз. С жёсткого диска - десять миллисекунд: в сто тысяч раз. Отсюда разница между «компьютер задумался» и «компьютер умер».</li>
+          <li><b>Молотьба.</b> Если программам одновременно нужно больше, чем есть, страницы начинают летать туда и обратно непрерывно. Система занята только перекладыванием, полезная работа останавливается. Указатель мыши дёргается раз в секунду, лампочка диска горит не мигая. Спасает только убийство чего-нибудь.</li>
+        </ul>
+        <div class="note gold"><b>Зачем подкачка, если памяти хватает.</b> Система вытесняет заранее то, что явно не нужно (свёрнутую три дня назад программу), чтобы отдать место под кэш файлов, от которого польза есть сейчас. И ей нужно куда записать обещанное, если все придут разом. Отключение подкачки «для скорости» обычно делает хуже.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s45">
+  <div class="content">
+    <div class="kicker">10 · След на земле · сжатие</div>
+    <h2>Сжатие памяти: процессор дешевле накопителя</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Идея.</b> Прежде чем выносить страницу на накопитель, сжать её и оставить в памяти. Страницы программ сжимаются хорошо: в них много нулей и повторов. Из трёх страниц получается одна, две освободились.</li>
+          <li><b>Цена.</b> Сжать или разжать страницу - несколько микросекунд работы ядра. Это в двадцать раз быстрее, чем сходить на флеш, и в тысячи раз быстрее диска. И не изнашивает накопитель.</li>
+          <li><b>Кто так делает.</b> Системы Apple с 2013 года, Windows с 2015, Android и многие сборки Linux. В телефонах это главный способ: настоящей подкачки на флеш там долго не было вообще, чтобы не изнашивать его.</li>
+          <li><b>Почему у телефона «мало памяти» иначе.</b> Он не замедляется, а молча убивает фоновые приложения. Вы возвращаетесь в игру, а она начинается с заставки.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что делает система, когда тесно</th><th>Цена возврата страницы</th><th>Побочный эффект</th></tr>
+          <tr><td>выбрасывает кэш файлов</td><td class="d">перечитать файл</td><td class="d">никакого</td></tr>
+          <tr><td>сжимает страницы в памяти</td><td class="d">микросекунды</td><td class="d">нагрузка на процессор</td></tr>
+          <tr><td>выносит на флеш</td><td class="d">сотни микросекунд</td><td class="d">износ накопителя</td></tr>
+          <tr><td>выносит на жёсткий диск</td><td class="d">десятки миллисекунд</td><td class="d">всё замирает</td></tr>
+          <tr><td>убивает процесс</td><td class="d">запустить заново</td><td class="d">потеря несохранённого</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Лестница вниз.</b> Система спускается по этой таблице сверху вниз и на каждую ступень переходит, только когда предыдущая исчерпана. Чем позже вы заметили нехватку памяти, тем лучше система сделала свою работу.</div>
+        <div class="note" style="margin-top:10px"><b>Сколько памяти достаточно.</b> Столько, чтобы в обычный день не опускаться ниже второй строки.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s46">
+  <div class="content">
+    <div class="kicker">10 · След на земле · сон</div>
+    <h2>Сон и спячка: вихрь на минимальных оборотах и вихрь, сданный на хранение</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Сон.</b> Процессор, экран и накопители выключены. Память остаётся под питанием и переходит в режим, где доливает сама себя по внутреннему таймеру, без контроллера. Весь компьютер потребляет ватт-другой. Крышку открыли - через секунду всё на месте.</li>
+          <li><b>Спячка.</b> Всё содержимое памяти записывается в файл на накопителе, после чего питание снимается полностью. Включение - прочитать файл обратно. Десять-тридцать секунд, зато батарея не тратится совсем, и состояние переживёт хоть месяц.</li>
+          <li><b>Гибрид.</b> Записать на накопитель и всё равно оставить память под питанием. Если батарея дотянула - проснётся мгновенно. Не дотянула - проснётся из файла.</li>
+          <li><b>Быстрый запуск.</b> Windows при обычном выключении тайком делает спячку одного ядра системы. Поэтому «выключить и включить» не всегда лечит то, что лечит «перезагрузить».</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Состояние</th><th>Где данные</th><th>Потребление</th><th>Возврат</th></tr>
+          <tr><td>работа</td><td class="d">в памяти</td><td class="d">десятки-сотни ватт</td><td class="d">-</td></tr>
+          <tr><td>сон</td><td class="d">в памяти, на самодоливке</td><td class="d">1-3 Вт</td><td class="d">секунда</td></tr>
+          <tr><td>спячка</td><td class="d">в файле на накопителе</td><td class="d">ноль</td><td class="d">10-30 секунд</td></tr>
+          <tr><td>выключено</td><td class="d">нигде</td><td class="d">ноль</td><td class="d">полная загрузка</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Единственный способ остановить вихрь и не потерять вещи.</b> Спячка - это момент, когда вся метафора переворачивается: содержимое торнадо аккуратно складывают на землю, в лёд «Антарктиды», а утром поднимают обратно в том же порядке.</div>
+        <div class="note" style="margin-top:10px"><b>Вспомним главу 4.</b> Спящий ноутбук - идеальная цель для атаки с заморозкой: память под питанием, ключи шифрования в ней. Ноутбук в спячке этому не подвержен: планки обесточены.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s47">
+  <div class="bgimg"><img src="assets/ch_farm.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">11 · Большие бури</div>
+    <h1>Терабайты на сервер и небоскрёб из кристаллов для нейросети</h1>
+    <p class="lead">Дома память - это две планки и вопрос «хватит ли шестнадцати». В дата-центре это треть цены сервера, главный дефицит 2026 года и новая форма: стопка кристаллов, прошитая тысячами вертикальных проводов и прижатая вплотную к ускорителю. Глава про то, как выглядит память там, где её счёт идёт на эксабайты, и почему три компании решают, сколько она стоит для всего мира.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s48">
+  <div class="content">
+    <div class="kicker">11 · Большие бури · сервер</div>
+    <h2>Память в сервере: те же ячейки, другие правила</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>Домашний компьютер</th><th>Сервер</th></tr>
+          <tr><td>Каналов на процессор</td><td class="d">2</td><td class="d">8-12</td></tr>
+          <tr><td>Планок</td><td class="d">2-4</td><td class="d">16-32</td></tr>
+          <tr><td>Объём одной планки</td><td class="d">8-48 ГБ</td><td class="d">64-256 ГБ</td></tr>
+          <tr><td>Всего</td><td class="d">16-64 ГБ</td><td class="d">0,5-4 ТБ и больше</td></tr>
+          <tr><td>Исправление ошибок</td><td class="d">нет</td><td class="d">всегда</td></tr>
+          <tr><td>Буфер на планке</td><td class="d">нет</td><td class="d">всегда: иначе столько планок на канал не посадить</td></tr>
+          <tr><td>Что делает при сбойной микросхеме</td><td class="d">синий экран</td><td class="d">работает дальше и пишет в журнал</td></tr>
+        </table>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Зачем столько.</b> База данных, которая целиком помещается в памяти, отвечает в тысячу раз быстрее той, что ходит на накопитель. Сотни виртуальных машин на одном железе. Кэши, из которых отдаётся почти весь интернет: страница соцсети собирается из памяти, а не с диска.</li>
+          <li><b>Обход по кругу.</b> Сервер в простое сам перечитывает всю свою память, исправляя найденные одиночные ошибки, пока рядом с ними не появились вторые. Тот же приём, что у дисковых массивов в «Антарктиде».</li>
+          <li><b>Доля в цене.</b> В обычном сервере память - треть стоимости. В сервере для базы данных - больше половины. После подорожания 2026 года бывает, что планки стоят дороже всего остального вместе.</li>
+        </ul>
+        <div class="note gold"><b>Память напрокат.</b> Новейшее направление: вынести планки в отдельный ящик и подключать серверам по быстрой шине по мере надобности. Сегодня память намертво привязана к своему серверу, и в среднем по дата-центру четверть её простаивает, пока соседу не хватает.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s49">
+  <div class="content">
+    <div class="kicker">11 · Большие бури · стопка</div>
+    <h2>Память для нейросетей: шестнадцать этажей и две тысячи проводов сквозь них</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_stack.png" alt=""><div class="pcap">Стопка кристаллов памяти рядом с кристаллом ускорителя. Соединения идут не по краю, а насквозь, через весь небоскрёб.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Задача.</b> Ускорителю для нейросетей нужно читать веса модели со скоростью терабайт в секунду и больше. Обычная планка даёт 48 гигабайт в секунду на канал, и каналов нужно было бы десятки: столько проводов до процессора не дотянуть.</li>
+          <li><b>Решение.</b> Не тянуть провода вдаль, а поставить память вплотную и соединить её тысячами коротких. Кристаллы памяти утоньшают до толщины волоса, просверливают в каждом тысячи отверстий, заполняют медью и складывают в стопку по 8, 12 или 16 штук. Стопку ставят на ту же подложку, что и ускоритель, в миллиметре от него.</li>
+          <li><b>Числа.</b> Обычная планка: 64 линии данных. Стопка последнего поколения: 2048 линий. Поток больше двух терабайт в секунду на стопку, а стопок вокруг одного ускорителя шесть-восемь.</li>
+          <li><b>Цена.</b> Такая память в несколько раз дороже обычной за гигабайт и требует втрое больше кремниевых пластин на тот же объём: кристаллы крупнее, и много брака при сборке стопки. Бракованный этаж губит весь небоскрёб.</li>
+        </ul>
+        <div class="note gold"><b>Знакомый рецепт.</b> Широкая дорога, короткое расстояние, никаких разъёмов. Ровно то же отличало видеопамять от обычной в «Плантации», только доведённое до предела: память больше не стоит рядом с процессором, она с ним в одном корпусе.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s50">
+  <div class="content">
+    <div class="kicker">11 · Большие бури · рынок</div>
+    <h2>Три компании, один товар и цены, которые ходят как погода</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Кто делает.</b> Почти всю оперативную память мира выпускают три компании: Samsung и SK Hynix в Корее и Micron в США. В восьмидесятых производителей были десятки. Каждый кризис уносил слабых: завод стоит пятнадцать-двадцать миллиардов долларов и должен работать круглые сутки независимо от спроса.</li>
+          <li><b>Почему цена скачет.</b> Память у всех одинаковая: планка одного производителя заменяется планкой другого без потерь. Конкурировать можно только ценой. Когда заводов много, цена падает ниже себестоимости. Когда не хватает - взлетает кратно.</li>
+          <li><b>Сговор.</b> В 1999-2002 годах производители договаривались о ценах. Министерство юстиции США доказало это, компании заплатили больше 700 миллионов долларов штрафов, несколько руководителей получили тюремные сроки.</li>
+          <li><b>2026 год.</b> Заводы перевели на выпуск стопок для нейросетей: это выгоднее. Обычной памяти стало не хватать. По оценкам аналитиков, оптовые цены в первом квартале выросли почти вдвое за три месяца, и рост продолжился до конца года.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">цикл, который повторяется каждые 4-5 лет</div>
+          <div class="row"><div class="bx cy"><b>дефицит</b><span>цены растут в разы, сверхприбыли</span></div><div class="arr">→</div><div class="bx"><b>стройка</b><span>все трое закладывают новые заводы</span></div><div class="arr">→</div><div class="bx am"><b>избыток</b><span>через три года заводы заработали разом</span></div><div class="arr">→</div><div class="bx rd"><b>обвал</b><span>цена ниже себестоимости, убытки, заводы притормаживают</span></div></div>
+          <div class="cap">И снова дефицит. Между решением строить и первой пластиной три года, поэтому промахиваются всегда.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Что из этого следует для покупателя.</b> Цена памяти - не свойство технологии, а фаза цикла. Одна и та же планка может стоить втрое по-разному с разницей в год. В обвал её стоит брать с запасом, в дефицит - ровно столько, сколько не хватает.</div>
+        <div class="note" style="margin-top:10px"><b>Четвёртый игрок.</b> Китай строит собственное производство и уже выпускает память пятого поколения. Если он выйдет на мировой рынок всерьёз, цикл станет резче.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s51">
+  <div class="bgimg"><img src="assets/ch_future.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">12 · После бури</div>
+    <h1>Можно ли сделать память, которой не надо крутиться</h1>
+    <p class="lead">Ячейке Деннарда скоро шестьдесят лет. Её уменьшили в миллион раз, и теперь конденсатор так тонок и высок, что уменьшать дальше почти некуда. Десятилетиями обещают память, которая была бы быстрой, как оперативная, и при этом не забывала. Последняя глава про то, во что упёрлась ячейка, что пробовали вместо неё и почему вихрь, скорее всего, останется с нами.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s52">
+  <div class="content">
+    <div class="kicker">12 · После бури · пределы и замены</div>
+    <h2>Столбик в пятьдесят раз выше своей толщины и четыре попытки обойтись без него</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Во что упёрлись.</b> Чтобы усилитель различил заряд, в конденсаторе должно быть не меньше определённого числа электронов. Площадь под ячейку сокращается, значит столбик приходится делать всё выше и тоньше. Он уже похож на карандаш, поставленный на торец, и миллиарды таких должны стоять не падая и не касаясь друг друга.</li>
+          <li><b>Шаг вместо прыжка.</b> Раньше каждое поколение уменьшало ячейку на треть. Теперь на несколько процентов, и поколения называют не нанометрами, а буквами.</li>
+          <li><b>План.</b> Сделать с памятью то же, что сделали с флешем в «Антарктиде»: положить ячейки набок и строить этажами. Образцы показаны, до серии годы.</li>
+        </ul>
+        <div class="note gold"><b>Почему замены не прижились.</b> Каждая выигрывает у конденсатора в одном и проигрывает в цене за бит в десятки раз. А память - товар, где цена за бит решает всё.</div>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Память</th><th>Чем держит бит</th><th>Чем хороша</th><th>Почему не заменила</th></tr>
+          <tr><td>магниторезистивная</td><td class="d">направление намагниченности в слое толщиной в нанометры</td><td class="d">не забывает, быстрая, почти не изнашивается</td><td class="d">ячейка крупная, мегабайты вместо гигабайт; живёт в микроконтроллерах</td></tr>
+          <tr><td>на фазовом переходе</td><td class="d">стекло или кристалл в капле материала</td><td class="d">не забывает, плотная</td><td class="d">медленнее и изнашивается; закрыта в 2022 году, см. «Антарктиду»</td></tr>
+          <tr><td>резистивная</td><td class="d">проводящая нить в изоляторе: есть или разорвана</td><td class="d">простая ячейка</td><td class="d">большой разброс между ячейками</td></tr>
+          <tr><td>сегнетоэлектрическая</td><td class="d">поляризация кристалла</td><td class="d">быстрая, экономная</td><td class="d">малая плотность; карты и счётчики</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Ирония.</b> Первая строка таблицы - это ферритовый сердечник, уменьшенный в сто тысяч раз. Память, которая помнила без питания, вернулась через полвека и снова оказалась слишком дорогой.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s53">
+  <div class="content">
+    <div class="kicker">Итоги · карта</div>
+    <h2>Вся буря на одном листе</h2>
+    <table class="t" style="font-size:12.5px">
+      <tr><th>Явление</th><th>Какое свойство вихря</th><th>Что происходит на самом деле</th><th>Чем лечится</th><th>Глава</th></tr>
+      <tr><td>Всё пропало при выключении</td><td class="d">живёт, пока крутится</td><td class="d">конденсаторы разрядились за секунды</td><td class="d">спячка, сохранение</td><td class="d">3, 10</td></tr>
+      <tr><td>Необъяснимый вылет раз в месяц</td><td class="d">живёт, пока крутится</td><td class="d">перевернулся бит: частица, сосед, брак</td><td class="d">память с исправлением ошибок</td><td class="d">4</td></tr>
+      <tr><td>Быстрая память не дала прироста</td><td class="d">скорость ветра</td><td class="d">не включён профиль, одна планка, четыре планки</td><td class="d">две планки, профиль</td><td class="d">5</td></tr>
+      <tr><td>«Занято 90%» на пустом компьютере</td><td class="d">засасывает всё</td><td class="d">кэш файлов, отдаётся мгновенно</td><td class="d">ничем: это норма</td><td class="d">1, 6</td></tr>
+      <tr><td>Программа растёт неделями</td><td class="d">засасывает всё</td><td class="d">утечка или дыры в куче</td><td class="d">перезапуск, сборщик, раздельные полки</td><td class="d">6, 8</td></tr>
+      <tr><td>Вылет с «нарушением доступа»</td><td class="d">отдаёт где попало</td><td class="d">обращение к странице, которой нет в карте</td><td class="d">исправить программу</td><td class="d">7, 8</td></tr>
+      <tr><td>Процессор загружен, а дело стоит</td><td class="d">отдаёт где попало</td><td class="d">промахи кэша: ядро ждёт планку</td><td class="d">данные подряд</td><td class="d">9</td></tr>
+      <tr><td>Окно оживает десять секунд</td><td class="d">след на земле</td><td class="d">страницы были вынесены на накопитель</td><td class="d">больше памяти</td><td class="d">10</td></tr>
+    </table>
+    <div class="cols" style="margin-top:10px">
+      <div class="note"><b>Два свойства из начала.</b> Вихрь берёт всё и кладёт где попало: поэтому нужна карта, поэтому дыры, поэтому бег за вещами. Вихрь живёт, пока крутится: поэтому доливка, поэтому ошибки, поэтому всё исчезает разом. Третьего свойства у памяти нет.</div>
+      <div class="note gold"><b>Одна мысль на всю лекцию.</b> Порядка в памяти нет ни на одном уровне: ни в конденсаторе, который течёт, ни на планке, где всё вперемешку, ни в куче, где дыры. Порядок - это карта, которую рисуют поверх: усилитель, таблица страниц, распределитель. Компьютер работает не потому, что память надёжна, а потому, что над ней три слоя тех, кто притворяется, что она надёжна.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s54">
+  <div class="bgimg"><img src="assets/final_end.png" alt=""></div>
+  <div class="content">
+    <h1 class="fin">Остановился - и всё упало. Поэтому он не останавливается</h1>
+    <p class="lead">Ртуть в трубе, зелёные точки, ткань из колечек, один транзистор и один конденсатор, шестнадцать миллиардов дырявых вёдер, ведро, которое выливают, чтобы в него заглянуть, шестьдесят четыре миллисекунды, баллончик вверх дном, молоток по строке, нейтрон из космоса и четыре тысячи девяносто шесть голосов, десять наносекунд, которые не меняются, два моста вместо одного, воронка на двести пятьдесят шесть терабайт, четыре каталога и шпаргалка, стопка в глазу бури, автобус на парковке, записки на столбах и след на земле.</p>
+    <p class="lead" style="margin-top:14px">Пока вы читали этот слайд, каждый бит в вашем компьютере был перечитан и записан заново несколько сотен раз. Ничего из того, что сейчас на экране, не лежит: оно держится. Память - единственная часть компьютера, которая помнит только до тех пор, пока не перестаёт повторять.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+
+
+<div class="lightbox" id="lb"><img id="lbimg" src="" alt=""><div class="lbcap" id="lbcap"></div><div class="lbx">esc ✕</div></div>
+<script>
+  // лайтбокс для картинок деталей (и любых img с data-zoom)
+  (function(){
+    const lb = document.getElementById('lb'), im = document.getElementById('lbimg'), cap = document.getElementById('lbcap');
+    document.addEventListener('click', e => {
+      const t = e.target;
+      if (t.tagName === 'IMG' && (t.closest('.pimg') || t.dataset.zoom !== undefined)) {
+        im.src = t.src; const c = t.closest('.pimg'); const pc = c ? c.querySelector('.pcap') : null;
+        cap.textContent = pc ? pc.textContent : ''; lb.classList.add('open'); e.stopPropagation();
+      } else if (lb.classList.contains('open')) { lb.classList.remove('open'); im.src = ''; }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) { lb.classList.remove('open'); im.src = ''; e.stopPropagation(); } }, true);
+  })();
+</script>
+<script>
+  const slides = () => document.querySelectorAll('.slide');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    document.getElementById('prog').style.width = (scrollY / h * 100) + '%';
+  });
+  document.addEventListener('keydown', e => {
+    const arr = [...slides()];
+    const cur = arr.findIndex(s => s.getBoundingClientRect().top > -innerHeight/2);
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); arr[Math.min(cur+1, arr.length-1)]?.scrollIntoView(); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); arr[Math.max(cur-1, 0)]?.scrollIntoView(); }
+    if (e.key === 'Home') { e.preventDefault(); arr[0].scrollIntoView(); }
+    if (e.key === 'End') { e.preventDefault(); arr[arr.length-1].scrollIntoView(); }
+  });
+  // нумерация страниц автоматом
+  addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.slide').forEach((s, i) => {
+      const p = s.querySelector('.pagenum'); if (p) p.textContent = String(i+1).padStart(2, '0');
+    });
+  });
+</script>
+</body>
+</html>

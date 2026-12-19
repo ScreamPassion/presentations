@@ -14,10 +14,12 @@
 |---|-------------|---------|
 | 1 | [От кнопки до процесса — анатомия запуска ПК](https://screampassion.github.io/presentations/hwd_presentation/index.html) | 40 |
 | 2 | [Плантация. Рабы, которые рисуют треугольники](https://screampassion.github.io/presentations/plantation_presentation/index.html) | 72 |
-| 3 | [Базы данных: от страницы на диске до триграмм](https://screampassion.github.io/presentations/db_presentation/index.html) | 73 |
-| 4 | [Как работает ИИ: разбор для практиков](https://screampassion.github.io/presentations/ai_presentation/index.html) | 26 |
-| 5 | [Как работает ИИ. Часть 2: что у игрушек внутри](https://screampassion.github.io/presentations/ai2_presentation/index.html) (продолжение лекции про ИИ) | 31 |
-| 6 | [Крипта честно: как это работает и где ложь](https://screampassion.github.io/presentations/crypto_presentation/index.html) | 24 |
+| 3 | [Антарктида. Материк холодных данных](https://screampassion.github.io/presentations/antarctica_presentation/index.html) | 61 |
+| 4 | [Торнадо. Память, которая живёт, пока крутится](https://screampassion.github.io/presentations/tornado_presentation/index.html) | 54 |
+| 5 | [Базы данных: от страницы на диске до триграмм](https://screampassion.github.io/presentations/db_presentation/index.html) | 73 |
+| 6 | [Как работает ИИ: разбор для практиков](https://screampassion.github.io/presentations/ai_presentation/index.html) | 26 |
+| 7 | [Как работает ИИ. Часть 2: что у игрушек внутри](https://screampassion.github.io/presentations/ai2_presentation/index.html) (продолжение лекции про ИИ) | 31 |
+| 8 | [Крипта честно: как это работает и где ложь](https://screampassion.github.io/presentations/crypto_presentation/index.html) | 24 |
 
 ### Машины и оружие
 

@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../favicon.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Антарктида. Материк холодных данных</title>
+<style>
+  :root {
+    --bg: #0a0e14; --panel: #10161f; --panel2: #151d29;
+    --text: #d7e0ea; --dim: #8a97a8; --faint: #55606e;
+    --cyan: #6fd3ff; --amber: #ffb347; --green: #6ee7a0; --red: #ff6b7a;
+    --line: #223041;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+  .slide {
+    min-height: 100vh; scroll-snap-align: start; position: relative;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 56px 72px; width: 100%; overflow: hidden;
+  }
+  .slide.chapter { justify-content: flex-end; padding-bottom: 90px; }
+  .bgimg { position: absolute; inset: 0; z-index: 0; }
+  .bgimg img { width: 100%; height: 100%; object-fit: cover; opacity: .45; }
+  .bgimg::after { content:''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,14,20,.55) 0%, rgba(10,14,20,.25) 45%, rgba(10,14,20,.92) 100%); }
+  .content { position: relative; z-index: 1; width: 100%; max-width: 1256px; margin: 0 auto; }
+  .kicker { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; font-weight: 600; }
+  .kicker.amber { color: var(--amber); }
+  h1 { font-size: 54px; font-weight: 800; line-height: 1.1; margin-bottom: 18px; }
+  h2 { font-size: 36px; font-weight: 700; margin-bottom: 22px; line-height: 1.15; }
+  h2 .n { color: var(--faint); font-weight: 400; margin-right: 12px; font-size: 24px; }
+  .lead { font-size: 19px; color: var(--dim); max-width: 860px; line-height: 1.55; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; align-items: stretch; }
+  ul.pts { list-style: none; margin-top: 6px; }
+  ul.pts li { padding: 9px 0 9px 26px; position: relative; font-size: 16.5px; line-height: 1.5; color: var(--text); border-bottom: 1px solid rgba(34,48,65,.5); }
+  ul.pts li:last-child { border-bottom: none; }
+  ul.pts li::before { content: '▸'; position: absolute; left: 2px; color: var(--cyan); }
+  ul.pts li b { color: #fff; }
+  ul.pts.amber li::before { color: var(--amber); }
+  .dim { color: var(--dim); } .cy { color: var(--cyan); } .am { color: var(--amber); } .gr { color: var(--green); } .rd { color: var(--red); }
+  code, .mono { font-family: 'Cascadia Code', Consolas, monospace; font-size: .92em; color: var(--amber); background: rgba(255,179,71,.08); padding: 1px 6px; border-radius: 4px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .card h3 { font-size: 17px; margin-bottom: 10px; color: var(--cyan); }
+  .card h3.am { color: var(--amber); }
+  .card p, .card li { font-size: 15px; color: var(--dim); line-height: 1.55; }
+  .card ul { list-style: none; }
+  .card ul li { padding: 5px 0 5px 18px; position: relative; }
+  .card ul li::before { content: '·'; position: absolute; left: 4px; color: var(--faint); font-weight: bold; }
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 26px 0; flex-wrap: wrap; }
+  .flow .step { background: var(--panel); border: 1px solid var(--line); padding: 13px 16px; font-size: 14px; line-height: 1.4; position: relative; flex: 1; min-width: 130px; }
+  .flow .step:first-child { border-radius: 10px 0 0 10px; }
+  .flow .step:last-child { border-radius: 0 10px 10px 0; }
+  .flow .step + .step { border-left: none; }
+  .flow .step::after { content: '→'; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--cyan); z-index: 2; font-weight: bold; }
+  .flow .step:last-child::after { content: none; }
+  .flow .step b { display: block; color: var(--cyan); margin-bottom: 3px; font-size: 13.5px; }
+  .flow .step span { color: var(--dim); font-size: 12.5px; }
+  .flow.amber .step b { color: var(--amber); }
+  .flow.amber .step::after { color: var(--amber); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+  table.t th { text-align: left; color: var(--cyan); font-weight: 600; padding: 8px 12px; border-bottom: 2px solid var(--line); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; }
+  table.t td { padding: 8px 12px; border-bottom: 1px solid rgba(34,48,65,.5); color: var(--text); }
+  table.t td.d { color: var(--dim); }
+  table.t tr:last-child td { border-bottom: none; }
+  .svgbox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 20px; overflow-x: auto; }
+  .svgbox svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .note { margin-top: 18px; padding: 14px 18px; background: rgba(70,212,255,.06); border-left: 3px solid var(--cyan); border-radius: 0 10px 10px 0; font-size: 15px; color: var(--dim); line-height: 1.5; }
+  .note.warn { background: rgba(255,107,122,.06); border-color: var(--red); }
+  .note.gold { background: rgba(255,179,71,.07); border-color: var(--amber); }
+  .note b { color: var(--text); }
+  .pagenum { position: absolute; right: 30px; bottom: 22px; color: var(--faint); font-size: 13px; font-family: Consolas, monospace; z-index: 2; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--amber)); width: 0; z-index: 10; transition: width .2s; }
+  .hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); color: var(--faint); font-size: 12px; z-index: 10; opacity: .7; }
+  /* HTML-диаграммы вместо SVG (кириллица в Consolas не влезала в боксы) */
+  .dg { display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; }
+  .dg .row { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+  .dg .bx { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; text-align: center; flex: 1 1 0; min-width: 0; line-height: 1.35; }
+  .dg .bx b { display: block; color: var(--text); font-size: 13.5px; font-weight: 600; }
+  .dg .bx span { display: block; color: var(--dim); font-size: 12px; }
+  .dg .bx.cy { border-color: var(--cyan); } .dg .bx.cy b { color: var(--cyan); }
+  .dg .bx.am { border-color: var(--amber); } .dg .bx.am b { color: var(--amber); }
+  .dg .bx.gr { border-color: var(--green); } .dg .bx.gr b { color: var(--green); }
+  .dg .bx.rd { border-color: var(--red); } .dg .bx.rd b { color: var(--red); }
+  .dg .bx.dk { background: var(--bg); border-style: dashed; }
+  .dg .bx.dk b { color: var(--faint); font-weight: 400; }
+  .dg .arr { color: var(--cyan); font-weight: bold; flex: 0 0 auto; font-size: 16px; }
+  .dg .arr.am { color: var(--amber); } .dg .arr.gr { color: var(--green); } .dg .arr.rd { color: var(--red); }
+  .dg .cap { color: var(--faint); font-size: 12.5px; text-align: center; line-height: 1.5; }
+  .dg .lbl { color: var(--dim); font-size: 12.5px; }
+  .dg .lbl.mono { font-family: Consolas, monospace; background: none; padding: 0; }
+  .dg .col { display: flex; flex-direction: column; gap: 6px; }
+  .dg .stack { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .dg .stack .bx { padding: 5px 10px; }
+  .dg ol { margin: 0; padding-left: 20px; color: var(--dim); font-size: 13px; line-height: 1.65; }
+  .dg ol li.am { color: var(--amber); }
+  .dg .side { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .dg .band { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; color: var(--cyan); }
+  .dg .band.am { color: var(--amber); }
+  .dg .mark { color: var(--faint); font-family: Consolas, monospace; font-size: 12px; }
+  .dg .mark.rd { color: var(--red); }
+  .tl { position: relative; height: 210px; border-bottom: 2px solid var(--line); margin: 8px 0 4px; }
+  .tl .bar { position: absolute; height: 18px; border-radius: 3px; opacity: .85; }
+  .tl .bar span { position: absolute; left: 4px; bottom: 21px; white-space: nowrap; font-size: 12px; font-family: Consolas, monospace; }
+  .tl .bar.cy { background: var(--cyan); } .tl .bar.cy span { color: var(--cyan); }
+  .tl .bar.am { background: var(--amber); } .tl .bar.am span { color: var(--amber); }
+  .tl .bar.gr { background: var(--green); } .tl .bar.gr span { color: var(--green); }
+  .tl .bar.rd { background: var(--red); } .tl .bar.rd span { color: var(--red); }
+  .tlx { display: flex; justify-content: space-between; color: var(--faint); font-size: 12px; font-family: Consolas, monospace; }
+  .eye svg { max-width: 220px; display: block; }
+  .slide.dense .bgimg img { opacity: .22; }
+  .slide.dense .bgimg::after { background: linear-gradient(180deg, rgba(10,14,20,.7), rgba(10,14,20,.85)); }
+  .cols5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch; }
+  .cols5 .card { padding: 16px 16px; }
+  .cols5 .card h3 { font-size: 15px; }
+  .cols5 .card p { font-size: 13px; line-height: 1.45; }
+  .cols5 .card p + p { margin-top: 8px; }
+  .part { display: grid; grid-template-columns: 1.15fr 2fr; gap: 18px; align-items: start; }
+  .part.rev { grid-template-columns: 2fr 1.15fr; }
+  .part .pimg img { cursor: zoom-in; transition: transform .15s; }
+  .part .pimg img:hover { transform: scale(1.02); }
+  .lightbox { position: fixed; inset: 0; background: rgba(6,9,14,.94); z-index: 100; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 80px rgba(0,0,0,.7); }
+  .lightbox .lbcap { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: var(--dim); font-size: 14px; max-width: 80vw; text-align: center; }
+  .lightbox .lbx { position: absolute; top: 14px; right: 22px; color: var(--faint); font-size: 28px; font-family: Consolas, monospace; }
+  .part .pimg img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .part .pcap { color: var(--dim); font-size: 12.5px; line-height: 1.5; margin-top: 8px; padding: 0 4px; }
+  table.pt { font-size: 12.5px; margin-top: 0; }
+  table.pt th { font-size: 11.5px; padding: 5px 8px; }
+  table.pt td { padding: 4px 8px; line-height: 1.3; vertical-align: top; }
+  table.pt td:first-child { width: 19%; }
+  table.pt td:nth-child(2) { width: 46%; }
+  @media (max-width: 1100px) { .cols, .cols3 { grid-template-columns: 1fr; } h1 { font-size: 40px; } .slide { padding: 40px 30px; } }
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="hint">↑↓ / PgUp PgDn / колесо — навигация</div>
+
+<section class="slide chapter" id="s1">
+  <div class="bgimg"><img src="assets/cover.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Гвендолин-ночные-лекции</div>
+    <h1>Антарктида. Материк холодных данных</h1>
+    <p class="lead">Память забывает всё в ту секунду, когда гаснет свет. Чтобы фотография пережила ночь, её надо вморозить: в намагниченный металл, в электрон, запертый в ловушке, в километр плёнки на полке. Шестьдесят слайдов про материк, где лежит всё, что человечество решило не забывать. Почему там холодно, при чём тут магнитный полюс, почему головка диска летит ниже, чем высота отпечатка пальца, отчего твердотельный накопитель нельзя просто перезаписать и почему самые ценные данные мира до сих пор хранят на ленте.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s2">
+  <div class="content">
+    <div class="kicker">Вступление</div>
+    <h2>Словарь материка: одна метафора на всю лекцию</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Почему Антарктида.</b> Инженеры хранения сами говорят «горячие» и «холодные» данные, и это термины, а не образы. Горячее - то, что нужно сейчас. Холодное - то, что нужно раз в год или никогда, но выбросить нельзя. Архивная служба крупнейшего облака называется «Ледник».</li>
+          <li><b>При чём тут магнит.</b> Возле Антарктиды лежит южный магнитный полюс, а семьдесят лет хранения данных - это история намагниченных поверхностей. Во второй половине лекции магнит станет метафорическим: там электроны сидят в керамике. Об этом скажем честно в своём месте.</li>
+          <li><b>Правило лекции.</b> У каждого носителя три вопроса. Чем записан бит физически. Сколько ждать, чтобы его достать. Что его убьёт и когда. Цена, скорость и срок жизни всегда тянут в разные стороны, и весь материк устроен вокруг этого.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13px">
+          <tr><th>На материке</th><th>В железе</th><th>Глава</th></tr>
+          <tr><td>лёд</td><td class="d">носитель: то, что держит бит без питания</td><td class="d">1</td></tr>
+          <tr><td>магнитный полюс</td><td class="d">жёсткий диск: намагниченные зёрна</td><td class="d">3, 4</td></tr>
+          <tr><td>керамический магнит</td><td class="d">флеш-память: электрон в ловушке</td><td class="d">5</td></tr>
+          <tr><td>зимовщики</td><td class="d">контроллер накопителя</td><td class="d">6</td></tr>
+          <tr><td>ледовые дороги</td><td class="d">интерфейсы: SATA, NVMe</td><td class="d">7</td></tr>
+          <tr><td>карта</td><td class="d">файловая система</td><td class="d">8</td></tr>
+          <tr><td>станция</td><td class="d">система хранения: много дисков как один</td><td class="d">9</td></tr>
+          <tr><td>ледяной керн</td><td class="d">лента и архив</td><td class="d">10</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Связи.</b> «Плантация» - про видеокарту и её память у поля. «Торнадо» - про оперативную память, которая живёт, пока крутится. Здесь всё, что остаётся, когда выключили свет.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s3">
+  <div class="content">
+    <div class="kicker">Вступление · карта</div>
+    <h2>Чем глубже, тем холоднее, дешевле и дольше доставать</h2>
+    <div class="dg">
+      <div class="row">
+        <div class="bx am"><b>Память</b><span>100 наносекунд. Не лёд: тает без питания</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>NVMe</b><span>20-100 микросекунд. Станция на берегу</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>SATA SSD</b><span>100-500 микросекунд</span></div>
+        <div class="arr">→</div>
+        <div class="bx"><b>Жёсткий диск</b><span>5-15 миллисекунд. Толща льда</span></div>
+        <div class="arr">→</div>
+        <div class="bx dk"><b>Лента</b><span>минута-две. Керн на полке</span></div>
+        <div class="arr">→</div>
+        <div class="bx dk"><b>Облачный архив</b><span>12-48 часов. Дно</span></div>
+      </div>
+      <div class="row">
+        <div class="bx dk"><b>если наносекунда - это секунда</b><span>память отвечает через полторы минуты</span></div>
+        <div class="bx dk"><b>быстрый накопитель</b><span>через сутки</span></div>
+        <div class="bx dk"><b>жёсткий диск</b><span>через четыре месяца</span></div>
+        <div class="bx dk"><b>лента</b><span>через две тысячи лет</span></div>
+      </div>
+      <div class="cap">Каждая ступень вниз медленнее предыдущей в десять-тысячу раз и во столько же раз дешевле за гигабайт. Лекция идёт сверху вниз: сначала магнит, потом керамика, потом дороги и карта, потом станции и керны.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s4">
+  <div class="bgimg"><img src="assets/ch_why.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">1 · Зачем лёд</div>
+    <h1>Быстро, дёшево, надолго: выберите два</h1>
+    <p class="lead">Идеального носителя не существует. Быстрый стоит дорого и изнашивается. Дешёвый медленный. Долговечный неудобно читать. Поэтому данные не лежат в одном месте: они всю жизнь сползают вниз, от берега в толщу, по мере того как остывают. Глава про то, сколько стоит гигабайт на каждой глубине и кто решает, чему где лежать.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s5">
+  <div class="content">
+    <div class="kicker">1 · Зачем лёд · цена</div>
+    <h2>Прейскурант материка: тысячекратная разница за один и тот же гигабайт</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Где лежит</th><th>Цена гигабайта</th><th>Время ответа</th><th>Живёт без питания</th></tr>
+          <tr><td>оперативная память</td><td class="d">3-5 долларов</td><td class="d">100 нс</td><td class="d">доли секунды</td></tr>
+          <tr><td>быстрый твердотельный накопитель</td><td class="d">5-10 центов</td><td class="d">20-100 мкс</td><td class="d">годы</td></tr>
+          <tr><td>жёсткий диск</td><td class="d">1,5-2 цента</td><td class="d">5-15 мс</td><td class="d">десяток лет</td></tr>
+          <tr><td>лента</td><td class="d">около полуцента</td><td class="d">минуты</td><td class="d">до 30 лет</td></tr>
+          <tr><td>облачный глубокий архив</td><td class="d">0,1 цента в месяц</td><td class="d">часы</td><td class="d">пока платишь</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Оговорка.</b> Цены - порядки величин для 2025-2026 годов. Они скачут: спрос со стороны нейросетей за год поднял стоимость и памяти, и дисков.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Что видно.</b> Между памятью и лентой три порядка по цене и девять порядков по скорости. Хранить всё в памяти не хватит денег планеты. Хранить всё на ленте - не хватит жизни дождаться ответа.</li>
+          <li><b>Данные остывают.</b> Фотографию смотрят десять раз в первую неделю, раз в месяц в первый год и потом почти никогда. К письму трёхлетней давности не обращается никто, пока оно не понадобится суду.</li>
+          <li><b>Отсюда ярусы.</b> Свежее лежит на быстром и дорогом. Через месяц переезжает на диски. Через год - на ленту или в глубокий архив. Переезд делает автоматика, пользователь его не видит, пока не попросит старое и не подождёт.</li>
+        </ul>
+        <div class="note gold"><b>Сколько всего.</b> Мир выпускает за год жёстких дисков больше чем на зеттабайт: это тысяча миллиардов гигабайт. Девять десятых ёмкости облаков по-прежнему лежит на вращающемся металле. Почему, станет ясно из первой строки таблицы.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s6">
+  <div class="content">
+    <div class="kicker">1 · Зачем лёд · настоящая Антарктида</div>
+    <h2>С настоящего Южного полюса данные вывозят самолётом</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Ледяной куб.</b> На Южном полюсе в толщу льда вморожены пять тысяч датчиков: это нейтринный телескоп размером в кубический километр. Он выдаёт около терабайта сырых данных в сутки.</li>
+          <li><b>Канал.</b> Спутники видны с полюса несколько часов в день. Через них уходит порядка ста гигабайт в сутки: отобранная десятая часть.</li>
+          <li><b>Остальное.</b> Пишется на жёсткие диски на станции. Раз в год, антарктическим летом, когда туда могут сесть самолёты, ящики с дисками вывозят на север.</li>
+          <li><b>Мораль.</b> Грузовик с дисками остаётся самым широким каналом связи на планете. В 2016 году облачный гигант возил клиентам контейнер на колёсах на сто петабайт: перекачать столько по сети заняло бы десятилетия.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">сколько ждать, чтобы перевезти 100 терабайт</div>
+          <div class="row"><div class="bx dk"><b>домашний канал, 100 Мбит/с</b><span>три месяца без перерыва</span></div><div class="bx"><b>гигабит</b><span>девять суток</span></div><div class="bx cy"><b>десять гигабит</b><span>сутки</span></div><div class="bx am"><b>пять дисков в рюкзаке</b><span>сколько идёт курьер</span></div></div>
+          <div class="cap">Старая шутка из учебника по сетям: «никогда не недооценивайте пропускную способность фургона с лентами на шоссе». Ей сорок лет, и она до сих пор верна.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Зачем это здесь.</b> Чтобы с первого слайда разделить две величины, которые путают: сколько помещается и как быстро достаётся. Диск в самолёте - огромная пропускная способность и чудовищная задержка. Весь материк - торговля одним ради другого.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s7">
+  <div class="bgimg"><img src="assets/ch_history.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">2 · Откуда взялся</div>
+    <h1>Тонна железа на пять мегабайт</h1>
+    <p class="lead">Первый жёсткий диск грузили в самолёт погрузчиком, и в него поместилась бы одна сегодняшняя фотография. За семьдесят лет ёмкость выросла в двенадцать миллионов раз, а принцип не изменился: вращающийся блин и головка над ним. Глава про то, как диск уменьшался, откуда слово «винчестер» и кто придумал память, которая стирается вспышкой.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s8">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялся · первый диск</div>
+    <h2>1956: пятьдесят блинов диаметром с колесо</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_ramac.png" alt=""><div class="pcap">Дисковый шкаф пятидесятых: стопка из полусотни пластин на вертикальной оси и одна пара головок, которая ездит между ними на лифте.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>До диска.</b> Данные лежали на перфокартах и на ленте. Чтобы найти запись в середине катушки, её надо было перемотать: минуты. Бухгалтерия и склады работали пачками, раз в сутки.</li>
+          <li><b>IBM 350, 1956.</b> Пятьдесят алюминиевых дисков по 24 дюйма, 1200 оборотов в минуту, пять миллионов знаков: по нынешнему счёту 3,75 мегабайта. Шкаф полтора на два метра, больше тонны с компрессором. Любая запись доставалась меньше чем за секунду.</li>
+          <li><b>Цена.</b> Его не продавали, а сдавали вместе с машиной: около 3200 долларов в месяц за систему, как годовая зарплата инженера за квартал. Мегабайт обходился в тысячи долларов.</li>
+          <li><b>Что изменилось в мире.</b> Появился «произвольный доступ»: можно спросить про любой счёт в любой момент. Отсюда выросли базы данных, бронирование билетов и банкоматы.</li>
+          <li><b>Головки.</b> Их держал над поверхностью сжатый воздух из компрессора. До идеи, что диск сам создаст себе воздушную подушку вращением, оставалось несколько лет.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s9">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялся · уменьшение</div>
+    <h2>От шкафа к ладони: вехи за семьдесят лет</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Год</th><th>Что</th><th>Ёмкость</th><th>Чем важен</th></tr>
+      <tr><td>1956</td><td class="d">IBM 350</td><td class="d">3,75 МБ</td><td class="d">первый диск: произвольный доступ</td></tr>
+      <tr><td>1973</td><td class="d">IBM 3340 «Винчестер»</td><td class="d">два модуля по 30 МБ</td><td class="d">запечатанный блок: головки, диски и воздух в одной коробке. Кодовое имя «30-30», как у охотничьего карабина</td></tr>
+      <tr><td>1980</td><td class="d">Seagate ST-506</td><td class="d">5 МБ</td><td class="d">диск для персонального компьютера, 5,25 дюйма, 1500 долларов</td></tr>
+      <tr><td>1980</td><td class="d">IBM 3380</td><td class="d">2,52 ГБ</td><td class="d">первые гигабайты: размером с холодильник, четверть тонны</td></tr>
+      <tr><td>1997</td><td class="d">головки на новом эффекте</td><td class="d">десятки ГБ</td><td class="d">гигантское магнитосопротивление: открыто в 1988, Нобелевская премия 2007</td></tr>
+      <tr><td>2005</td><td class="d">перпендикулярная запись</td><td class="d">сотни ГБ</td><td class="d">магнитики поставили стоймя</td></tr>
+      <tr><td>2007</td><td class="d">первый терабайт</td><td class="d">1 ТБ</td><td class="d">пять пластин в обычном корпусе</td></tr>
+      <tr><td>2013</td><td class="d">гелий внутри</td><td class="d">6 ТБ</td><td class="d">больше пластин в том же корпусе</td></tr>
+      <tr><td>2026</td><td class="d">запись с подогревом лазером</td><td class="d">44 ТБ</td><td class="d">по 4 с лишним терабайта на пластину</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Масштаб.</b> От 3,75 мегабайта до 44 терабайт: в 12 миллионов раз. Корпус при этом уменьшился с шкафа до книги, а цена мегабайта упала в сотни миллионов раз.</div>
+      <div class="note gold"><b>Что не изменилось.</b> Вращающаяся пластина, рычаг и головка. Диск 2026 года собран по той же схеме, что диск 1973 года. Менялось одно: насколько мелко можно писать.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s10">
+  <div class="content">
+    <div class="kicker">2 · Откуда взялся · флеш</div>
+    <h2>Память, которая стирается как вспышка фотоаппарата</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Фудзио Масуока, Toshiba.</b> В 1980 году придумывает ячейку, которая хранит заряд без питания и стирается электрически, целым блоком за раз. В 1987 предлагает вторую схему, плотнее и дешевле: именно она стоит сегодня во всех накопителях и телефонах.</li>
+          <li><b>Слово.</b> Коллега Масуоки заметил, что стирание блока одним импульсом похоже на вспышку камеры. Отсюда «флеш».</li>
+          <li><b>Начальство.</b> Toshiba изобретение не оценила: автору выписали премию в несколько сотен долларов и предложили должность без подчинённых. Первой на флеше заработала Intel. Масуока ушёл в университет и позже отсудил у компании компенсацию.</li>
+          <li><b>Первые накопители.</b> 1991 год: 20 мегабайт за тысячу долларов, для военных и ноутбуков. Обычные люди познакомились с флешем через карты памяти фотоаппаратов и в 2000 году через «флешку».</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Год</th><th>Что произошло с флешем</th></tr>
+          <tr><td>1980-1987</td><td class="d">изобретение двух схем ячейки</td></tr>
+          <tr><td>1991</td><td class="d">первый накопитель на флеше, 20 МБ</td></tr>
+          <tr><td>2000</td><td class="d">флешка с разъёмом USB, 8 МБ: конец дискеты</td></tr>
+          <tr><td>2007</td><td class="d">телефон без жёсткого диска и без карты: вся память на флеше</td></tr>
+          <tr><td>2008-2010</td><td class="d">твердотельные накопители в обычных ноутбуках</td></tr>
+          <tr><td>2011</td><td class="d">новый протокол, придуманный специально под флеш</td></tr>
+          <tr><td>2013</td><td class="d">ячейки начинают строить этажами</td></tr>
+          <tr><td>2026</td><td class="d">больше трёхсот этажей в серийных микросхемах</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Два материка в одном.</b> Диск и флеш решают одну задачу совершенно разной физикой, и слабости у них зеркальные. Диск медленно ищет, но пишет куда угодно сколько угодно раз. Флеш находит мгновенно, но перезаписывать не умеет вообще и от записи умирает. Следующие четыре главы про эту разницу.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s11">
+  <div class="bgimg"><img src="assets/ch_magnet.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">3 · Магнит</div>
+    <h1>Самолёт в миллиметре над землёй</h1>
+    <p class="lead">Жёсткий диск - самый точный механический прибор, который человек держит у себя дома. Зеркальная пластина делает сто двадцать оборотов в секунду. Над ней на высоте двух нанометров висит головка и попадает в дорожку шириной пятьдесят нанометров, пока пластина дрожит, корпус греется, а на столе рядом стоит чашка. Глава про то, как это вообще возможно.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s12">
+  <div class="content">
+    <div class="kicker">3 · Магнит · устройство</div>
+    <h2>Что внутри коробки: пять деталей и ни одной лишней</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Деталь</th><th>Что делает</th><th>Число</th></tr>
+          <tr><td>Пластины</td><td class="d">стекло или алюминий с магнитным слоем в десяток нанометров; пишут на обеих сторонах</td><td class="d">до 10-11 штук</td></tr>
+          <tr><td>Шпиндель</td><td class="d">мотор на жидкостном подшипнике</td><td class="d">7200 оборотов в минуту</td></tr>
+          <tr><td>Головки</td><td class="d">по одной на каждую сторону каждой пластины; пишет электромагнит, читает датчик поля</td><td class="d">до 20-22 штук</td></tr>
+          <tr><td>Привод</td><td class="d">рычаг с катушкой между двумя магнитами, как в динамике</td><td class="d">с края к центру за 15 мс</td></tr>
+          <tr><td>Плата</td><td class="d">процессор, память, усилитель сигнала головки</td><td class="d">своя маленькая ЭВМ</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Стоянка.</b> При выключении рычаг уводит головки за край пластин на пластиковый пандус. Диск, который упал во время работы, гибнет потому, что головка касается зеркала.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Скорость края.</b> Пластина диаметром 95 миллиметров на 7200 оборотах: внешняя кромка летит под головкой со скоростью 35 метров в секунду, это 127 километров в час.</li>
+          <li><b>Как головка находит дорожку.</b> Никакой шаговой механики. На заводе на каждую пластину записывают служебные метки, сотни на оборот. Головка читает их на лету, плата сравнивает с целью и подправляет ток в катушке. Десятки тысяч поправок в секунду.</li>
+          <li><b>Почему внутри не вакуум.</b> Головке нужен газ: он её держит. Вращающаяся пластина увлекает за собой слой воздуха, и головка скользит по нему, как водная лыжа. Остановите диск - подушка исчезнет.</li>
+          <li><b>Дырочка на крышке.</b> У воздушных дисков есть отверстие с фильтром: давление внутри и снаружи должно быть равным. Диск, залитый герметиком «для защиты», перестаёт работать.</li>
+        </ul>
+        <div class="note gold"><b>Одна мысль.</b> Диск - это проигрыватель пластинок, у которого игла не касается пластинки, дорожек полмиллиона на дюйм, а пластинка вращается в двести раз быстрее.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s13">
+  <div class="content">
+    <div class="kicker">3 · Магнит · высота полёта</div>
+    <h2>Два нанометра: зазор, рядом с которым дым - это валуны</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_lowflight.png" alt=""><div class="pcap">Популярное сравнение: если головку увеличить до размеров авиалайнера, он летел бы на высоте меньше миллиметра над землёй и считал бы на ней травинки.</div></div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что</th><th>Размер</th><th>Во сколько раз больше зазора</th></tr>
+          <tr><td>зазор между головкой и пластиной</td><td class="d">1-2 нм</td><td class="d">1</td></tr>
+          <tr><td>ширина дорожки</td><td class="d">около 50 нм</td><td class="d">30</td></tr>
+          <tr><td>частица табачного дыма</td><td class="d">250 нм и больше</td><td class="d">150</td></tr>
+          <tr><td>след от пальца</td><td class="d">около 5000 нм</td><td class="d">3000</td></tr>
+          <tr><td>человеческий волос</td><td class="d">70 000 нм</td><td class="d">40 000</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Зачем так низко.</b> Магнитное поле зёрнышка падает с расстоянием очень быстро. Чем мельче бит, тем ближе надо подойти, чтобы его услышать. Ёмкость диска росла ровно настолько, насколько снижалась головка.</li>
+          <li><b>Как держат два нанометра.</b> В головку встроен крошечный нагреватель. От тепла её кончик выпирает на доли нанометра. Плата меняет ток и подстраивает зазор над каждой дорожкой отдельно.</li>
+          <li><b>Почему диски собирают в чистой комнате.</b> Пылинка под головкой - это столкновение на скорости 127 километров в час. Вскрытый дома диск мёртв, даже если выглядит целым.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s14">
+  <div class="content">
+    <div class="kicker">3 · Магнит · бит</div>
+    <h2>Чем записан бит: несколько зёрен, которые смотрят в одну сторону</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Материал.</b> Магнитный слой - не сплошная плёнка, а россыпь зёрен по 7-9 нанометров. Каждое - крошечный магнит с двумя устойчивыми направлениями. Бит - это группа из нескольких зёрен, намагниченных одинаково.</li>
+          <li><b>Запись.</b> Головка - электромагнит с зазором. Ток в одну сторону - зёрна под ней встают «вверх». В другую - «вниз». Читают не само направление, а места, где оно меняется.</li>
+          <li><b>Стоймя.</b> До 2005 года магнитики лежали вдоль дорожки и отталкивали соседей. Их поставили перпендикулярно пластине: так они помогают друг другу держаться и занимают меньше места. Плотность выросла на порядок.</li>
+          <li><b>Предел.</b> Мелкое зерно слабо держит направление: тепла комнаты хватает, чтобы оно само перевернулось. Данные испарялись бы за годы. Физики называют это суперпарамагнитным пределом.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">трилемма магнитной записи</div>
+          <div class="row"><div class="bx cy"><b>мелко</b><span>чтобы больше влезло, нужны мелкие зёрна</span></div><div class="bx am"><b>стойко</b><span>мелкое зерно держится, только если материал «жёсткий»</span></div><div class="bx rd"><b>записываемо</b><span>жёсткий материал головка не может перемагнитить</span></div></div>
+          <div class="cap">Любые два из трёх получить легко. Все три - нет. Последние двадцать лет развития дисков - это способы обойти третий угол.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Размер бита сегодня.</b> Полсотни нанометров в ширину и десять-пятнадцать в длину. На квадратный дюйм приходится больше триллиона бит. На одну сторону пластины помещается два терабайта: полмиллиона фотографий на зеркальце размером с блюдце.</div>
+        <div class="note" style="margin-top:10px"><b>Секторы.</b> Данные лежат кусками по 4096 байт, к каждому приписаны десятки байт для исправления ошибок. Диск ошибается при чтении постоянно и постоянно сам себя поправляет.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s15">
+  <div class="content">
+    <div class="kicker">3 · Магнит · плотность</div>
+    <h2>Три хитрости последних лет: черепица, гелий и лазер</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>Черепица, 2013</h3>
+        <p>Пишущая головка шире читающей. Дорожки кладут внахлёст, как черепицу: от каждой остаётся узкая полоска, которую читающая головка ещё видит. Ёмкость растёт на 15-25%.</p>
+        <p>Цена: дорожку нельзя переписать, не задев следующую. Приходится переписывать всю ленту дорожек до конца. Случайная запись падает до единиц операций в секунду. В 2020 году производителей поймали на том, что они ставили такие диски в сетевые хранилища молча.</p>
+      </div>
+      <div class="card">
+        <h3>Гелий, 2013</h3>
+        <p>Воздух на 127 километрах в час - это ветер, от которого пластины дрожат. Гелий в семь раз легче. В нём пластины можно сделать тоньше и поставить ближе: десять-одиннадцать вместо пяти-шести.</p>
+        <p>Меньше трения - меньше ватт и градусов. Трудность одна: гелий утекает сквозь всё. Корпус заваривают лазером наглухо, без дырочки с фильтром.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">Лазер, 2024</h3>
+        <p>Обход трилеммы: взять очень «жёсткий» материал, железо с платиной, который при комнатной температуре не перемагнитить вообще. В головку встроить лазер. Перед записью нагреть пятнышко до 400 с лишним градусов на наносекунду: горячее зерно становится послушным.</p>
+        <p>Остыло - запись заперта. Отсюда 4 с лишним терабайта на пластину и диски на 44 терабайта в 2026 году.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="part" style="grid-template-columns:1fr 2fr">
+        <div class="pimg"><img src="assets/p_shingles.png" alt=""></div>
+        <div class="note"><b>Как узнать черепичный диск.</b> Быстро пишет первые десятки гигабайт, потом скорость падает в разы и не возвращается, пока диск не «переварит» записанное в простое. Для архива годится, для базы данных нет.</div>
+      </div>
+      <div class="note gold"><b>Ирония для этой лекции.</b> Самый холодный носитель материка теперь пишут, нагревая до четырёхсот градусов. Двадцать лет технологию не могли довести до серии: лазер и головка должны пережить миллиарды таких вспышек.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s16">
+  <div class="content">
+    <div class="kicker">3 · Магнит · скорость</div>
+    <h2>Арифметика ожидания: почему диск делает сто операций в секунду и ни одной больше</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Доехать.</b> Перевести рычаг на нужную дорожку и успокоить дрожание: в среднем 8-9 миллисекунд у обычного диска, 4 у дорогого серверного.</li>
+          <li><b>Дождаться.</b> Нужный сектор где-то на окружности. В среднем до него пол-оборота. При 7200 оборотах один оборот длится 8,3 миллисекунды, половина - 4,2.</li>
+          <li><b>Итого.</b> Около 12 миллисекунд на одно случайное чтение. Это 80 операций в секунду. Хороший серверный диск на 15 тысячах оборотов давал 200. Это потолок механики, и он не сдвинулся за тридцать лет.</li>
+          <li><b>Подряд - другое дело.</b> Если читать дорожку за дорожкой, ехать и ждать не надо. Внешние дорожки проходят под головкой на 250-290 мегабайтах в секунду, внутренние вдвое медленнее: они короче, а оборот длится столько же.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Задача</th><th>Как читает диск</th><th>Скорость</th></tr>
+          <tr><td>скопировать фильм</td><td class="d">подряд</td><td class="d">250 МБ/с</td></tr>
+          <tr><td>запустить систему</td><td class="d">тысячи мелких файлов по всему диску</td><td class="d">1-2 МБ/с</td></tr>
+          <tr><td>база данных</td><td class="d">случайные блоки по 4-8 КБ</td><td class="d">0,5 МБ/с</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Главное число лекции.</b> Разница между чтением подряд и случайным у диска - пятьсот раз. Всё, что делали операционные системы и базы данных тридцать лет (кэши, журналы, дефрагментация, очереди запросов), делалось ради одного: не заставлять головку ездить.</div>
+        <div class="note" style="margin-top:10px"><b>Почему объём вырос, а скорость нет.</b> Диск на 44 терабайта читается целиком больше двух суток. Диск на 1 терабайт читался два часа. Ёмкость росла квадратом плотности, скорость - первой степенью.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s17">
+  <div class="bgimg"><img src="assets/ch_fail.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">4 · Трещины</div>
+    <h1>Двенадцать дисков в день</h1>
+    <p class="lead">Диск - единственная деталь компьютера, которая изнашивается механически, и единственная, потерю которой нельзя возместить деньгами. Глава про то, как умирают диски, что они успевают сказать перед смертью и что показала статистика компании, которая держит треть миллиона штук и честно публикует счёт.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s18">
+  <div class="content">
+    <div class="kicker">4 · Трещины · статистика</div>
+    <h2>Что известно из трети миллиона дисков</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Источник.</b> Облачное хранилище Backblaze с 2013 года публикует, сколько у него дисков каждой модели и сколько из них вышло из строя. Других открытых данных такого размера нет: производители свою статистику не показывают.</li>
+          <li><b>2025 год.</b> 344 тысячи дисков, 4317 отказов. Годовая доля отказов 1,36%. В среднем двенадцать дисков в день: для них это не авария, а расписание.</li>
+          <li><b>Возраст.</b> Первые месяцы умирает заводской брак. Потом три-пять спокойных лет. После шестого года доля отказов заметно растёт. Но разброс между моделями больше, чем между возрастами: отдельные серии давали по 10-25% в год.</li>
+          <li><b>Чего данные не подтвердили.</b> Что температура в разумных пределах сильно влияет на срок жизни. И что серверные диски надёжнее обычных настолько, насколько дороже.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">шанс потерять данные, если диск один</div>
+          <div class="row"><div class="bx dk"><b>за год</b><span>1,4%</span></div><div class="bx"><b>за три года</b><span>4%</span></div><div class="bx cy"><b>за пять лет</b><span>7%</span></div><div class="bx am"><b>за десять лет</b><span>больше 15%, с учётом старения</span></div></div>
+          <div class="cap">Средние числа по большому парку. Конкретный диск может прожить двадцать лет или умереть на второй день.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Как это читать.</b> 1,4% в год звучит безобидно. Но это один диск из семидесяти каждый год. У человека с четырьмя дисками за десять лет хотя бы один отказ почти гарантирован. Вопрос не «сломается ли», а «что на нём будет в этот день».</div>
+        <div class="note" style="margin-top:10px"><b>Диски всё лучше.</b> Десять лет назад тот же показатель был около 2%. Большие гелиевые диски оказались надёжнее маленьких воздушных.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s19">
+  <div class="content">
+    <div class="kicker">4 · Трещины · как умирают</div>
+    <h2>Четыре смерти жёсткого диска</h2>
+    <div class="part rev">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что случилось</th><th>Как выглядит</th><th>Можно ли спасти данные</th></tr>
+          <tr><td>Плохие секторы</td><td class="d">магнитный слой местами перестал держать запись; диск молча переносит сектор в запас, пока запас есть</td><td class="d">да, если начать копировать сразу</td></tr>
+          <tr><td>Касание головки</td><td class="d">удар, пылинка, износ: головка задела зеркало. Щелчки, скрежет, диск не определяется</td><td class="d">в лаборатории, частично, дорого</td></tr>
+          <tr><td>Мотор или подшипник</td><td class="d">диск не раскручивается или гудит</td><td class="d">да: пластины переставляют в исправный корпус</td></tr>
+          <tr><td>Плата</td><td class="d">скачок питания, сгорел чип. Диск молчит</td><td class="d">да, но не простой заменой: на плате записаны калибровки именно этих головок</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Самоотчёт.</b> Диск ведёт счёт: сколько секторов перенёс, сколько ждут переноса, сколько раз не смог прочитать. Рост первых двух чисел - самый надёжный признак близкой смерти. Большое исследование Google 2007 года показало, что после первого перенесённого сектора шанс отказа за два месяца вырастает в десятки раз.</li>
+          <li><b>Но не всегда.</b> В том же исследовании больше трети умерших дисков не показали перед смертью ничего.</li>
+        </ul>
+      </div>
+      <div class="pimg"><img src="assets/p_dust.png" alt=""><div class="pcap">Масштаб бедствия: волос, частица дыма и след пальца рядом с головкой. Любой из них под головкой - это авария.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s20">
+  <div class="content">
+    <div class="kicker">4 · Трещины · среда</div>
+    <h2>Вибрация, крик и гелий: чего боится прибор с зазором в два нанометра</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_helium.png" alt=""><div class="pcap">Гелиевый диск заварен наглухо. Счётчик утечки гелия есть в его самоотчёте: когда газ уйдёт, диск остановится сам.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Соседи.</b> В стойке шестьдесят дисков, и каждый вибрирует. Головке соседа это мешает удержаться на дорожке в пятьдесят нанометров: она промахивается и ждёт следующего оборота. Диски в плохом корпусе работают заметно медленнее, чем те же диски поодиночке.</li>
+          <li><b>Крик.</b> В 2008 году инженер Sun снял ролик: он кричит на дисковую полку, и на графике задержек в этот момент вырастает пик. Звук - это тоже вибрация.</li>
+          <li><b>Пожаротушение.</b> Несколько раз целые дата-центры теряли диски при срабатывании газовой системы тушения. Виноват не газ, а рёв сопел: больше 120 децибел.</li>
+          <li><b>Высота.</b> Воздушному диску нужна плотная атмосфера. Выше трёх километров подушка под головкой становится слишком тонкой. Гелиевым всё равно: у них своя атмосфера.</li>
+          <li><b>Холод.</b> Настоящий мороз диску вреден: густеет смазка подшипника, а при внесении в тепло на пластинах выпадает роса.</li>
+        </ul>
+        <div class="note gold"><b>Вывод.</b> Жёсткий диск надёжен ровно в тех условиях, для которых сделан: неподвижно, в тишине, при 25-40 градусах. Поэтому в ноутбуках и телефонах его больше нет. А в дата-центрах, где тихо и ровно, он переживает свою гарантию.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s21">
+  <div class="bgimg"><img src="assets/ch_flash.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">5 · Керамический магнит</div>
+    <h1>Горсть электронов за стенкой толщиной в сорок атомов</h1>
+    <p class="lead">Честное предупреждение: магнита дальше нет. В твердотельном накопителе ничего не намагничено и ничего не движется. Бит там записан зарядом: несколько десятков электронов загнаны в ловушку из нитрида кремния, а это по химии настоящая керамика. Так что магнит теперь керамический, то есть метафорический. Глава про то, как запереть электрон на десять лет и почему с каждым разом дверь закрывается всё хуже.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s22">
+  <div class="content">
+    <div class="kicker">5 · Керамический магнит · ячейка</div>
+    <h2>Ячейка: транзистор с карманом, из которого нет выхода</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_cell.png" alt=""><div class="pcap">Заряд заперт между двумя слоями изолятора. Пока стенки целы, он сидит годами. Каждая запись оставляет в стенке микроскопическую трещину.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Обычный транзистор.</b> Кран: подал напряжение на затвор - ток пошёл. Убрал - перекрыл. Ничего не помнит.</li>
+          <li><b>С карманом.</b> Между затвором и каналом вставляют слой, окружённый изолятором со всех сторон. Электроны, попавшие туда, остаются: уйти им некуда. Их заряд мешает затвору открыть кран. Есть заряд - транзистор открывается туго, это «0». Нет заряда - легко, это «1».</li>
+          <li><b>Как загнать.</b> На затвор подают около 20 вольт. При таком напряжении электроны проходят сквозь изолятор толщиной 7-8 нанометров, хотя по законам школьной физики не должны: это туннельный эффект.</li>
+          <li><b>Как выгнать.</b> То же напряжение обратного знака. Но подать его можно только на целый блок ячеек сразу. Это и есть «вспышка», и из этого вырастут все проблемы следующей главы.</li>
+          <li><b>Как прочитать.</b> Подать на затвор среднее напряжение и посмотреть, пошёл ли ток. Чтение ничего не ломает и занимает десятки микросекунд.</li>
+        </ul>
+        <div class="note gold"><b>Цена записи.</b> Каждый проход электронов сквозь изолятор его портит: в нём застревают заряды и появляются дефекты. Ячейка - это дверь, которая с каждым открыванием закрывается чуть менее плотно.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s23">
+  <div class="content">
+    <div class="kicker">5 · Керамический магнит · уровни</div>
+    <h2>Один бит, два, три, четыре: как из стакана сделали мензурку</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Идея.</b> Заряд - не «есть или нет», а количество. Если различать не два уровня, а четыре, в ячейке два бита. Восемь уровней - три бита. Шестнадцать - четыре. Та же ячейка, в четыре раза больше данных, почти бесплатно.</li>
+          <li><b>Что плохого.</b> Уровни сдвигаются ближе. В современной ячейке сидят десятки или сотни электронов, и соседние уровни отличаются на считанные штуки. Утекла дюжина - и «5» превратилось в «4».</li>
+          <li><b>Запись медленнее.</b> Попасть в один уровень из шестнадцати с первого раза нельзя. Заряд добавляют порциями и после каждой проверяют: подлил, измерил, подлил ещё.</li>
+          <li><b>Ресурс меньше.</b> Изношенный изолятор держит заряд хуже. Двум уровням это всё равно, шестнадцати уже нет.</li>
+        </ul>
+        <table class="t" style="font-size:13.5px;margin-top:8px">
+          <tr><th>Бит в ячейке</th><th>Уровней</th><th>Циклов стирания</th><th>Где стоит</th></tr>
+          <tr><td>1</td><td class="d">2</td><td class="d">около 100 000</td><td class="d">промышленность, кэш внутри накопителя</td></tr>
+          <tr><td>2</td><td class="d">4</td><td class="d">3 000-10 000</td><td class="d">старые и серверные накопители</td></tr>
+          <tr><td>3</td><td class="d">8</td><td class="d">1 000-3 000</td><td class="d">почти всё, что продаётся сегодня</td></tr>
+          <tr><td>4</td><td class="d">16</td><td class="d">300-1 000</td><td class="d">дешёвые ёмкие накопители</td></tr>
+        </table>
+      </div>
+      <div class="pimg"><img src="assets/p_levels.png" alt=""><div class="pcap">Чем больше делений на мензурке, тем точнее надо наливать и тем заметнее каждая испарившаяся капля.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s24">
+  <div class="content">
+    <div class="kicker">5 · Керамический магнит · этажи</div>
+    <h2>Когда уменьшать стало некуда, стали строить вверх</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_tower.png" alt=""><div class="pcap">Микросхема флеша - небоскрёб из сотен одинаковых этажей. Каждый этаж - слой ячеек.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Тупик.</b> К 2012 году ячейки сжали до 15 нанометров. В такой помещалось несколько десятков электронов, а соседние ячейки наводили помехи друг на друга. Дальше уменьшать было нельзя.</li>
+          <li><b>Разворот.</b> Ячейки снова сделали крупными и поставили вертикально. На пластину наносят сотни чередующихся слоёв, потом протравливают сквозь всю стопку миллиарды узких колодцев и заполняют их. Каждое пересечение колодца со слоем - ячейка.</li>
+          <li><b>Керамика.</b> Заодно сменили карман. Вместо островка проводника - слой нитрида кремния, в котором электроны вязнут как мухи в янтаре. Это и есть наша «керамика»: такая ловушка меньше течёт и лучше переносит износ.</li>
+          <li><b>Счёт этажей.</b> 2013 год - 24 слоя. 2018 - 96. 2022 - больше 200. В 2026 серийно делают 321, и на подходе 400.</li>
+          <li><b>Главная трудность.</b> Колодец глубиной в несколько микрон и шириной в сто нанометров должен быть ровным сверху донизу. Это как просверлить шахту глубиной в километр и диаметром в два метра, и сделать это триллион раз на одной пластине.</li>
+        </ul>
+        <div class="note gold"><b>Что это дало.</b> Цена гигабайта флеша упала за десять лет в двадцать раз, и не за счёт мелкости, а за счёт высоты. Диски растут в плотности на проценты в год, флеш - этажами.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s25">
+  <div class="content">
+    <div class="kicker">5 · Керамический магнит · срок</div>
+    <h2>Лёд, который тает: сколько флеш помнит без питания</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Заряд утекает.</b> Изолятор не идеален. Электроны понемногу просачиваются обратно, и уровни сползают. Новая ячейка держит заряд десять лет и дольше. Изношенная - намного меньше.</li>
+          <li><b>Норма.</b> Отраслевой стандарт требует, чтобы накопитель, выработавший весь свой ресурс записи, без питания хранил данные не меньше года при 30 градусах для обычных моделей и трёх месяцев при 40 градусах для серверных.</li>
+          <li><b>Тепло - враг.</b> Утечка примерно удваивается на каждые несколько градусов. Накопитель, пролежавший лето в машине, стареет как за годы на полке.</li>
+          <li><b>Под питанием проще.</b> Работающий накопитель сам обходит свои ячейки, замечает сползшие уровни и переписывает данные заново. Он не хранит, он постоянно освежает.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что</th><th>Как стареет без питания</th></tr>
+          <tr><td>новый накопитель, прохладная полка</td><td class="d">десять лет и больше</td></tr>
+          <tr><td>сильно изношенный, комнатная температура</td><td class="d">норма - год</td></tr>
+          <tr><td>изношенный серверный, в тепле</td><td class="d">норма - три месяца</td></tr>
+          <tr><td>дешёвая флешка или карта памяти</td><td class="d">никто не обещает ничего</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Практический вывод.</b> Твердотельный накопитель - плохой архив. Положить на него семейные фотографии и убрать в шкаф на десять лет нельзя: это не лёд, а снег. Для шкафа годятся жёсткий диск и лента, и даже их стоит раз в несколько лет включать и перечитывать.</div>
+        <div class="note" style="margin-top:10px"><b>Симметрия.</b> У диска слабое место - механика, а запись держится десятилетиями. У флеша механики нет, зато сама запись смертна. Идеального льда нет ни там, ни там.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s26">
+  <div class="bgimg"><img src="assets/ch_controller.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">6 · Зимовщики</div>
+    <h1>Склад, где нельзя заменить коробку, не освободив весь стеллаж</h1>
+    <p class="lead">У флеша есть правило, которого нет ни у какого другого носителя: записать можно только в чистую ячейку, а очистить можно только целый блок. Перезаписи не существует. Весь твердотельный накопитель построен вокруг того, чтобы скрыть это от компьютера. Этим занят контроллер: маленький процессор, который без отдыха перекладывает данные с места на место. Глава про его работу и про то, почему накопитель замедляется, когда заполнен.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s27">
+  <div class="content">
+    <div class="kicker">6 · Зимовщики · правило</div>
+    <h2>Писать страницами, стирать блоками: источник всех странностей флеша</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_shelf.png" alt=""><div class="pcap">Чтобы заменить одну коробку, надо снять с полки все, вымыть полку и расставить заново. Поэтому коробку ставят на другую полку, а старую помечают как мусор.</div></div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Единица</th><th>Размер</th><th>Что с ней можно делать</th><th>Сколько длится</th></tr>
+          <tr><td>страница</td><td class="d">4-16 КБ</td><td class="d">прочитать; записать один раз, если чистая</td><td class="d">чтение 50 мкс, запись 0,5-1 мс</td></tr>
+          <tr><td>блок</td><td class="d">сотни страниц, 4-24 МБ</td><td class="d">стереть целиком</td><td class="d">3-5 мс</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Задача.</b> Изменить один байт в файле. На диске головка едет на то же место и пишет поверх. На флеше так нельзя: страница занята.</li>
+          <li><b>Что делает контроллер.</b> Пишет новую версию страницы в любое чистое место. Старую помечает как недействительную. В своей таблице исправляет запись: «то, что компьютер считает сектором номер 5000, теперь лежит вот тут».</li>
+          <li><b>Следствие.</b> Адрес, который видит компьютер, и место, где данные лежат на самом деле, никак не связаны. Файл, записанный «подряд», физически разбросан по всем микросхемам. И это нормально: ехать никуда не надо.</li>
+        </ul>
+        <div class="note gold"><b>Таблица адресов.</b> На каждый терабайт флеша она занимает около гигабайта. Хорошие накопители держат её в собственной оперативной памяти. Дешёвые экономят на этой памяти и ходят за адресами на сам флеш, поэтому под нагрузкой они заметно медленнее.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s28">
+  <div class="content">
+    <div class="kicker">6 · Зимовщики · уборка</div>
+    <h2>Сборка мусора: почему накопитель пишет втрое больше, чем его просили</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Мусор копится.</b> Недействительные страницы занимают место, но стереть их поодиночке нельзя. Блок, где половина страниц живая, а половина мусор, не стереть: погибнет живое.</li>
+          <li><b>Уборка.</b> Контроллер выбирает блок, где мусора больше всего. Живые страницы переписывает в чистый блок. Старый стирает. Получил свободное место, потратив на него запись.</li>
+          <li><b>Усиление записи.</b> Компьютер попросил записать гигабайт, а флеш в итоге принял три: один настоящий и два переложенных при уборке. Это отношение называют коэффициентом усиления записи, и ресурс ячеек тратится по нему, а не по тому, что видит пользователь.</li>
+          <li><b>Заполненность.</b> Пустой накопитель: чистых блоков полно, убирать не надо. Заполненный на 95%: в каждом блоке почти всё живое, и ради одной чистой страницы приходится перекладывать двадцать. Отсюда «накопитель стал медленным, когда закончилось место».</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Приём</th><th>Что делает</th></tr>
+          <tr><td>Скрытый запас</td><td class="d">7-28% флеша компьютеру не показывают вообще: это место для манёвра при уборке</td></tr>
+          <tr><td>Команда «забудь»</td><td class="d">система сообщает накопителю, какие секторы освободились после удаления файла; без неё он считал бы удалённое живым и берёг его</td></tr>
+          <tr><td>Выравнивание износа</td><td class="d">редко меняющиеся данные специально перекладывают, чтобы их блоки тоже участвовали в работе и все старели одинаково</td></tr>
+          <tr><td>Уборка в простое</td><td class="d">когда компьютер молчит, контроллер наводит порядок впрок</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Ресурс на коробке.</b> Обычный накопитель на терабайт гарантирует 600 терабайт записи. Это шестьсот полных перезаписей, или 330 гигабайт в день пять лет подряд. Обычный человек пишет 20-40 в день. Умереть от износа ячеек домашнему накопителю трудно: он умирает от другого.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s29">
+  <div class="content">
+    <div class="kicker">6 · Зимовщики · обман скорости</div>
+    <h2>Почему накопитель пишет на 7 гигабайт в секунду только первые полминуты</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Проблема.</b> Записать в ячейку три или четыре бита - это попасть в один уровень из восьми или шестнадцати. Медленно: сотни мегабайт в секунду, а у четырёхбитных ячеек меньше ста.</li>
+          <li><b>Трюк.</b> Часть чистых ячеек временно используют в режиме «один бит на ячейку». В таком режиме запись в десять раз быстрее. Данные сначала летят туда.</li>
+          <li><b>Расплата.</b> Этот быстрый буфер конечен: десятки гигабайт, и чем полнее накопитель, тем он меньше. Когда он кончается, запись идёт напрямую в плотные ячейки, а контроллер ещё и разгребает буфер. Скорость падает в три-десять раз.</li>
+          <li><b>Потом.</b> В простое контроллер переписывает содержимое буфера в плотный вид и освобождает его. Через несколько минут накопитель снова быстрый.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="dg">
+          <div class="band">запись одного большого файла на 200 гигабайт</div>
+          <div class="row"><div class="bx cy"><b>первые 30-60 ГБ</b><span>5-7 ГБ/с: быстрый буфер</span></div><div class="arr">→</div><div class="bx"><b>дальше, три бита на ячейку</b><span>1-1,5 ГБ/с</span></div><div class="arr">→</div><div class="bx rd"><b>дальше, четыре бита на ячейку</b><span>80-200 МБ/с: медленнее жёсткого диска</span></div></div>
+          <div class="cap">Числа на коробке измерены в первом прямоугольнике. Тесты длиной в гигабайт до второго не доходят никогда.</div>
+        </div>
+        <div class="note gold" style="margin-top:14px"><b>Вывод покупателю.</b> Дешёвый ёмкий накопитель на четырёхбитных ячейках прекрасен для игр и фильмов, которые пишутся один раз и потом читаются. Для монтажа видео и ежедневного копирования сотен гигабайт он хуже старого жёсткого диска.</div>
+        <div class="note" style="margin-top:10px"><b>Перегрев.</b> Второй обрыв скорости: контроллер под нагрузкой греется до 80-90 градусов и сам себя притормаживает. Отсюда радиаторы на накопителях размером с жвачку.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s30">
+  <div class="content">
+    <div class="kicker">6 · Зимовщики · ошибки</div>
+    <h2>Флеш врёт при каждом чтении, и это заложено в проект</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Сырые ошибки.</b> Современная плотная ячейка ошибается примерно в одном бите из тысячи. Без исправления накопитель не смог бы прочитать ни одного файла.</li>
+          <li><b>Коррекция.</b> К каждой странице дописывают десятки и сотни байт избыточных кодов. Контроллер при чтении решает математическую задачу и восстанавливает исходное. Если не вышло с первого раза, перечитывает с другими порогами напряжения и пробует снова.</li>
+          <li><b>Соседи мешают.</b> Чтение страницы слегка подзаряжает соседние. Если одну страницу читать миллионы раз, соседние испортятся. Контроллер считает чтения и вовремя переписывает блок.</li>
+          <li><b>Запас.</b> Часть флеша отведена на замену умершим блокам. Пока запас есть, пользователь не видит ничего.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>Жёсткий диск</th><th>Твердотельный накопитель</th></tr>
+          <tr><td>Типичная смерть</td><td class="d">механика, постепенно</td><td class="d">контроллер или прошивка, мгновенно</td></tr>
+          <tr><td>Предупреждает</td><td class="d">часто: щелчки, перенос секторов</td><td class="d">редко</td></tr>
+          <tr><td>Восстановление данных</td><td class="d">отработанный ремесленный процесс</td><td class="d">трудно: данные размазаны, часто зашифрованы самим накопителем</td></tr>
+          <tr><td>Удар и вибрация</td><td class="d">смертельны</td><td class="d">безразличны</td></tr>
+          <tr><td>Доля отказов в год</td><td class="d">1-1,5%</td><td class="d">около 1%</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Смерть по расписанию.</b> В 2019 году выяснилось, что серверные накопители одной серии навсегда отключаются ровно через 32 768 часов работы: счётчик в прошивке переполнялся. Данные и флеш были целы, накопитель просто отказывался их отдавать. Все диски, купленные в один день, умирали в один час, вместе со своими зеркалами.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s31">
+  <div class="bgimg"><img src="assets/ch_roads.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">7 · Ледовые дороги</div>
+    <h1>Протокол, написанный для вращающегося блина, тормозил флеш десять лет</h1>
+    <p class="lead">Мало быстро хранить, надо ещё довезти. Первые твердотельные накопители притворялись жёсткими дисками: тот же разъём, тот же язык команд, та же очередь из одного окошка. Потом для них проложили отдельную дорогу. Глава про три буквы, которые все путают, про планку размером с жвачку и про то, почему двенадцатикратная разница на коробке превращается в секунды в жизни.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s32">
+  <div class="content">
+    <div class="kicker">7 · Ледовые дороги · протоколы</div>
+    <h2>Одна очередь на 32 команды против шестидесяти пяти тысяч очередей</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>SATA, 2003.</b> Тонкий кабель вместо широкого шлейфа. Язык команд унаследован от дисков восьмидесятых. Одна очередь, в ней до 32 команд: у диска одна головка, больше ему всё равно не переварить. Потолок линии - 600 мегабайт в секунду.</li>
+          <li><b>Флеш упёрся.</b> Уже к 2012 году накопители были быстрее, чем позволял кабель. А главное, они могли выполнять тысячи запросов одновременно, но протокол разрешал подавать их только через одно окошко.</li>
+          <li><b>NVMe, 2011.</b> Язык, написанный заново под память без механики. Накопитель подключается прямо к шине процессора, той же, что и видеокарта. Очередей до 65 тысяч, в каждой до 65 тысяч команд: каждое ядро процессора получает собственное окошко и не ждёт соседей.</li>
+          <li><b>Короче путь.</b> Команда доходит до накопителя вдвое меньшим числом шагов внутри системы. На быстром флеше время, которое тратит сама операционная система, стало сравнимо с временем работы накопителя.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>SATA</th><th>NVMe</th></tr>
+          <tr><td>Придуман для</td><td class="d">жёсткого диска</td><td class="d">флеша</td></tr>
+          <tr><td>Очередей</td><td class="d">1</td><td class="d">до 65 535</td></tr>
+          <tr><td>Команд в очереди</td><td class="d">32</td><td class="d">до 65 536</td></tr>
+          <tr><td>Потолок скорости</td><td class="d">0,55 ГБ/с</td><td class="d">3,5 / 7 / 14 ГБ/с по поколениям шины</td></tr>
+          <tr><td>Случайных операций в секунду</td><td class="d">до 90 тысяч</td><td class="d">миллион и больше</td></tr>
+          <tr><td>Жёсткий диск для сравнения</td><td class="d" colspan="2">0,25 ГБ/с и 100 операций</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Где настоящий скачок.</b> Не между двумя столбцами, а между последней строкой и остальными. Переход с диска на любой твердотельный накопитель - это в тысячу раз больше случайных операций. Переход с SATA на NVMe - ещё в десять. Первое меняет ощущение от компьютера, второе заметно в основном в тестах.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s33">
+  <div class="content">
+    <div class="kicker">7 · Ледовые дороги · путаница</div>
+    <h2>Форма, разъём и язык: три разные вещи, которые называют одним словом</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_formfactors.png" alt=""><div class="pcap">Три формы: диск 3,5 дюйма, накопитель 2,5 дюйма и планка M.2 длиной 80 миллиметров.</div></div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Слово</th><th>Что это на самом деле</th><th>Чего оно не обещает</th></tr>
+          <tr><td>SSD</td><td class="d">тип носителя: флеш вместо пластин</td><td class="d">ни скорости, ни разъёма</td></tr>
+          <tr><td>M.2</td><td class="d">форма: планка 22 мм шириной, обычно 80 мм длиной</td><td class="d">что внутри NVMe: бывают M.2 с языком SATA, и они втрое-десятикратно медленнее</td></tr>
+          <tr><td>SATA</td><td class="d">и разъём, и язык команд</td><td class="d">что это жёсткий диск: бывают и флеш-накопители</td></tr>
+          <tr><td>NVMe</td><td class="d">язык команд поверх шины процессора</td><td class="d">конкретной скорости: зависит от поколения шины и числа линий</td></tr>
+          <tr><td>PCIe 3.0 / 4.0 / 5.0</td><td class="d">поколение шины: каждое вдвое быстрее</td><td class="d">что накопитель эту скорость выдаст</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Типичная ошибка.</b> Купить планку M.2 с языком SATA, вставить в гнездо, которое понимает только NVMe, и получить накопитель, которого компьютер не видит. Или наоборот. Гнёзда выглядят почти одинаково и отличаются вырезом.</li>
+          <li><b>Вторая.</b> Поставить накопитель пятого поколения в плату третьего. Будет работать, на скорости третьего.</li>
+        </ul>
+        <div class="note gold"><b>В серверах.</b> Планка-жвачка там неудобна: не вынуть на ходу, плохо охлаждается. Там свои формы, от привычной коробочки 2,5 дюйма до длинных «линеек», которые вставляют в стойку десятками, как книги на полку.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s34">
+  <div class="content">
+    <div class="kicker">7 · Ледовые дороги · жизнь</div>
+    <h2>Почему разница в двенадцать раз на коробке даёт три секунды в жизни</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что на коробке.</b> Чтение подряд большого файла при глубокой очереди запросов: 7 гигабайт в секунду против 0,55. Такая нагрузка в обычной жизни встречается при копировании больших файлов и почти нигде больше.</li>
+          <li><b>Что в жизни.</b> Запуск программы - это тысячи мелких чтений по одному, каждое следующее зависит от предыдущего. Очередь глубиной в один. Тут скорость определяет время ответа одной ячейки и контроллера, и у NVMe с SATA оно отличается не в двенадцать раз, а в полтора-два.</li>
+          <li><b>Дальше не накопитель.</b> Прочитанное надо распаковать, разобрать, скомпилировать шейдеры, отправить текстуры в видеокарту. Это работа процессора. Когда чтение занимает десятую часть загрузки, ускорять его вдесятеро бессмысленно.</li>
+          <li><b>Где NVMe нужен всерьёз.</b> Монтаж видео, базы данных, сборка больших программ, виртуальные машины, обучение нейросетей: везде, где много потоков одновременно читают и пишут.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Задача</th><th>Жёсткий диск</th><th>SATA SSD</th><th>NVMe</th></tr>
+          <tr><td>загрузка системы</td><td class="d">40-60 с</td><td class="d">12-15 с</td><td class="d">10-12 с</td></tr>
+          <tr><td>загрузка уровня в игре</td><td class="d">50-70 с</td><td class="d">15-20 с</td><td class="d">12-17 с</td></tr>
+          <tr><td>копирование файла 50 ГБ</td><td class="d">4 мин</td><td class="d">1,5 мин</td><td class="d">10-20 с</td></tr>
+          <tr><td>случайное чтение по одному запросу</td><td class="d">0,5 МБ/с</td><td class="d">30-40 МБ/с</td><td class="d">60-90 МБ/с</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Оговорка.</b> Времена - типичные порядки, а не замеры конкретной системы.</div>
+        <div class="note gold" style="margin-top:10px"><b>Мост к «Плантации».</b> Игры научились читать с накопителя почти прямо в видеопамять, минуя распаковку на процессоре. Только после этого быстрая дорога начала что-то менять в загрузке. Быстрый склад бесполезен, пока узкое место - грузчик.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s35">
+  <div class="bgimg"><img src="assets/ch_map.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">8 · Карта</div>
+    <h1>Накопитель не знает, что такое файл</h1>
+    <p class="lead">Для диска и для флеша мир одинаков: длинный ряд пронумерованных ячеек по четыре килобайта. Ни имён, ни папок, ни дат. Всё это рисует поверх операционная система, и рисунок называется файловой системой. Глава про то, как устроена карта, почему «удалить» не значит стереть, откуда берётся фрагментация и чем карта на диске отличается от карты на флеше.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s36">
+  <div class="content">
+    <div class="kicker">8 · Карта · устройство</div>
+    <h2>Три вещи, из которых состоит любая файловая система</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>Клетки</h3>
+        <p>Всё пространство нарезано на блоки, обычно по 4 килобайта. Файл в один байт занимает блок целиком. Файл в 5 килобайт - два блока.</p>
+        <p>Отсюда «размер» и «размер на диске» в свойствах файла. Папка с сотней тысяч мелких файлов занимает в разы больше, чем сумма их содержимого.</p>
+      </div>
+      <div class="card">
+        <h3>Учётная книга</h3>
+        <p>На каждый файл есть запись: размер, даты, права и главное - список блоков, в которых лежит содержимое. Имя файла хранится отдельно, в папке, а папка - это просто файл со списком «имя - номер записи».</p>
+        <p>Переименовать или перенести файл в пределах одного тома - это исправить строчку в папке. Данные никуда не едут, поэтому это мгновенно.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">Карта свободного</h3>
+        <p>Отдельная таблица: по биту на блок, занят или свободен. Когда файлу нужно место, система ищет в ней подходящий свободный кусок.</p>
+        <p>От того, как она ищет, зависит, будут ли файлы лежать подряд или лохмотьями. Это единственное место, где карта решает что-то про скорость.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Почему флешка не берёт фильм.</b> Старая система, в которой до сих пор размечают флешки, хранит размер файла в 32 битах. Больше 4 гигабайт минус один байт в такую запись не помещается. Место есть, а число записать некуда.</div>
+      <div class="note gold"><b>Два этажа адресов.</b> Файловая система думает, что блок 5000 лежит после блока 4999. У твердотельного накопителя под этим свой слой перевода, и физически они могут быть где угодно. Карта нарисована поверх другой карты.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s37">
+  <div class="content">
+    <div class="kicker">8 · Карта · фрагментация</div>
+    <h2>Файл лохмотьями: болезнь диска, которой у флеша нет</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Как получается.</b> Записали три файла подряд. Удалили средний, осталась дыра в 10 мегабайт. Пишем новый на 50: система кладёт первые 10 в дыру, а остальное туда, где нашлось место. Файл теперь из двух кусков. Через год работы у большого файла их тысячи.</li>
+          <li><b>Чем это плохо для диска.</b> Каждый кусок - это переезд головки и ожидание оборота: 12 миллисекунд. Файл из тысячи кусков читается на 12 секунд дольше, чем тот же файл подряд. Вспомните пятисоткратную разницу из главы 3.</li>
+          <li><b>Дефрагментация.</b> Программа, которая ночью перекладывает куски так, чтобы каждый файл лежал подряд. В девяностых на неё смотрели как на мультфильм с разноцветными квадратиками.</li>
+          <li><b>Флешу всё равно.</b> Ехать никуда не надо: любой блок доступен за одно и то же время. К тому же «подряд» с точки зрения системы физически всё равно разбросано. Дефрагментация ему только вредит: тратит ресурс записи впустую.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>Жёсткий диск</th><th>Флеш</th></tr>
+          <tr><td>Файл из тысячи кусков</td><td class="d">секунды лишнего ожидания</td><td class="d">незаметно</td></tr>
+          <tr><td>Дефрагментация</td><td class="d">полезна</td><td class="d">вредна</td></tr>
+          <tr><td>Что делает система «для оптимизации»</td><td class="d">перекладывает файлы</td><td class="d">сообщает накопителю, какие блоки свободны</td></tr>
+          <tr><td>Заполненность под 100%</td><td class="d">файлы дробятся сильнее</td><td class="d">уборка мусора душит запись, глава 6</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Одно слово, три разные болезни.</b> У диска дробится файл, и страдает время. В оперативной памяти и видеопамяти дробится свободное место, и большой кусок некуда положить: об этом «Плантация» и «Торнадо». У флеша дробится блок на живое и мусор, и страдает ресурс. Лечатся все три одинаково: перекладыванием, только цена разная.</div>
+        <div class="note" style="margin-top:10px"><b>Правило на оба случая.</b> Держите свободными 15-20% тома. Диску это даёт место для целых кусков, флешу - место для манёвра.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s38">
+  <div class="content">
+    <div class="kicker">8 · Карта · удаление</div>
+    <h2>«Удалить» - это вычеркнуть строчку. Данные остаются во льду</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что происходит.</b> Запись о файле помечается свободной, его блоки в карте помечаются свободными. Содержимое блоков никто не трогает: стирать 50 гигабайт было бы долго и незачем.</li>
+          <li><b>На жёстком диске.</b> Данные лежат на месте, пока поверх не запишут что-то новое. Через день их можно вернуть целиком, через месяц активной работы - кусками. На этом стоит целая отрасль восстановления данных и половина криминалистики.</li>
+          <li><b>На флеше иначе.</b> Система сразу сообщает накопителю: эти блоки свободны. Контроллер помечает страницы мусором и при ближайшей уборке стирает их физически. Часто это вопрос минут. Удалённое с твердотельного накопителя обычно не возвращается никак.</li>
+          <li><b>Быстрое форматирование.</b> То же вычёркивание, только всей книги сразу. Данные на диске остаются почти целиком.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Как стереть наверняка</th><th>Жёсткий диск</th><th>Флеш</th></tr>
+          <tr><td>Записать поверх нули один раз</td><td class="d">достаточно</td><td class="d">ненадёжно: запись уходит в другие ячейки, старые остаются в скрытом запасе</td></tr>
+          <tr><td>35 проходов случайными данными</td><td class="d">миф из девяностых: один проход на современной плотности не оставляет следов</td><td class="d">то же плюс износ</td></tr>
+          <tr><td>Команда стирания самого накопителя</td><td class="d">работает, часы</td><td class="d">правильный способ: секунды</td></tr>
+          <tr><td>Уничтожить ключ шифрования</td><td class="d">если диск шифрованный</td><td class="d">мгновенно: почти все накопители шифруют сами</td></tr>
+          <tr><td>Размагничивание</td><td class="d">работает и убивает диск</td><td class="d">бесполезно: там нечего размагничивать</td></tr>
+          <tr><td>Шредер</td><td class="d">работает</td><td class="d">работает, если частицы мельче микросхемы</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Обе стороны одной медали.</b> То, что спасает после случайного удаления, выдаёт вас при продаже старого диска. Проверки показывают, что с заметной доли подержанных дисков читаются документы и фотографии прежних владельцев.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s39">
+  <div class="content">
+    <div class="kicker">8 · Карта · целостность</div>
+    <h2>Что будет, если свет погас посреди записи</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Беда.</b> Создать файл - это три записи в разных местах: данные, учётная запись, карта свободного. Питание пропало после второй. Блоки помечены занятыми, а файла нет. Или файл есть, а его блоки считаются свободными и скоро достанутся другому.</li>
+          <li><b>Журнал.</b> Перед изменением система пишет в отдельное место: «собираюсь сделать то-то». Сделала - зачеркнула. После сбоя читает журнал и либо доделывает, либо откатывает. Проверка тома после сбоя заняла секунды вместо часов.</li>
+          <li><b>Не перезаписывать вообще.</b> Новейшие системы никогда не пишут поверх старого. Новая версия блока кладётся в свободное место, и в самом конце одной операцией переключается указатель. Либо старое целиком, либо новое целиком.</li>
+          <li><b>Побочный подарок.</b> Раз старые блоки не затёрты, их можно не освобождать. Получается мгновенный снимок всего тома: «как было в полдень». Он ничего не стоит, пока данные не начнут меняться.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Поколение</th><th>Что умеет</th><th>Примеры</th></tr>
+          <tr><td>без журнала</td><td class="d">после сбоя проверять весь том</td><td class="d">то, чем размечены флешки</td></tr>
+          <tr><td>с журналом</td><td class="d">быстро восстановить согласованность карты</td><td class="d">системы Windows и Linux по умолчанию</td></tr>
+          <tr><td>запись в новое место</td><td class="d">снимки, сжатие, контрольные суммы каждого блока</td><td class="d">ZFS, Btrfs, система Apple</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Контрольные суммы.</b> Обычная файловая система верит накопителю на слово: что вернул, то и правда. Новые хранят для каждого блока его отпечаток и при чтении сверяют. Если накопитель молча вернул испорченное, система это видит, а при наличии второй копии сама чинит. Зачем это нужно, покажет глава 12.</div>
+        <div class="note" style="margin-top:10px"><b>Чего журнал не обещает.</b> Он бережёт карту, а не содержимое. После сбоя файл может оказаться целым по учёту и с мусором внутри.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s40">
+  <div class="bgimg"><img src="assets/ch_station.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">9 · Станция</div>
+    <h1>Один диск умрёт обязательно. Вопрос, заметит ли это кто-нибудь</h1>
+    <p class="lead">Раз отказ диска - дело времени, из дисков строят систему, которая переживает потерю любого из них. Это и есть система хранения: десятки и тысячи накопителей, которые снаружи выглядят как один, большой и бессмертный. Глава про то, как из ненадёжных частей собрать надёжное целое, где у этой арифметики подвох и почему самая надёжная станция всё равно не заменяет вторую станцию.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s41">
+  <div class="content">
+    <div class="kicker">9 · Станция · массивы</div>
+    <h2>Пять способов собрать диски в упряжку</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_sled.png" alt=""><div class="pcap">Упряжка тянет и без одной собаки. Вопрос в том, что будет, если до замены выпадет вторая.</div></div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Схема</th><th>Как устроена</th><th>Полезная ёмкость из 6 дисков</th><th>Переживёт отказ</th></tr>
+          <tr><td>Чередование</td><td class="d">данные режутся полосками по всем дискам: быстро и хрупко</td><td class="d">6</td><td class="d">ни одного: теряется всё</td></tr>
+          <tr><td>Зеркало</td><td class="d">каждый блок на двух дисках</td><td class="d">3</td><td class="d">одного в каждой паре</td></tr>
+          <tr><td>Одна чётность</td><td class="d">на каждые пять блоков данных шестой - их сумма; любой один восстанавливается вычитанием</td><td class="d">5</td><td class="d">любого одного</td></tr>
+          <tr><td>Две чётности</td><td class="d">то же, с двумя независимыми суммами</td><td class="d">4</td><td class="d">любых двух</td></tr>
+          <tr><td>Зеркало из полосок</td><td class="d">скорость чередования, надёжность зеркала</td><td class="d">3</td><td class="d">одного в каждой паре</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Откуда.</b> Беркли, 1987 год: Паттерсон, Гибсон и Кац предложили вместо одного дорогого большого диска брать много дешёвых маленьких и страховать их друг другом. Статья называлась «Довод в пользу избыточных массивов недорогих дисков».</li>
+          <li><b>Чётность на пальцах.</b> Записали числа 3, 7, 5 и их сумму 15. Пропало второе: 15 минус 3 минус 5 равно 7. В железе вместо сложения побитовое исключающее «или», но смысл тот же.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s42">
+  <div class="content">
+    <div class="kicker">9 · Станция · подвох</div>
+    <h2>Почему массив с одной чётностью умер вместе с ростом дисков</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Восстановление.</b> Диск вынули, вставили новый. Чтобы заполнить его, надо прочитать все остальные диски от начала до конца и пересчитать недостающее.</li>
+          <li><b>Время.</b> Диск на 20 терабайт при 200 мегабайтах в секунду читается 28 часов, и это в идеале. Под рабочей нагрузкой - несколько суток. Всё это время массив без страховки.</li>
+          <li><b>Невосстановимая ошибка чтения.</b> В паспорте обычного диска написано: один нечитаемый бит на 10 в 14-й степени прочитанных. Это один сбой на 12,5 терабайта. При восстановлении массива из шести дисков по 20 терабайт надо прочитать сто.</li>
+          <li><b>Итог.</b> По паспортным числам восстановление почти наверняка наткнётся на нечитаемый сектор, а второй страховки нет. На практике диски лучше паспорта, но риск реальный. К тому же диски из одной партии, с одной полки и одного возраста умирают дружно.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Размер диска</th><th>Время восстановления в идеале</th><th>Прочитать при восстановлении, 6 дисков</th></tr>
+          <tr><td>1 ТБ</td><td class="d">2 часа</td><td class="d">5 ТБ</td></tr>
+          <tr><td>8 ТБ</td><td class="d">12 часов</td><td class="d">40 ТБ</td></tr>
+          <tr><td>20 ТБ</td><td class="d">28 часов</td><td class="d">100 ТБ</td></tr>
+          <tr><td>44 ТБ</td><td class="d">двое с половиной суток</td><td class="d">220 ТБ</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Что делают теперь.</b> Две чётности как минимум. Серверные диски с паспортной ошибкой в десять раз реже. Регулярная проверка: раз в месяц массив сам перечитывает всё и чинит найденное, пока страховка ещё цела. И диски из разных партий.</div>
+        <div class="note" style="margin-top:10px"><b>Общий закон.</b> Ёмкость диска выросла в сорок раз, скорость чтения - в два. Всё, что требует прочитать диск целиком, стало в двадцать раз дольше, и окно уязвимости выросло вместе с ним.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s43">
+  <div class="content">
+    <div class="kicker">9 · Станция · не копия</div>
+    <h2>Массив - это не резервная копия</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Беда</th><th>Массив с чётностью</th><th>Отдельная копия</th></tr>
+          <tr><td>умер диск</td><td class="d">спасает</td><td class="d">спасает</td></tr>
+          <tr><td>удалил папку по ошибке</td><td class="d">удалил на всех дисках сразу</td><td class="d">спасает</td></tr>
+          <tr><td>вирус зашифровал файлы</td><td class="d">зашифровал на всех дисках сразу</td><td class="d">спасает, если копия отключена</td></tr>
+          <tr><td>сгорел контроллер или блок питания</td><td class="d">может убить все диски</td><td class="d">спасает</td></tr>
+          <tr><td>пожар, кража, потоп</td><td class="d">нет</td><td class="d">спасает, если в другом месте</td></tr>
+          <tr><td>ошибка в программе портит данные месяц</td><td class="d">нет</td><td class="d">спасает, если есть старые версии</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>В чём разница.</b> Массив защищает от поломки железа и даёт работать без остановки. Копия защищает от всего остального, включая вас самих.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Правило «три - два - один».</b> Три экземпляра данных. На двух разных типах носителей. Один из них в другом здании. Формулу придумал фотограф для коллег в 2000-х, и ничего лучше с тех пор не предложено.</li>
+          <li><b>Добавка последних лет.</b> Один экземпляр должен быть недоступен по сети вообще или защищён от изменения. Шифровальщики первым делом ищут и уничтожают резервные копии, до которых могут дотянуться.</li>
+          <li><b>И ещё одна.</b> Копия, восстановление из которой ни разу не пробовали, копией не считается. Два самых известных случая потери данных в истории (глава 12) случились в организациях, где копии «были».</li>
+        </ul>
+        <div class="note gold"><b>Синхронизация - тоже не копия.</b> Облачная папка, которая повторяет всё, что происходит на компьютере, повторит и удаление, и шифрование. Спасают только хранимые старые версии.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s44">
+  <div class="content">
+    <div class="kicker">9 · Станция · три способа отдавать</div>
+    <h2>Файлы, блоки и объекты: что именно станция даёт наружу</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>Файлы по сети</h3>
+        <p>Станция сама ведёт файловую систему и показывает наружу папки. Компьютеры подключают их как сетевой диск.</p>
+        <p>Просто, удобно делить между людьми. Домашняя коробка с четырьмя дисками и офисная «общая папка» - это оно. Медленнее остального: каждое действие проходит через сеть и чужую учётную книгу.</p>
+      </div>
+      <div class="card">
+        <h3>Блоки по сети</h3>
+        <p>Станция отдаёт кусок сырого пространства. Сервер видит его как собственный диск и сам размечает.</p>
+        <p>Так подключают базы данных и виртуальные машины. Отдельная быстрая сеть только для хранения, задержки в сотни микросекунд. Дорого, сложно, один хозяин у каждого тома.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">Объекты</h3>
+        <p>Ни папок, ни блоков. Есть ключ и есть содержимое: «положи это под таким именем», «дай то, что лежит под таким именем». Изменить кусок нельзя, только заменить целиком.</p>
+        <p>Придумано для облака в 2006 году. Зато масштабируется до триллионов объектов на тысячах машин. Все фотографии, видео и резервные копии мира лежат так.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Страховка в масштабе облака.</b> Чётность для тысяч машин: объект режут на 17 частей, считают к ним 3 избыточных и раскладывают 20 кусков по 20 разным стойкам. Любые 17 восстанавливают целое. Накладные расходы 18% вместо 200% у трёх копий.</div>
+      <div class="note gold"><b>Одиннадцать девяток.</b> Облака обещают сохранность 99,999999999% в год. Это означает: из десяти миллионов объектов один теряется раз в десять тысяч лет. Число про железо. От удаления по ошибке и от неоплаченного счёта оно не защищает.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s45">
+  <div class="bgimg"><img src="assets/ch_core.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">10 · Ледяной керн</div>
+    <h1>Километр плёнки в коробке размером с книгу</h1>
+    <p class="lead">Учёные в Антарктиде бурят лёд и достают столбик, в котором слой за слоем записаны восемьсот тысяч лет климата. Читать его можно только подряд и только достав с полки. У данных есть такой же носитель, и его хоронят каждые пять лет с 1980-х. Тем временем на нём лежит архив ЦЕРН, резервные копии облаков и фильмы всех киностудий. Глава про ленту и про то, почему самое холодное хранится на самом старом.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s46">
+  <div class="content">
+    <div class="kicker">10 · Ледяной керн · лента</div>
+    <h2>Лента в 2026 году: тридцать терабайт на катушке</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Устройство.</b> Пластиковая плёнка шириной 12,65 миллиметра и длиной около километра, покрытая магнитными частицами. Одна катушка в картридже, вторая в приводе. Головка неподвижна, плёнка летит мимо неё со скоростью несколько метров в секунду.</li>
+          <li><b>Как помещается.</b> На ширине плёнки лежат тысячи параллельных дорожек. Головка пишет несколько десятков за проход, доходит до конца, сдвигается на долю миллиметра и идёт обратно. Картридж заполняется за сотню с лишним проходов туда и обратно.</li>
+          <li><b>Числа.</b> Поколение 2025 года: 30 терабайт без сжатия, запись подряд до 400 мегабайт в секунду. Это быстрее жёсткого диска.</li>
+          <li><b>Слабость одна.</b> Чтобы прочитать файл из середины, плёнку надо перемотать: в среднем минута. Лента - это носитель, который умеет только «подряд».</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>Жёсткий диск</th><th>Лента</th></tr>
+          <tr><td>Ёмкость одной штуки</td><td class="d">до 44 ТБ</td><td class="d">30 ТБ</td></tr>
+          <tr><td>Чтение подряд</td><td class="d">250 МБ/с</td><td class="d">до 400 МБ/с</td></tr>
+          <tr><td>Доступ к случайному месту</td><td class="d">12 мс</td><td class="d">минута-две</td></tr>
+          <tr><td>Что лежит на полке</td><td class="d">носитель с механикой и электроникой</td><td class="d">только плёнка в пластике</td></tr>
+          <tr><td>Электричество на хранение</td><td class="d">5-8 Вт постоянно</td><td class="d">ноль</td></tr>
+          <tr><td>Заявленный срок</td><td class="d">гарантия 5 лет</td><td class="d">до 30 лет на полке</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Почему дёшево.</b> В картридже нет ничего, кроме плёнки. Мотор, головки и электроника стоят в приводе, одном на тысячи картриджей. У диска всё это своё на каждые 20 терабайт. Плюс лента на полке не потребляет ничего, а диск в стойке крутится и греется круглые сутки.</div>
+        <div class="note" style="margin-top:10px"><b>Запас роста.</b> Бит на ленте в десятки раз крупнее, чем на диске: площадь плёнки огромна. В лабораториях уже показали сотни терабайт на картридж.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s47">
+  <div class="content">
+    <div class="kicker">10 · Ледяной керн · библиотека</div>
+    <h2>Библиотека с роботом и архив, из которого отвечают через сутки</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_library.png" alt=""><div class="pcap">Ленточная библиотека: тысячи картриджей в ячейках и рука на рельсе. Достать, вставить в привод, перемотать, прочитать, вернуть.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Устройство.</b> Шкаф или целый зал. Вдоль стен ячейки с картриджами, между ними ездит робот, в торце десяток-другой приводов. В большой библиотеке десятки тысяч картриджей: эксабайт в одном помещении.</li>
+          <li><b>Кто пользуется.</b> Физики ЦЕРН держат на ленте сотни петабайт данных ускорителя. Киностудии - исходники фильмов. Облака - самый дешёвый ярус хранения. Банки и больницы - то, что закон велит хранить десятилетиями.</li>
+          <li><b>Архив как услуга.</b> У крупнейшего облака самый холодный ярус стоит около доллара за терабайт в месяц. Плата за это - ожидание: запрос на извлечение выполняется от двенадцати часов до двух суток. Что именно стоит за услугой, компания не раскрывает.</li>
+          <li><b>История с почтой.</b> В феврале 2011 года ошибка в обновлении стёрла ящики десятков тысяч пользователей почты Google во всех дата-центрах сразу: копии на дисках послушно повторили удаление. Данные вернули с ленты. На это ушло несколько дней.</li>
+        </ul>
+        <div class="note gold"><b>Воздушный зазор.</b> Картридж на полке не подключён ни к чему. Его нельзя зашифровать, стереть по сети или испортить скачком напряжения. В эпоху шифровальщиков это свойство стало важнее цены: до ленты надо дойти ногами.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s48">
+  <div class="content">
+    <div class="kicker">10 · Ледяной керн · сроки</div>
+    <h2>Сколько живёт запись: от трёх месяцев до тысячи лет</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Носитель</th><th>Запись держится</th><th>Что убивает первым</th><th>Чем прочитать через 30 лет</th></tr>
+      <tr><td>изношенный твердотельный накопитель без питания</td><td class="d">месяцы - год</td><td class="d">утечка заряда</td><td class="d">разъём, скорее всего, найдётся</td></tr>
+      <tr><td>новый твердотельный накопитель, флешка</td><td class="d">5-10 лет</td><td class="d">утечка заряда, смерть контроллера</td><td class="d">то же</td></tr>
+      <tr><td>жёсткий диск на полке</td><td class="d">10-20 лет</td><td class="d">механика: смазка, залипание головок</td><td class="d">запись цела, а диск может не раскрутиться</td></tr>
+      <tr><td>записываемый оптический диск</td><td class="d">5-20 лет</td><td class="d">выцветание красителя, отслоение</td><td class="d">приводы уже исчезают</td></tr>
+      <tr><td>лента</td><td class="d">до 30 лет</td><td class="d">влажность, слипание слоёв</td><td class="d">привод читает только два предыдущих поколения, а последнее поколение - ни одного</td></tr>
+      <tr><td>архивный оптический диск с каменным слоем</td><td class="d">заявлено сотни лет</td><td class="d">царапины</td><td class="d">нужен привод</td></tr>
+      <tr><td>плёнка с микроизображением</td><td class="d">500-1000 лет</td><td class="d">огонь и вода</td><td class="d">лупа и свет</td></tr>
+      <tr><td>бумага без кислоты</td><td class="d">сотни лет</td><td class="d">огонь, вода, мыши</td><td class="d">глаза</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Настоящая проблема архива.</b> Не «сохранится ли запись», а «чем её прочитать». Снимки лунных зондов шестидесятых сорок лет пролежали нечитаемыми: плёнки были целы, но исправных приводов не осталось. В 2008 году их собрали из музейных деталей. Формат умирает раньше носителя.</div>
+      <div class="note gold"><b>Единственный рабочий метод.</b> Миграция. Каждые 5-10 лет всё переписывается на носители нового поколения, со сверкой. Архив - это не вещь, которая лежит, а процесс, который идёт. Лёд сохраняет запись, только пока кто-то следит за морозильником.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<section class="slide chapter" id="s49">
+  <div class="bgimg"><img src="assets/ch_dc.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">11 · Материк</div>
+    <h1>Почему вращающийся блин до сих пор держит на себе интернет</h1>
+    <p class="lead">Жёсткий диск исчез из ноутбуков, телефонов и приставок, и кажется, что он умер. На деле его выпускают больше, чем когда-либо, только не штуками, а эксабайтами, и почти весь он уходит в здания без окон. Глава про то, как устроено хранение в масштабе материка: кто решает, что класть на флеш, а что на диск, и сколько электричества уходит на то, чтобы данные просто лежали.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s50">
+  <div class="content">
+    <div class="kicker">11 · Материк · экономика</div>
+    <h2>Флеш победил везде, где важна скорость, и нигде, где важен объём</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Разрыв в цене.</b> Гигабайт на большом диске в 4-6 раз дешевле гигабайта на серверном флеше. Разрыв сужается двадцать лет, но не закрывается: диски тоже дешевеют.</li>
+          <li><b>Что лежит в облаке.</b> В основном холодное: фотографии, которые никто не открывает, видео с тремя просмотрами, резервные копии, журналы. Для такого содержимого важны только цена и надёжность. Поэтому около 90% ёмкости больших облаков - жёсткие диски.</li>
+          <li><b>Как сочетают.</b> Тонкий слой флеша сверху принимает запись и держит то, что читают часто. Под ним - толща дисков. Под ней - лента. Объект сам опускается вниз по мере того, как о нём забывают.</li>
+          <li><b>Кто двигает спрос сейчас.</b> Нейросети. Обучающие наборы, промежуточные версии моделей, журналы запросов: всё это огромное и холодное. В 2025-2026 годах большие диски раскуплены на год вперёд.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Ярус</th><th>Носитель</th><th>Доля данных</th><th>Доля запросов</th></tr>
+          <tr><td>горячий</td><td class="d">флеш</td><td class="d">5-10%</td><td class="d">большинство</td></tr>
+          <tr><td>тёплый</td><td class="d">жёсткие диски</td><td class="d">основная масса</td><td class="d">редкие</td></tr>
+          <tr><td>холодный</td><td class="d">диски, которые чаще стоят, чем крутятся, и лента</td><td class="d">растёт быстрее всех</td><td class="d">почти никаких</td></tr>
+        </table>
+        <div class="note" style="margin-top:10px"><b>Оговорка.</b> Доли условные: каждый оператор считает по-своему и точных чисел не публикует.</div>
+        <div class="note gold" style="margin-top:10px"><b>Правило 90 на 10.</b> Девять десятых обращений приходится на одну десятую данных. Вся архитектура хранения - попытка угадать, какая это десятая, и положить на дорогой носитель именно её.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s51">
+  <div class="content">
+    <div class="kicker">11 · Материк · одно здание</div>
+    <h2>Стойка, зал, здание: хранение в числах</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Единица</th><th>Сколько дисков</th><th>Ёмкость при дисках по 24 ТБ</th></tr>
+          <tr><td>полка</td><td class="d">60-100 в ящике высотой с ладонь</td><td class="d">1,5-2,4 ПБ</td></tr>
+          <tr><td>стойка</td><td class="d">600-1000</td><td class="d">15-24 ПБ</td></tr>
+          <tr><td>зал</td><td class="d">десятки тысяч</td><td class="d">около эксабайта</td></tr>
+          <tr><td>оператор из главы 4</td><td class="d">344 тысячи</td><td class="d">несколько эксабайт</td></tr>
+        </table>
+        <ul class="pts" style="margin-top:10px">
+          <li><b>Отказ как будни.</b> При трети миллиона дисков и 1,4% в год ломается двенадцать штук в день. Никто не бежит их менять: система сама восстанавливает недостающие куски на соседях, а техник раз в неделю проходит с тележкой.</li>
+          <li><b>Вес.</b> Стойка с тысячей дисков весит больше тонны. Перекрытия в таких залах рассчитывают как в цеху.</li>
+        </ul>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Электричество.</b> Диск потребляет 5-8 ватт, пока крутится. Эксабайт на дисках - это 40-50 тысяч штук и 300-400 киловатт непрерывно, плюс охлаждение. Флеш в покое берёт меньше, лента на полке - ноль.</li>
+          <li><b>Спящие диски.</b> Для совсем холодного делают стойки, где в каждый момент крутится несколько процентов дисков, остальные остановлены. Ответ приходит через полминуты, зато электричества уходит в десять раз меньше.</li>
+          <li><b>Копии по географии.</b> Здание может сгореть целиком: в 2021 году во Франции так сгорел дата-центр крупного провайдера вместе с резервными копиями клиентов, которые лежали в соседнем зале. Поэтому куски одного объекта разносят по разным городам.</li>
+        </ul>
+        <div class="note gold"><b>Что такое «облако» физически.</b> Несколько сотен зданий без окон, в каждом миллионы вращающихся блинов и люди с тележками. Слово подобрано так, чтобы об этом не думать.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s52">
+  <div class="bgimg"><img src="assets/ch_death.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">12 · Смерть данных</div>
+    <h1>Диски ломаются редко. Данные теряют часто</h1>
+    <p class="lead">Статистика отказов железа - это только видимая часть. Данные гибнут тихо, от одного перевернувшегося бита, который никто не заметил. И громко, от одной команды, набранной не в том окне. Глава про тихую порчу, про две самые поучительные катастрофы в истории и про то, что у них общего.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s53">
+  <div class="content">
+    <div class="kicker">12 · Смерть данных · тихая порча</div>
+    <h2>Гниение бит: накопитель вернул не то, что ему дали, и сказал «всё в порядке»</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Что это.</b> Вы записали файл. Через три года прочитали. Накопитель отдал данные без единой ошибки в отчёте. Но один бит не тот. В фотографии это серая полоса на полкадра. В архиве - «файл повреждён». В таблице - другая цифра, и никто не узнает.</li>
+          <li><b>Откуда берётся.</b> Зерно на пластине перевернулось само. Заряд в ячейке сполз на соседний уровень. Головка записала чуть мимо дорожки и задела соседнюю. Ошибка в прошивке положила блок не по тому адресу. Сбой в памяти контроллера по дороге.</li>
+          <li><b>Масштаб.</b> Крупный производитель систем хранения в 2008 году опубликовал разбор 1,53 миллиона дисков за 41 месяц. Нашлось больше 400 тысяч случаев, когда диск вернул не те данные, не сообщив об ошибке.</li>
+          <li><b>Почему копия не спасает.</b> Резервное копирование честно копирует испорченный файл поверх хорошего. Через год хорошей версии не остаётся нигде.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Защита</th><th>Как работает</th><th>Что ловит</th></tr>
+          <tr><td>коды в секторе</td><td class="d">диск сам исправляет при чтении</td><td class="d">почти всё; остаток и есть проблема</td></tr>
+          <tr><td>контрольная сумма блока в файловой системе</td><td class="d">отпечаток хранится отдельно от данных и сверяется при каждом чтении</td><td class="d">тихую порчу и запись не туда</td></tr>
+          <tr><td>регулярная сверка</td><td class="d">раз в месяц всё перечитывается и сравнивается</td><td class="d">порчу в данных, которые никто не трогал</td></tr>
+          <tr><td>несколько версий копии</td><td class="d">хранить не только вчерашнюю, но и прошлогоднюю</td><td class="d">порчу, которую заметили поздно</td></tr>
+          <tr><td>память с коррекцией ошибок</td><td class="d">лишние биты на каждое слово в оперативной памяти</td><td class="d">порчу ещё до записи: о ней «Торнадо»</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Простой домашний рецепт.</b> Для архива фотографий раз в год считать контрольные суммы всех файлов и сравнивать с прошлогодними. Изменился файл, который никто не открывал, - достаём его из копии, пока она ещё хорошая.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s54">
+  <div class="content">
+    <div class="kicker">12 · Смерть данных · две истории</div>
+    <h2>«История игрушек 2» и база GitLab: копии были, восстановиться было не из чего</h2>
+    <div class="cols">
+      <div>
+        <h3 style="margin-bottom:8px">Pixar, 1998</h3>
+        <ul class="pts">
+          <li><b>Что случилось.</b> Кто-то запустил команду удаления в корне проекта. Сотрудники смотрели, как из списка один за другим исчезают персонажи. Пока добежали до серверной и выдернули питание, пропало около 90% фильма: два года работы.</li>
+          <li><b>Копии.</b> Резервная лента была. При восстановлении выяснилось, что она уже месяц пишется с ошибкой: архив перерос размер ленты, новые данные вытесняли старые, а сообщение об ошибке некуда было записать, потому что место кончилось.</li>
+          <li><b>Спасение.</b> Технический директор картины работала из дома с грудным ребёнком и держала там копию проекта. Компьютер завернули в одеяла и везли на заднем сиденье, пристегнув ремнём.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-bottom:8px">GitLab, 2017</h3>
+        <ul class="pts">
+          <li><b>Что случилось.</b> Поздно вечером уставший инженер чинил отставшую копию базы данных и стёр каталог с данными. Через секунду понял, что сидит в окне основного сервера, а не запасного. Из 300 гигабайт осталось четыре с половиной.</li>
+          <li><b>Копии.</b> Способов резервирования было пять. Ни один не сработал: один был выключен, второй молча падал из-за несовпадения версий, третий делал снимки раз в сутки, четвёртый и пятый не были настроены для базы.</li>
+          <li><b>Спасение.</b> Тот же инженер за шесть часов до аварии вручную сделал снимок для своих опытов. Потеряли шесть часов работы пяти тысяч проектов. Восстановление шло восемнадцать часов и транслировалось в прямом эфире.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note gold" style="margin-top:12px"><b>Что общего.</b> Железо в обоих случаях было исправно. Копии в обоих случаях «делались». Никто ни разу не пробовал из них восстановиться. И оба раза спасла копия, которой по правилам не должно было существовать. Резервная копия - это не файл на полке, а проверенная способность вернуть данные.</div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s55">
+  <div class="content">
+    <div class="kicker">12 · Смерть данных · счёт</div>
+    <h2>От чего на самом деле теряют данные</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Причина</th><th>Чем лечится</th><th>Чем не лечится</th></tr>
+          <tr><td>отказ накопителя</td><td class="d">массив, копия</td><td class="d">надеждой на гарантию: вернут диск, а не данные</td></tr>
+          <tr><td>человек удалил или перезаписал</td><td class="d">копия с версиями, снимки</td><td class="d">массивом, синхронизацией</td></tr>
+          <tr><td>шифровальщик</td><td class="d">копия, недоступная по сети</td><td class="d">массивом, сетевой папкой, облачной синхронизацией</td></tr>
+          <tr><td>кража, пожар, потоп</td><td class="d">копия в другом месте</td><td class="d">вторым диском в том же ящике</td></tr>
+          <tr><td>тихая порча</td><td class="d">контрольные суммы, старые версии</td><td class="d">свежей копией</td></tr>
+          <tr><td>забыли пароль от шифрованного тома</td><td class="d">ключ восстановления на бумаге</td><td class="d">ничем: это шифрование работает как задумано</td></tr>
+          <tr><td>закрылся сервис, не продлили оплату</td><td class="d">своя копия</td><td class="d">одиннадцатью девятками</td></tr>
+        </table>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Порядок причин.</b> В опросах служб восстановления первое место устойчиво делят отказ железа и ошибка человека, каждая около трети случаев. Дальше программные сбои, вредоносные программы и стихия.</li>
+          <li><b>Телефон.</b> Самый частый носитель единственной копии сегодня. Его теряют, топят и разбивают чаще, чем ломается любой диск, а достать данные из запаянного шифрованного флеша почти невозможно.</li>
+          <li><b>Шифрование как потеря.</b> Современные накопители и телефоны шифруют всё. Сгорела одна микросхема с ключом - остальное превратилось в шум, даже если флеш цел.</li>
+        </ul>
+        <div class="note gold"><b>Мера ценности.</b> Данные стоят столько, сколько стоило бы создать их заново. Программу можно переустановить, фильм скачать. Фотографии детей, переписку и десять лет бухгалтерии заново создать нельзя ни за какие деньги. Считайте копии от этого, а не от цены диска.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s56">
+  <div class="bgimg"><img src="assets/ch_future.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">13 · Глубже льда</div>
+    <h1>Что переживёт и диск, и флеш, и нас</h1>
+    <p class="lead">У каждого носителя материка есть срок, и самый долгий из них измеряется десятилетиями. Для цивилизации это миг. Последняя глава про то, куда ещё можно расти диску и флешу, про память, которая должна была заменить всё и была закрыта через семь лет, и про попытки записать данные так, чтобы их можно было прочитать через тысячу лет: в стекло, в молекулу и на плёнку в шахте за полярным кругом.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s57">
+  <div class="content">
+    <div class="kicker">13 · Глубже льда · ближайшее</div>
+    <h2>Куда растут диск и флеш, и память, которая не взлетела</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3>Диск: ещё вдвое-втрое</h3>
+        <p>Запись с подогревом лазером только началась: 4 терабайта на пластину в 2026 году, в лаборатории показано 10. Это дорога к дискам на 100 терабайт.</p>
+        <p>Скорость при этом не вырастет. Диск окончательно превращается в ленту с быстрым доступом: записали один раз, читаем редко. Чтобы хоть как-то ускорить, в корпус ставят два независимых рычага с головками.</p>
+      </div>
+      <div class="card">
+        <h3>Флеш: выше и плотнее</h3>
+        <p>Этажей будет 400, потом 500 и дальше: предел задаёт не физика ячейки, а глубина колодца, которую можно ровно протравить. Обходят склейкой двух-трёх стопок друг на друга.</p>
+        <p>Пять бит на ячейку, 32 уровня, показаны в лаборатории. Ресурс у них в сотню циклов: это флеш, который записывают несколько раз за жизнь. Архивный, по сути.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">Память между памятью и диском</h3>
+        <p>В 2015 году Intel и Micron объявили носитель нового типа: не теряет данные без питания, в тысячу раз быстрее флеша и в тысячу раз выносливее, плотнее оперативной памяти.</p>
+        <p>Реальность оказалась скромнее обещаний, цена выше флеша в разы, а программы не были готовы к памяти, которая не забывает. В 2022 году производство закрыли. Ниша между «быстро и дорого» и «медленно и дёшево» оказалась слишком узкой.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="note"><b>Встречное движение.</b> Диск идёт от «рабочего носителя» к «архивному». Флеш идёт туда же следом, занимая освободившееся место. Лента стоит, где стояла. Через десять лет ярусы останутся, поменяются только жильцы.</div>
+      <div class="note gold"><b>Чего не видно на горизонте.</b> Носителя, который был бы быстр, дёшев и вечен одновременно. Треугольник из первой главы никто не отменял, и каждая новая технология просто занимает в нём новую точку.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s58">
+  <div class="content">
+    <div class="kicker">13 · Глубже льда · стекло и молекула</div>
+    <h2>Запись на тысячу лет: кварц, прошитый лазером, и ДНК в пробирке</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_glasssquare.png" alt=""><div class="pcap">Пластинка кварцевого стекла. Внутри неё сотни слоёв микроскопических точек, каждая выжжена одним импульсом лазера.</div></div>
+      <div>
+        <ul class="pts">
+          <li><b>Стекло.</b> Сверхкороткий импульс лазера меняет структуру кварца в точке размером меньше микрона. Точки отличаются ориентацией и силой, в каждой несколько бит. Слоёв сотни. Читают микроскопом в поляризованном свете, а расшифровывает нейросеть.</li>
+          <li><b>Чем хорошо.</b> Стекло не боится воды, магнитов, жары до сотен градусов и времени: оценки срока - десять тысяч лет и больше. На полке не нужны ни питание, ни климат. В 2019 году на пластинку размером с подставку под стакан записали целиком фильм «Супермен» 1978 года, 75 гигабайт. Сейчас в лаборатории на такую же помещают терабайты.</li>
+          <li><b>Чем плохо.</b> Пишет медленно и дорого, перезаписать нельзя. Это носитель для того, что пишут один раз и навсегда.</li>
+          <li><b>ДНК.</b> Четыре буквы вместо двух цифр. Плотность фантастическая: в теории сотни петабайт на грамм, весь интернет в обувной коробке. Молекула в холоде и сухости живёт десятки тысяч лет: геном мамонта читают. В 2017 году показали запись с плотностью 215 петабайт на грамм.</li>
+          <li><b>Цена вопроса.</b> Записать мегабайт стоит тысячи долларов и занимает часы, прочитать - дни. До практики далеко, но это единственный носитель, читать который человечество не разучится, пока оно само состоит из него.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s59">
+  <div class="content">
+    <div class="kicker">13 · Глубже льда · шахта</div>
+    <h2>Настоящий ледник для данных: шахта на Шпицбергене</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>Место.</b> Архипелаг в тысяче километров от Северного полюса. Заброшенная угольная шахта в вечной мерзлоте, 250 метров вглубь горы. Круглый год около минус пяти без всякого электричества. Рядом, в той же горе, всемирное хранилище семян.</li>
+          <li><b>Носитель.</b> Не диск и не лента, а фотоплёнка особой выделки. Данные напечатаны на ней как плотные чёрно-белые узоры, по кадру на пару сотен килобайт. Первые кадры каждой катушки - обычный текст и картинки, читаемые в лупу: инструкция, как расшифровать остальное.</li>
+          <li><b>Что положили.</b> 2 февраля 2020 года крупнейший хостинг исходного кода сделал снимок всех открытых проектов: 21 терабайт на 186 катушках. Туда попали ядра операционных систем, языки программирования и миллионы маленьких проектов, включая чьи-то первые «привет, мир».</li>
+          <li><b>На сколько.</b> Производитель плёнки обещает тысячу лет. Проверить это пока некому.</li>
+        </ul>
+        <div class="note gold"><b>Обратите внимание на выбор.</b> Для срока в тысячу лет инженеры отказались от всего, что требует прибора, прошивки и разъёма. Остались холод, темнота и картинка, которую видно глазом. Чем дольше надо хранить, тем проще должен быть способ прочитать. Самый надёжный лёд - тот, для которого не нужен ключ.</div>
+      </div>
+      <div class="pimg"><img src="assets/p_vault.png" alt=""><div class="pcap">Вход в хранилище в мерзлоте. Это Арктика, а не Антарктида: в Антарктиде шахт нет, а международный договор запрещает там добывать что бы то ни было.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s60">
+  <div class="content">
+    <div class="kicker">Итоги · карта</div>
+    <h2>Весь материк на одном листе</h2>
+    <table class="t" style="font-size:12.5px">
+      <tr><th>Носитель</th><th>Чем записан бит</th><th>Сколько ждать</th><th>Что убивает</th><th>Для чего годится</th><th>Глава</th></tr>
+      <tr><td>Жёсткий диск</td><td class="d">направление намагниченности горстки зёрен</td><td class="d">12 мс; подряд 250 МБ/с</td><td class="d">механика, удар, вибрация</td><td class="d">много и дёшево, читать подряд</td><td class="d">3, 4</td></tr>
+      <tr><td>Флеш, SATA</td><td class="d">десятки электронов в ловушке</td><td class="d">0,1-0,5 мс</td><td class="d">запись, тепло, время без питания</td><td class="d">система и программы в старом компьютере</td><td class="d">5-7</td></tr>
+      <tr><td>Флеш, NVMe</td><td class="d">то же</td><td class="d">0,02-0,1 мс</td><td class="d">то же плюс перегрев контроллера</td><td class="d">всё рабочее</td><td class="d">5-7</td></tr>
+      <tr><td>Массив дисков</td><td class="d">данные плюс чётность</td><td class="d">как у дисков</td><td class="d">второй отказ во время восстановления</td><td class="d">работать без остановки при поломке</td><td class="d">9</td></tr>
+      <tr><td>Объектное облако</td><td class="d">куски на двадцати стойках</td><td class="d">десятки миллисекунд</td><td class="d">ошибка человека, неоплаченный счёт</td><td class="d">копия в другом месте</td><td class="d">9, 11</td></tr>
+      <tr><td>Лента</td><td class="d">намагниченность на километре плёнки</td><td class="d">минута-две</td><td class="d">влажность, исчезновение приводов</td><td class="d">архив и копия вне сети</td><td class="d">10</td></tr>
+      <tr><td>Стекло, плёнка</td><td class="d">точка в кварце, узор на кадре</td><td class="d">часы и дни</td><td class="d">почти ничего</td><td class="d">то, что должно пережить нас</td><td class="d">13</td></tr>
+    </table>
+    <div class="cols" style="margin-top:10px">
+      <div class="note"><b>Три вопроса из начала.</b> Чем записан бит - от этого зависит, что его убьёт. Сколько ждать - от этого зависит, для чего носитель годится. Что убьёт и когда - от этого зависит, сколько нужно копий и где. Правильного носителя нет, есть правильное сочетание.</div>
+      <div class="note gold"><b>Одна мысль на всю лекцию.</b> Хранение - не вещь, а процесс. Запись не лежит, её удерживают: контроллер освежает ячейки, массив пересчитывает чётность, архив переписывают на новые ленты, кто-то проверяет, что копия читается. Данные живы ровно до тех пор, пока за ними кто-то следит.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s61">
+  <div class="bgimg"><img src="assets/final_end.png" alt=""></div>
+  <div class="content">
+    <h1 class="fin">Лёд ничего не помнит. Помнит тот, кто следит за морозильником</h1>
+    <p class="lead">Тонна железа на пять мегабайт, карабин «30-30», самолёт в миллиметре над землёй, зёрна стоймя и черепица внахлёст, лазер на четыреста градусов, сорок атомов изолятора и горсть электронов, шестнадцать уровней в одной мензурке, небоскрёб в триста этажей, полка, которую надо мыть целиком, одно окошко на тридцать два запроса, вычеркнутая строчка, упряжка без одной собаки, двенадцать дисков в день, километр плёнки, одеяло на заднем сиденье и катушка в шахте за полярным кругом.</p>
+    <p class="lead" style="margin-top:14px">Всё, что вы сохранили, где-то лежит прямо сейчас: крутится, держит заряд или ждёт на полке. И медленно тает. Вопрос не в том, на чём оно записано. Вопрос в том, сколько у него копий, где вторая и когда вы в последний раз проверяли, что она открывается.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+
+
+<div class="lightbox" id="lb"><img id="lbimg" src="" alt=""><div class="lbcap" id="lbcap"></div><div class="lbx">esc ✕</div></div>
+<script>
+  // лайтбокс для картинок деталей (и любых img с data-zoom)
+  (function(){
+    const lb = document.getElementById('lb'), im = document.getElementById('lbimg'), cap = document.getElementById('lbcap');
+    document.addEventListener('click', e => {
+      const t = e.target;
+      if (t.tagName === 'IMG' && (t.closest('.pimg') || t.dataset.zoom !== undefined)) {
+        im.src = t.src; const c = t.closest('.pimg'); const pc = c ? c.querySelector('.pcap') : null;
+        cap.textContent = pc ? pc.textContent : ''; lb.classList.add('open'); e.stopPropagation();
+      } else if (lb.classList.contains('open')) { lb.classList.remove('open'); im.src = ''; }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) { lb.classList.remove('open'); im.src = ''; e.stopPropagation(); } }, true);
+  })();
+</script>
+<script>
+  const slides = () => document.querySelectorAll('.slide');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    document.getElementById('prog').style.width = (scrollY / h * 100) + '%';
+  });
+  document.addEventListener('keydown', e => {
+    const arr = [...slides()];
+    const cur = arr.findIndex(s => s.getBoundingClientRect().top > -innerHeight/2);
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); arr[Math.min(cur+1, arr.length-1)]?.scrollIntoView(); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); arr[Math.max(cur-1, 0)]?.scrollIntoView(); }
+    if (e.key === 'Home') { e.preventDefault(); arr[0].scrollIntoView(); }
+    if (e.key === 'End') { e.preventDefault(); arr[arr.length-1].scrollIntoView(); }
+  });
+  // нумерация страниц автоматом
+  addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.slide').forEach((s, i) => {
+      const p = s.querySelector('.pagenum'); if (p) p.textContent = String(i+1).padStart(2, '0');
+    });
+  });
+</script>
+</body>
+</html>
