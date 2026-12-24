@@ -18,9 +18,10 @@
 | 4 | [Антарктида. Материк холодных данных](https://screampassion.github.io/presentations/antarctica_presentation/index.html) | 61 |
 | 5 | [Торнадо. Память, которая живёт, пока крутится](https://screampassion.github.io/presentations/tornado_presentation/index.html) | 54 |
 | 6 | [Базы данных: от страницы на диске до триграмм](https://screampassion.github.io/presentations/db_presentation/index.html) | 73 |
-| 7 | [Как работает ИИ: разбор для практиков](https://screampassion.github.io/presentations/ai_presentation/index.html) | 26 |
-| 8 | [Как работает ИИ. Часть 2: что у игрушек внутри](https://screampassion.github.io/presentations/ai2_presentation/index.html) (продолжение лекции про ИИ) | 31 |
-| 9 | [Крипта честно: как это работает и где ложь](https://screampassion.github.io/presentations/crypto_presentation/index.html) | 24 |
+| 7 | [Базы данных, часть 2. Едим слона по частям](https://screampassion.github.io/presentations/db2_presentation/index.html) (продолжение лекции про базы данных) | 54 |
+| 8 | [Как работает ИИ: разбор для практиков](https://screampassion.github.io/presentations/ai_presentation/index.html) | 26 |
+| 9 | [Как работает ИИ. Часть 2: что у игрушек внутри](https://screampassion.github.io/presentations/ai2_presentation/index.html) (продолжение лекции про ИИ) | 31 |
+| 10 | [Крипта честно: как это работает и где ложь](https://screampassion.github.io/presentations/crypto_presentation/index.html) | 24 |
 
 ### Машины и оружие
 

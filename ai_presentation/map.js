@@ -177,5 +177,5 @@ window.PRESENTATIONS.push({
  "folder": "ai_presentation",
  "entry": "index.html",
  "group": "Железо и код",
- "order": 6
+ "order": 7
 });

@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" href="../favicon.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Базы данных, часть 2. Едим слона по частям</title>
+<style>
+  :root {
+    --bg: #0a0e14; --panel: #10161f; --panel2: #151d29;
+    --text: #d7e0ea; --dim: #8a97a8; --faint: #55606e;
+    --cyan: #3ddc97; --amber: #ffb347; --green: #6ee7a0; --red: #ff6b7a;
+    --line: #223041;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; }
+  .slide {
+    min-height: 100vh; scroll-snap-align: start; position: relative;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 56px 72px; width: 100%; overflow: hidden;
+  }
+  .slide.chapter { justify-content: flex-end; padding-bottom: 90px; }
+  .bgimg { position: absolute; inset: 0; z-index: 0; }
+  .bgimg img { width: 100%; height: 100%; object-fit: cover; opacity: .45; }
+  .bgimg::after { content:''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,14,20,.55) 0%, rgba(10,14,20,.25) 45%, rgba(10,14,20,.92) 100%); }
+  .content { position: relative; z-index: 1; width: 100%; max-width: 1256px; margin: 0 auto; }
+  .kicker { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--cyan); margin-bottom: 14px; font-weight: 600; }
+  .kicker.amber { color: var(--amber); }
+  h1 { font-size: 54px; font-weight: 800; line-height: 1.1; margin-bottom: 18px; }
+  h2 { font-size: 36px; font-weight: 700; margin-bottom: 22px; line-height: 1.15; }
+  h2 .n { color: var(--faint); font-weight: 400; margin-right: 12px; font-size: 24px; }
+  .lead { font-size: 19px; color: var(--dim); max-width: 860px; line-height: 1.55; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: start; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; align-items: stretch; }
+  ul.pts { list-style: none; margin-top: 6px; }
+  ul.pts li { padding: 9px 0 9px 26px; position: relative; font-size: 16.5px; line-height: 1.5; color: var(--text); border-bottom: 1px solid rgba(34,48,65,.5); }
+  ul.pts li:last-child { border-bottom: none; }
+  ul.pts li::before { content: '▸'; position: absolute; left: 2px; color: var(--cyan); }
+  ul.pts li b { color: #fff; }
+  ul.pts.amber li::before { color: var(--amber); }
+  .dim { color: var(--dim); } .cy { color: var(--cyan); } .am { color: var(--amber); } .gr { color: var(--green); } .rd { color: var(--red); }
+  code, .mono { font-family: 'Cascadia Code', Consolas, monospace; font-size: .92em; color: var(--amber); background: rgba(255,179,71,.08); padding: 1px 6px; border-radius: 4px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+  .card h3 { font-size: 17px; margin-bottom: 10px; color: var(--cyan); }
+  .card h3.am { color: var(--amber); }
+  .card p, .card li { font-size: 15px; color: var(--dim); line-height: 1.55; }
+  .card ul { list-style: none; }
+  .card ul li { padding: 5px 0 5px 18px; position: relative; }
+  .card ul li::before { content: '·'; position: absolute; left: 4px; color: var(--faint); font-weight: bold; }
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 26px 0; flex-wrap: wrap; }
+  .flow .step { background: var(--panel); border: 1px solid var(--line); padding: 13px 16px; font-size: 14px; line-height: 1.4; position: relative; flex: 1; min-width: 130px; }
+  .flow .step:first-child { border-radius: 10px 0 0 10px; }
+  .flow .step:last-child { border-radius: 0 10px 10px 0; }
+  .flow .step + .step { border-left: none; }
+  .flow .step::after { content: '→'; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--cyan); z-index: 2; font-weight: bold; }
+  .flow .step:last-child::after { content: none; }
+  .flow .step b { display: block; color: var(--cyan); margin-bottom: 3px; font-size: 13.5px; }
+  .flow .step span { color: var(--dim); font-size: 12.5px; }
+  .flow.amber .step b { color: var(--amber); }
+  .flow.amber .step::after { color: var(--amber); }
+  table.t { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+  table.t th { text-align: left; color: var(--cyan); font-weight: 600; padding: 8px 12px; border-bottom: 2px solid var(--line); font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; }
+  table.t td { padding: 8px 12px; border-bottom: 1px solid rgba(34,48,65,.5); color: var(--text); }
+  table.t td.d { color: var(--dim); }
+  table.t tr:last-child td { border-bottom: none; }
+  .svgbox { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 20px; overflow-x: auto; }
+  .svgbox svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .note { margin-top: 18px; padding: 14px 18px; background: rgba(70,212,255,.06); border-left: 3px solid var(--cyan); border-radius: 0 10px 10px 0; font-size: 15px; color: var(--dim); line-height: 1.5; }
+  .note.warn { background: rgba(255,107,122,.06); border-color: var(--red); }
+  .note.gold { background: rgba(255,179,71,.07); border-color: var(--amber); }
+  .note b { color: var(--text); }
+  .pagenum { position: absolute; right: 30px; bottom: 22px; color: var(--faint); font-size: 13px; font-family: Consolas, monospace; z-index: 2; }
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--cyan), var(--amber)); width: 0; z-index: 10; transition: width .2s; }
+  .hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); color: var(--faint); font-size: 12px; z-index: 10; opacity: .7; }
+  /* HTML-диаграммы вместо SVG (кириллица в Consolas не влезала в боксы) */
+  .dg { display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; }
+  .dg .row { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+  .dg .bx { background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; text-align: center; flex: 1 1 0; min-width: 0; line-height: 1.35; }
+  .dg .bx b { display: block; color: var(--text); font-size: 13.5px; font-weight: 600; }
+  .dg .bx span { display: block; color: var(--dim); font-size: 12px; }
+  .dg .bx.cy { border-color: var(--cyan); } .dg .bx.cy b { color: var(--cyan); }
+  .dg .bx.am { border-color: var(--amber); } .dg .bx.am b { color: var(--amber); }
+  .dg .bx.gr { border-color: var(--green); } .dg .bx.gr b { color: var(--green); }
+  .dg .bx.rd { border-color: var(--red); } .dg .bx.rd b { color: var(--red); }
+  .dg .bx.dk { background: var(--bg); border-style: dashed; }
+  .dg .bx.dk b { color: var(--faint); font-weight: 400; }
+  .dg .arr { color: var(--cyan); font-weight: bold; flex: 0 0 auto; font-size: 16px; }
+  .dg .arr.am { color: var(--amber); } .dg .arr.gr { color: var(--green); } .dg .arr.rd { color: var(--red); }
+  .dg .cap { color: var(--faint); font-size: 12.5px; text-align: center; line-height: 1.5; }
+  .dg .lbl { color: var(--dim); font-size: 12.5px; }
+  .dg .lbl.mono { font-family: Consolas, monospace; background: none; padding: 0; }
+  .dg .col { display: flex; flex-direction: column; gap: 6px; }
+  .dg .stack { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .dg .stack .bx { padding: 5px 10px; }
+  .dg ol { margin: 0; padding-left: 20px; color: var(--dim); font-size: 13px; line-height: 1.65; }
+  .dg ol li.am { color: var(--amber); }
+  .dg .side { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .dg .band { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; color: var(--cyan); }
+  .dg .band.am { color: var(--amber); }
+  .dg .mark { color: var(--faint); font-family: Consolas, monospace; font-size: 12px; }
+  .dg .mark.rd { color: var(--red); }
+  .tl { position: relative; height: 210px; border-bottom: 2px solid var(--line); margin: 8px 0 4px; }
+  .tl .bar { position: absolute; height: 18px; border-radius: 3px; opacity: .85; }
+  .tl .bar span { position: absolute; left: 4px; bottom: 21px; white-space: nowrap; font-size: 12px; font-family: Consolas, monospace; }
+  .tl .bar.cy { background: var(--cyan); } .tl .bar.cy span { color: var(--cyan); }
+  .tl .bar.am { background: var(--amber); } .tl .bar.am span { color: var(--amber); }
+  .tl .bar.gr { background: var(--green); } .tl .bar.gr span { color: var(--green); }
+  .tl .bar.rd { background: var(--red); } .tl .bar.rd span { color: var(--red); }
+  .tlx { display: flex; justify-content: space-between; color: var(--faint); font-size: 12px; font-family: Consolas, monospace; }
+  .eye svg { max-width: 220px; display: block; }
+  .slide.dense .bgimg img { opacity: .22; }
+  .slide.dense .bgimg::after { background: linear-gradient(180deg, rgba(10,14,20,.7), rgba(10,14,20,.85)); }
+  .cols5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: stretch; }
+  .cols5 .card { padding: 16px 16px; }
+  .cols5 .card h3 { font-size: 15px; }
+  .cols5 .card p { font-size: 13px; line-height: 1.45; }
+  .cols5 .card p + p { margin-top: 8px; }
+  .part { display: grid; grid-template-columns: 1.15fr 2fr; gap: 18px; align-items: start; }
+  .part.rev { grid-template-columns: 2fr 1.15fr; }
+  .part .pimg img { cursor: zoom-in; transition: transform .15s; }
+  .part .pimg img:hover { transform: scale(1.02); }
+  .lightbox { position: fixed; inset: 0; background: rgba(6,9,14,.94); z-index: 100; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 80px rgba(0,0,0,.7); }
+  .lightbox .lbcap { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); color: var(--dim); font-size: 14px; max-width: 80vw; text-align: center; }
+  .lightbox .lbx { position: absolute; top: 14px; right: 22px; color: var(--faint); font-size: 28px; font-family: Consolas, monospace; }
+  .part .pimg img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .part .pcap { color: var(--dim); font-size: 12.5px; line-height: 1.5; margin-top: 8px; padding: 0 4px; }
+  table.pt { font-size: 12.5px; margin-top: 0; }
+  table.pt th { font-size: 11.5px; padding: 5px 8px; }
+  table.pt td { padding: 4px 8px; line-height: 1.3; vertical-align: top; }
+  table.pt td:first-child { width: 19%; }
+  table.pt td:nth-child(2) { width: 46%; }
+  @media (max-width: 1100px) { .cols, .cols3 { grid-template-columns: 1fr; } h1 { font-size: 40px; } .slide { padding: 40px 30px; } }
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="hint">↑↓ / PgUp PgDn / колесо — навигация</div>
+
+<!-- ============ ТИТУЛ ============ -->
+<section class="slide chapter" id="s1">
+  <div class="bgimg"><img src="assets/cover.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Databases deep dive · часть 2 · Гвендолин-ночные-лекции</div>
+    <h1>Базы данных, часть 2. Едим слона по частям</h1>
+    <p class="lead">Первая часть была про то, как база устроена. Эта - про то, что с ней происходит, когда данных становится много: репликация, партиционирование, шардирование, тонкий и толстый тюнинг. И про 202 гигабайта, которые уходили на диск со скоростью 11 мегабайт в секунду.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<!-- ============ ГЛАВА 1: ПРОЛОГ ============ -->
+<section class="slide chapter" id="s2">
+  <div class="bgimg"><img src="assets/ch_story.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Глава 1 · история из жизни</div>
+    <h1>Слон ушёл в себя</h1>
+    <p class="lead">Новая реплика MySQL, параллельная оптимизация больших таблиц и 52 миллиона удалений на мастере. Каждое действие по отдельности было разумным. Вместе они дали базу, которая порвала соединения и пять часов сбрасывала память на диск.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s3">
+  <div class="content">
+    <div class="kicker">Пролог · хроника</div>
+    <h2>Шесть шагов, после которых реплика легла на пять часов</h2>
+    <div class="dg" style="margin-bottom:14px">
+      <div class="row" style="align-items:stretch">
+        <div class="bx"><b>1. Оптимизация</b><span>на новой реплике запускают <code>OPTIMIZE TABLE</code> сразу для нескольких крупных таблиц, параллельно</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>2. Удаление на мастере</b><span>в это же время с мастера уходит около 52 млн записей из одной из этих таблиц</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>3. Мусор копится</b><span>длинная транзакция оптимизации не даёт чистить старые версии. Очередь на очистку - 5,87 млн, грязных страниц в памяти - 219 ГБ</span></div>
+        <div class="arr">→</div>
+        <div class="bx rd"><b>4. Отмена</b><span>все оптимизации отменены. Отставание не падает, а растёт до 1 часа 35 минут</span></div>
+        <div class="arr">→</div>
+        <div class="bx rd"><b>5. Перезапуск</b><span>запущена штатная остановка. К этому моменту на диск нужно сбросить 202 ГБ изменённых страниц</span></div>
+        <div class="arr">→</div>
+        <div class="bx dk"><b>6. Ожидание</b><span>через 4 часа сброшено около 156 из 202 ГБ. База недоступна</span></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Контрольная группа была рядом.</b> Первая реплика того же мастера получила те же 52 млн удалений и всё это время работала без отставания и ошибок. Значит, удаление само по себе базу не убивает. Убивает сочетание.</li>
+          <li><b>Диагностика на живой базе показала странное:</b> массив RAID10 из четырёх NVMe загружен на 80-85%, а полезная запись - около 11 МБ/с. Диски, способные на гигабайты в секунду, заняты почти полностью и при этом почти ничего не пишут.</li>
+          <li><b>Отмена не вернула время назад.</b> После отмены оптимизаций отставание продолжило расти. Это самый неинтуитивный момент истории, и к нему мы вернёмся через слайд.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Числа истории</h3>
+        <table class="t" style="font-size:14px">
+          <tr><td>Удалено на мастере</td><td class="d"><b>~52 млн</b> записей</td></tr>
+          <tr><td>History list length</td><td class="d"><b>5,87 млн</b></td></tr>
+          <tr><td>Грязных страниц на пике</td><td class="d"><b>219 ГБ</b></td></tr>
+          <tr><td>Отставание на пике</td><td class="d"><b>1 ч 35 мин</b></td></tr>
+          <tr><td>К сбросу при остановке</td><td class="d"><b>202 ГБ</b></td></tr>
+          <tr><td>Скорость сброса</td><td class="d"><b>~11 МБ/с</b> на 4 × NVMe RAID10</td></tr>
+          <tr><td>Остановка</td><td class="d"><b>больше 4 часов</b>, сброшено ~156 ГБ</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s4">
+  <div class="content">
+    <div class="kicker">Пролог · что происходило внутри</div>
+    <h2>Три механизма, которые сложились в одну аварию</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_undo.png" alt=""><div class="pcap">Удалённая строка в InnoDB не исчезает. Она помечается, а её прежняя версия уходит в журнал отмены. Пока кто-то может захотеть её увидеть, чистить нельзя, и лента журнала растёт быстрее самих данных.</div></div>
+      <div>
+        <table class="t pt">
+          <tr><th>Механизм</th><th>Как он работает в норме</th><th>Что случилось здесь</th></tr>
+          <tr><td>Очистка старых версий (purge)</td><td class="d">удаление только помечает строку. Фоновые потоки очистки физически убирают её, когда не осталось транзакций, способных её видеть</td><td class="d">оптимизация - одна длинная транзакция на часы. Она держит «снимок прошлого», и очистка стоит. 52 млн удалений превращаются в 52 млн помеченных строк и очередь в <b>5,87 млн</b> транзакций</td></tr>
+          <tr><td>Буферный пул и грязные страницы</td><td class="d">изменение пишется в страницу в памяти и в журнал повтора. Саму страницу сбрасывают на диск позже, фоном</td><td class="d">реплика применяет удаления, оптимизация перестраивает таблицы - обе пачкают страницы быстрее, чем фон успевает их сбросить. В памяти <b>219 ГБ</b> несохранённых страниц</td></tr>
+          <tr><td>Темп фонового сброса</td><td class="d">ограничен настройкой <code>innodb_io_capacity</code>: сколько операций в секунду базе разрешено тратить на фон</td><td class="d">стояло значение по умолчанию <b>200</b>, рассчитанное на один жёсткий диск образца нулевых. Массиву NVMe было разрешено работать как одному шпинделю</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:10px;font-size:13.5px"><b>Почему отмена не помогла.</b> Отмена оптимизации снимает запрет на очистку, и очистка тут же стартует: 5,87 млн транзакций в очереди, каждая - новые изменения страниц. Теперь за один и тот же диск конкурируют трое: применение журнала с мастера, очистка и сброс грязных страниц. Долг, накопленный за время оптимизации, предъявлен к оплате сразу весь.</div>
+        <div class="note gold" style="margin-top:8px;font-size:13.5px">Перестройка таблицы, из которой в этот момент удаляют 52 млн строк, ещё и бессмысленна: все изменения за время перестройки копятся в отдельном журнале и накатываются в конце. Чем больше удалений, тем длиннее хвост.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s5">
+  <div class="content">
+    <div class="kicker">Пролог · арифметика</div>
+    <h2>11 МБ/с на четырёх NVMe: куда делась скорость</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Считаем</th><th>Получаем</th></tr>
+          <tr><td>11 МБ/с при странице 16 КБ</td><td class="d">около <b>700 страниц в секунду</b></td></tr>
+          <tr><td>Сброс идёт через буфер двойной записи пачками по <code>innodb_doublewrite_pages</code> = 4</td><td class="d">около <b>175 пачек в секунду</b></td></tr>
+          <tr><td>На пачку: запись в буфер двойной записи, <code>fsync</code>, запись на место, <code>fsync</code></td><td class="d">не меньше <b>350 синхронизаций в секунду</b>, по 64 КБ данных на пару</td></tr>
+          <tr><td>202 ГБ при 11 МБ/с</td><td class="d"><b>5 часов 6 минут</b></td></tr>
+          <tr><td>Факт: 156 ГБ за 4 часа</td><td class="d">10,8 МБ/с - расчёт сходится</td></tr>
+          <tr><td>Осталось 46 ГБ</td><td class="d">ещё около <b>1 часа 10 минут</b></td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px">Диск упёрся не в пропускную способность, а в число синхронизаций. NVMe пишет гигабайты в секунду потоком, но каждый <code>fsync</code> - это команда «сбрось кэш и подтверди», и её цена от объёма почти не зависит. Тысяча мелких синхронных записей и одна большая стоят диску по-разному в сотни раз.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Загрузка 80-85% при 11 МБ/с - не противоречие.</b> Счётчик загрузки показывает долю времени, когда у устройства была хоть одна операция в работе. Диск, который весь день ждёт подтверждения мелких синхронизаций, занят на 85% и не делает почти ничего полезного.</li>
+          <li><b>Двойная запись - не баг, а страховка.</b> Страница 16 КБ, а диск гарантирует атомарность только для 4 КБ. Отключили питание посреди записи - на диске половина старой страницы и половина новой. Поэтому страница сначала пишется в отдельную область, и только потом на место. Цена страховки - каждая страница пишется дважды.</li>
+          <li><b>Размер пачки решает.</b> При пачке в 4 страницы синхронизация случается на каждые 64 КБ. При пачке в 128 страниц - на каждые 2 МБ, то есть в 32 раза реже на тот же объём. В MySQL 8.4 значение по умолчанию подняли как раз до 128.</li>
+          <li><b>Первая реплика на тех же дисках не страдала,</b> потому что у неё не было ни долга по очистке, ни 200 ГБ грязных страниц. На маленьком потоке записи узкое горло незаметно. Оно проявляется, когда нужно пропихнуть много сразу.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s6">
+  <div class="content">
+    <div class="kicker">Пролог · настройки</div>
+    <h2>Что поменяли к следующему запуску и что это даёт</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Параметр</th><th>Было</th><th>Стало</th><th>Что он значит</th><th>Меняется на лету?</th></tr>
+      <tr><td><code>innodb_io_capacity</code></td><td class="d">200</td><td class="d"><b>2500</b></td><td class="d">сколько операций в секунду база тратит на фоновый сброс и очистку в спокойном режиме. 200 - это 3 МБ/с</td><td class="d"><b>да</b>, <code>SET GLOBAL</code></td></tr>
+      <tr><td><code>innodb_io_capacity_max</code></td><td class="d">2000</td><td class="d"><b>8000</b></td><td class="d">потолок, до которого база разгоняет сброс, когда грязных страниц слишком много или журнал повтора заканчивается</td><td class="d"><b>да</b>, <code>SET GLOBAL</code></td></tr>
+      <tr><td><code>innodb_write_io_threads</code></td><td class="d">4</td><td class="d"><b>16</b></td><td class="d">число фоновых потоков записи</td><td class="d">нет, только перезапуск</td></tr>
+      <tr><td><code>innodb_doublewrite_pages</code></td><td class="d">4</td><td class="d"><b>16</b></td><td class="d">размер пачки двойной записи: сколько страниц уходит между синхронизациями</td><td class="d">нет, только перезапуск</td></tr>
+    </table>
+    <div class="cols" style="margin-top:14px">
+      <div>
+        <ul class="pts">
+          <li><b>Первые два параметра не требовали перезапуска.</b> Их можно было поднять на работающей базе в первую минуту диагностики и посмотреть, уходит ли долг быстрее. Перезапуск ради них - пять часов простоя за то, что делается одной командой.</li>
+          <li><b>Четвёртый параметр - главный подозреваемый,</b> и именно он требует перезапуска. Пачка 16 вместо 4 уменьшает число синхронизаций вчетверо. Это стоит измерить после запуска: если скорость сброса выросла примерно вчетверо, диагноз подтверждён, и пачку есть смысл поднимать дальше, до 64-128.</li>
+          <li><b>Проверять одной цифрой:</b> сколько страниц в секунду сбрасывается при полной нагрузке. До изменений было около 700.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Что ещё посмотреть на этой реплике</h3>
+        <table class="t" style="font-size:13.5px">
+          <tr><td><code>innodb_flush_neighbors</code></td><td class="d">должно быть 0 на SSD: сброс «соседей» придуман для жёстких дисков</td></tr>
+          <tr><td><code>innodb_redo_log_capacity</code></td><td class="d">маленький журнал повтора заставляет сбрасывать страницы в панике</td></tr>
+          <tr><td><code>innodb_purge_threads</code></td><td class="d">сколько потоков разбирает очередь очистки</td></tr>
+          <tr><td><code>innodb_max_dirty_pages_pct</code></td><td class="d">до какой доли памяти копить несохранённое: 90% от большого пула и дали 219 ГБ</td></tr>
+          <tr><td>Цена одного <code>fsync</code> на массиве</td><td class="d">замерить <code>fio</code> с синхронной записью: на дисках с защитой от потери питания - десятки микросекунд, без неё - миллисекунды</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s7">
+  <div class="content">
+    <div class="kicker">Пролог · развилки</div>
+    <h2>Пять мест, где можно было свернуть</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Развилка</th><th>Как пошли</th><th>Как можно было</th><th>Глава</th></tr>
+      <tr><td><b>Оптимизировать ли новую реплику</b></td><td class="d">да, все крупные таблицы сразу</td><td class="d">по одной таблице, по очереди, с проверкой отставания между ними. Свежая реплика, налитая из дампа, и так плотная</td><td class="d">7</td></tr>
+      <tr><td><b>Согласовать с мастером</b></td><td class="d">оптимизация и массовое удаление совпали</td><td class="d">календарь тяжёлых операций: на таблице, которую перестраивают, в этот момент ничего массового не происходит</td><td class="d">7</td></tr>
+      <tr><td><b>Как удалять 52 млн строк</b></td><td class="d">удалением</td><td class="d">если это данные за период - секции и <code>DROP PARTITION</code>: мгновенно, без журнала отмены, без очистки, без отставания</td><td class="d">3</td></tr>
+      <tr><td><b>Что делать, когда отставание растёт</b></td><td class="d">отменить оптимизации, затем перезапуск</td><td class="d">посмотреть, чем занята база: очередь очистки, грязные страницы, темп сброса. Поднять лимиты ввода-вывода на лету и ждать. Перезапуск работу не отменяет, он её только делает недоступной для наблюдения</td><td class="d">6, 7</td></tr>
+      <tr><td><b>Чинить или пересоздать</b></td><td class="d">ждать штатной остановки</td><td class="d">это реплика, и рядом есть вторая, здоровая. Если пересоздание с мастера занимает меньше пяти часов, оно быстрее лечения</td><td class="d">2</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note warn">Штатная остановка MySQL обязана сбросить все грязные страницы. Команда на перезапуск не «перезагрузила» базу, а запустила те же пять часов записи, только уже без соединений, без метрик и без возможности передумать.</div>
+      <div class="note gold">Мораль на всю лекцию: большую базу нельзя трогать целиком. Ни удалять помногу, ни перестраивать разом, ни останавливать с полной памятью. Слона едят по частям, и остальные семь глав - о том, как его резать.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<!-- ============ ГЛАВА 2: РЕПЛИКАЦИЯ ============ -->
+<section class="slide chapter" id="s8">
+  <div class="bgimg"><img src="assets/ch_repl.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Глава 2</div>
+    <h1>Репликация: вторая машина, которая всегда чуть отстаёт</h1>
+    <p class="lead">Реплика - это не копия базы. Это вторая база, которая заново проигрывает журнал первой. Всё, что с ней случается плохого, случается в зазоре между «мастер записал» и «реплика применила».</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s9">
+  <div class="content">
+    <div class="kicker">Репликация · что именно едет по проводу</div>
+    <h2>Три способа повторить чужую работу</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th></th><th>Физическая</th><th>Логическая построчная</th><th>Логическая по запросам</th></tr>
+      <tr><td><b>Что передаём</b></td><td class="d">изменения страниц: «в блок 4711 по смещению 96 записать эти 40 байт»</td><td class="d">изменения строк: «в таблице orders строка с id=7 стала такой»</td><td class="d">сам текст запроса: <code>UPDATE orders SET ...</code></td></tr>
+      <tr><td><b>Где живёт</b></td><td class="d">PostgreSQL streaming (WAL), Oracle Data Guard, MSSQL AlwaysOn</td><td class="d">MySQL binlog ROW, PG logical replication, Debezium и вся CDC-экосистема</td><td class="d">MySQL binlog STATEMENT (исторический режим)</td></tr>
+      <tr><td><b>Реплика</b></td><td class="d">побайтовая копия: те же файлы, те же индексы, тот же bloat</td><td class="d">отдельная база: может иметь другие индексы, версию, даже другую СУБД</td><td class="d">отдельная база, выполняет запрос заново</td></tr>
+      <tr><td><b>Сильная сторона</b></td><td class="d">дёшево для мастера, реплицируется всё, включая DDL; применять быстро</td><td class="d">выборочно (таблицы, строки), между версиями, двунаправленно</td><td class="d">компактно: один UPDATE на миллион строк - одна строка в журнале</td></tr>
+      <tr><td><b>Слабая сторона</b></td><td class="d">нельзя писать, нельзя другую мажорную версию, нельзя часть таблиц</td><td class="d">объём: тот же UPDATE - миллион записей в журнале; DDL отдельной историей</td><td class="d">недетерминизм: <code>NOW()</code>, <code>UUID()</code>, <code>LIMIT</code> без сортировки дают расхождение</td></tr>
+      <tr><td><b>Цена на реплике</b></td><td class="d">записать байты в страницу</td><td class="d">найти строку по ключу и изменить - как обычная запись</td><td class="d">полный запрос с планом и блокировками</td></tr>
+    </table>
+    <div class="cols" style="margin-top:14px">
+      <div class="note gold">В MySQL с версии 5.7 по умолчанию <b>ROW</b>. STATEMENT оставлен для совместимости, MIXED переключается на ROW, когда запрос небезопасен. Правило простое: если не знаешь, зачем тебе STATEMENT, он тебе не нужен.</div>
+      <div class="note">Физическая реплика копирует и повреждения: случайный <code>DROP TABLE</code> или обновление без <code>WHERE</code> доедет до неё за миллисекунды. Реплика защищает от смерти сервера. От человека защищает бэкап.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s10">
+  <div class="content">
+    <div class="kicker">Репликация · где ждёт COMMIT</div>
+    <h2>Синхронная, асинхронная и то, что между</h2>
+    <div class="dg" style="margin-bottom:14px">
+      <div class="row" style="align-items:stretch">
+        <div class="bx"><b>1. Клиент: COMMIT</b><span>транзакция готова фиксироваться</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>2. Журнал мастера на диске</b><span>fsync WAL или binlog. Асинхронная репликация отвечает клиенту здесь</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>3. Реплика получила</b><span>байты в памяти реплики. PG <code>remote_write</code></span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>4. Реплика записала на диск</b><span>PG <code>on</code> при синхронной реплике, MySQL semi-sync</span></div>
+        <div class="arr">→</div>
+        <div class="bx gr"><b>5. Реплика применила</b><span>изменение видно запросам на реплике. PG <code>remote_apply</code></span></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Режим</th><th>Что теряем при смерти мастера</th><th>Цена</th></tr>
+          <tr><td><b>Асинхронная</b></td><td class="d">всё, что не успело уехать: обычно доли секунды, при отставании - сколько отставала</td><td class="d">ноль задержки</td></tr>
+          <tr><td><b>Полусинхронная</b> (MySQL)</td><td class="d">ничего из подтверждённого, пока жива хотя бы одна реплика</td><td class="d">один сетевой круг на коммит: 0,2-1 мс в одном ЦОД</td></tr>
+          <tr><td><b>Синхронная</b> (PG)</td><td class="d">ничего</td><td class="d">то же плюс fsync реплики; между ЦОД 5-50 мс</td></tr>
+          <tr><td><b>Кворумная</b> (Group Replication, Patroni с кворумом, Raft)</td><td class="d">ничего, пока жива большинство</td><td class="d">ждём самую быструю половину, а не всех</td></tr>
+        </table>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Синхронная реплика одна - это ловушка.</b> Она упала, и мастер перестаёт принимать коммиты: ждёт подтверждения, которого не будет. Нужны минимум две и правило «любая одна из двух»: в PG <code>synchronous_standby_names = 'ANY 1 (a, b)'</code>.</li>
+          <li><b>Полусинхронная в MySQL сама откатывается в асинхронную</b> по таймауту <code>rpl_semi_sync_source_timeout</code>, по умолчанию 10 секунд. Удобно для доступности, но значит, что гарантия «без потерь» молча исчезает именно в момент аварии.</li>
+          <li><b>remote_apply</b> - единственный уровень, при котором чтение с реплики сразу после записи гарантированно видит свои данные. Он же самый медленный.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s11">
+  <div class="content">
+    <div class="kicker">Репликация · MySQL изнутри</div>
+    <h2>MySQL: два журнала, три потока</h2>
+    <div class="flow">
+      <div class="step"><b>Транзакция на мастере</b><span>пишет в redo log InnoDB и в binlog, двухфазный коммит между ними</span></div>
+      <div class="step"><b>binlog</b><span>последовательность событий, у каждой транзакции GTID: <code>uuid:номер</code></span></div>
+      <div class="step"><b>Поток ввода-вывода</b><span>на реплике: тянет события и пишет их в relay log</span></div>
+      <div class="step"><b>Координатор</b><span>читает relay log, раздаёт транзакции исполнителям</span></div>
+      <div class="step"><b>Исполнители</b><span>применяют параллельно то, что не пересекается</span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>GTID</b> убирает главную боль старой репликации - координаты «файл и позиция». Реплика говорит: «у меня есть транзакции 1-48210, дай остальные», и переключение на другой мастер становится одной командой.</li>
+          <li><b>Параллельное применение.</b> До 5.6 исполнитель был один: мастер пишет в 64 потока, реплика применяет в один и отстаёт на любой нагрузке. Сейчас транзакции, которые на мастере попали в один групповой коммит или не пересекаются по строкам (<code>WRITESET</code>), применяются одновременно.</li>
+          <li><b>replica_preserve_commit_order</b> заставляет фиксировать в том же порядке, что на мастере. Без него реплика на мгновение показывает состояния, которых на мастере никогда не было.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Настройки, которые решают</h3>
+        <table class="t" style="font-size:13.5px">
+          <tr><td><code>binlog_format=ROW</code></td><td class="d">построчно, единственный безопасный режим</td></tr>
+          <tr><td><code>binlog_row_image=MINIMAL</code></td><td class="d">писать только ключ и изменённые колонки: журнал в разы меньше на широких таблицах</td></tr>
+          <tr><td><code>sync_binlog=1</code></td><td class="d">fsync журнала на каждый коммит. Вместе с <code>innodb_flush_log_at_trx_commit=1</code> - единственная пара без потерь при падении</td></tr>
+          <tr><td><code>replica_parallel_workers</code></td><td class="d">число исполнителей; 4-16 обычно хватает</td></tr>
+          <tr><td><code>super_read_only=ON</code></td><td class="d">на реплике: не даёт писать даже администратору</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:12px">Таблица <b>без первичного ключа</b> и построчная репликация: чтобы применить удаление 100 000 строк, реплика 100 000 раз ищет строку полным просмотром. Часовое отставание из одного запроса.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s12">
+  <div class="content">
+    <div class="kicker">Репликация · PostgreSQL изнутри</div>
+    <h2>PostgreSQL: реплика как вечное восстановление после сбоя</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Реплика PG - это база, которая не вышла из режима восстановления.</b> Процесс <code>walreceiver</code> принимает WAL от <code>walsender</code> мастера, процесс <code>startup</code> его проигрывает. Тот же код, что поднимает базу после выдёргивания шнура.</li>
+          <li><b>Проигрывание идёт в один поток.</b> Мастер генерирует WAL сотней процессов, реплика применяет одним. Спасает то, что применять физические изменения намного дешевле, чем исполнять запросы. С версии 15 реплика заранее подчитывает нужные страницы с диска.</li>
+          <li><b>Слот репликации</b> запоминает, до какого места реплика дочитала, и запрещает мастеру удалять WAL дальше этой точки. Реплика выключена на выходные - мастер копит WAL, пока не кончится диск. Лекарство: <code>max_slot_wal_keep_size</code>.</li>
+          <li><b>Конфликт чтения и проигрывания.</b> Запрос на реплике читает строку, а из WAL прилетает её вычищение. Реплика ждёт <code>max_standby_streaming_delay</code> (30 секунд по умолчанию), затем убивает запрос: «canceling statement due to conflict with recovery».</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Обратная связь от реплики: выбор из двух зол</h3>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>Выключена</th><th>Включена</th></tr>
+          <tr><td><code>hot_standby_feedback</code></td><td class="d">мастер чистит как хочет</td><td class="d">реплика сообщает мастеру самую старую транзакцию, мастер её не трогает</td></tr>
+          <tr><td>Длинный отчёт на реплике</td><td class="d">убит через 30 секунд</td><td class="d">живёт</td></tr>
+          <tr><td>Раздувание таблиц на мастере</td><td class="d">нет</td><td class="d">есть: трёхчасовой отчёт на реплике держит мусор на мастере три часа</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px"><b>Логическая репликация</b> (публикация и подписка) - отдельный механизм поверх того же WAL. Переносит строки, работает между мажорными версиями, поэтому на ней делают обновление без простоя. Команды изменения схемы она не переносит: колонку добавляешь руками на обеих сторонах, сначала на подписчике.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s13">
+  <div class="content">
+    <div class="kicker">Репликация · отставание</div>
+    <h2>Анатомия отставания: где именно теряется время</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_lag.png" alt=""><div class="pcap">Отставание - это лента между двумя машинами. Пока вторая успевает, лента натянута. Одна тяжёлая операция, и на полу лежит петля, которую придётся выбирать часами.</div></div>
+      <div>
+        <table class="t pt">
+          <tr><th>Причина</th><th>Что происходит</th><th>Как лечится</th></tr>
+          <tr><td>Большая транзакция</td><td class="d">удаление 50 млн строк шло на мастере 40 минут. Реплика получит его только после коммита и будет применять те же 40 минут, блокируя всё за ним</td><td class="d">резать на пачки по 1-10 тысяч строк</td></tr>
+          <tr><td>Один поток применения</td><td class="d">мастер пишет параллельно, реплика применяет последовательно</td><td class="d">параллельные исполнители в MySQL; в PG - быстрый диск реплики</td></tr>
+          <tr><td>Нет первичного ключа</td><td class="d">построчное изменение ищет строку полным просмотром</td><td class="d">ключ на каждой таблице, без исключений</td></tr>
+          <tr><td>Реплика слабее мастера</td><td class="d">«это же просто реплика», диск медленнее вдвое</td><td class="d">железо реплики не хуже мастера: ей ещё быть мастером</td></tr>
+          <tr><td>Чтение мешает применению</td><td class="d">тяжёлые отчёты выедают диск и кэш; в PG ещё и держат проигрывание</td><td class="d">отдельная реплика под аналитику</td></tr>
+          <tr><td>Изменение схемы</td><td class="d">перестройка таблицы на мастере 2 часа, на реплике ещё 2 часа, и всё это время очередь стоит</td><td class="d">инструменты онлайн-миграции, глава 7</td></tr>
+          <tr><td>Сеть</td><td class="d">журнал не пролезает в канал между ЦОД</td><td class="d">сжатие протокола, <code>binlog_row_image=MINIMAL</code></td></tr>
+        </table>
+        <div class="note warn" style="margin-top:10px;font-size:13.5px"><code>Seconds_Behind_Source</code> врёт: он считает разницу между часами реплики и временем события, которое применяется прямо сейчас. Поток ввода-вывода встал - показывает 0 при часовом отставании. Честный способ: таблица-сердцебиение, куда мастер раз в секунду пишет время (pt-heartbeat). В PG - разница между <code>pg_last_wal_receive_lsn()</code> и <code>pg_last_wal_replay_lsn()</code> плюс <code>now() - pg_last_xact_replay_timestamp()</code>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s14">
+  <div class="content">
+    <div class="kicker">Репликация · чтение с реплик</div>
+    <h2>«Я только что сохранил, а его нет»</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Классика.</b> Пользователь жмёт «сохранить», запись идёт на мастер, страница перезагружается и читает с реплики, которая отстаёт на 80 мс. Пользователь видит старые данные и жмёт «сохранить» ещё раз.</li>
+          <li><b>Отставание в 50 мс - это не «почти ноль».</b> При 2000 запросов в секунду это сотня запросов, попавших в окно. Баг воспроизводится раз в день и только на проде.</li>
+          <li><b>Чтение с реплик масштабирует только чтение.</b> Каждая реплика применяет весь поток записи мастера. Если мастер упёрся в запись, десять реплик не помогут: это уже шардирование.</li>
+          <li><b>Балансировщик должен знать отставание.</b> Реплика с лагом больше порога выводится из ротации автоматически, иначе один застрявший сервер отдаёт данные получасовой давности каждому третьему запросу.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Как вернуть «читаю своё»</h3>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Приём</th><th>Суть</th><th>Цена</th></tr>
+          <tr><td><b>Липкий мастер</b></td><td class="d">после записи пользователь N секунд читает с мастера</td><td class="d">просто; часть чтений остаётся на мастере</td></tr>
+          <tr><td><b>Ожидание позиции</b></td><td class="d">запись возвращает GTID или LSN, чтение ждёт, пока реплика до него дойдёт: <code>WAIT_FOR_EXECUTED_GTID_SET</code> в MySQL</td><td class="d">точно; нужно протащить позицию через приложение</td></tr>
+          <tr><td><b>Критичное - с мастера</b></td><td class="d">баланс, корзина, права - всегда мастер; лента, каталог, поиск - реплики</td><td class="d">надо размечать запросы</td></tr>
+          <tr><td><b>remote_apply</b></td><td class="d">коммит ждёт применения на реплике</td><td class="d">каждая запись медленнее</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px">Третий приём самый честный. Он заставляет ответить на вопрос, который всё равно придётся решать: каким данным в системе позволено быть несвежими и на сколько.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s15">
+  <div class="content">
+    <div class="kicker">Репликация · переключение</div>
+    <h2>Мастер умер. Кто теперь главный и кто это решил</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3 class="rd">Раздвоение</h3>
+        <p>Старый мастер не умер, а потерял сеть на 20 секунд. Автоматика повысила реплику. Сеть вернулась, и теперь мастеров два, оба принимают записи, данные расходятся.</p>
+        <p>Склеить обратно нельзя: у двух заказов один номер. Кто-то из клиентов теряет свои записи.</p>
+      </div>
+      <div class="card">
+        <h3 class="am">Кворум и изоляция</h3>
+        <p>Решение принимает не один наблюдатель, а большинство из трёх или пяти: etcd, Consul, ZooKeeper. Мастер, потерявший связь с большинством, обязан сам перестать писать.</p>
+        <p>Изоляция (fencing): прежде чем повышать реплику, старого мастера гарантированно отключают - снимают адрес, гасят питание, закрывают порт.</p>
+      </div>
+      <div class="card">
+        <h3 class="gr">Чем это делают</h3>
+        <p><b>PostgreSQL:</b> Patroni с etcd - фактический стандарт. Блокировка лидера с временем жизни, реплики следят и выбирают самую свежую.</p>
+        <p><b>MySQL:</b> Orchestrator, InnoDB Cluster на Group Replication. <b>Возврат старого мастера:</b> <code>pg_rewind</code> отматывает разошедшиеся страницы, пересоздавать с нуля не нужно.</p>
+      </div>
+    </div>
+    <table class="t" style="font-size:13.5px;margin-top:14px">
+      <tr><th>Число</th><th>Что значит</th><th>От чего зависит</th><th>Типично</th></tr>
+      <tr><td><b>RPO</b> - сколько данных потеряем</td><td class="d">записи, подтверждённые клиенту, которых нет на новом мастере</td><td class="d">режим репликации и отставание в момент аварии</td><td class="d">0 при синхронной; доли секунды при асинхронной</td></tr>
+      <tr><td><b>RTO</b> - сколько будем лежать</td><td class="d">от смерти мастера до приёма записей новым</td><td class="d">время обнаружения + выборы + переключение клиентов</td><td class="d">10-40 секунд с Patroni; минуты и часы вручную</td></tr>
+    </table>
+    <div class="note warn" style="margin-top:10px;font-size:13.5px">Переключение, которое ни разу не проводили на проде в рабочее время, не работает. Узнаешь об этом в ночь аварии: закончился сертификат, в приложении прибит адрес старого мастера, у реплики другой <code>max_connections</code>.</div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s16">
+  <div class="content">
+    <div class="kicker">Репликация · подводные камни</div>
+    <h2>Девять способов узнать, что реплика была не тем, чем казалась</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Заблуждение</th><th>Что на самом деле</th><th>Что делать</th></tr>
+      <tr><td><b>Реплика - это бэкап</b></td><td class="d"><code>DELETE</code> без <code>WHERE</code> доезжает до реплики раньше, чем ты успеешь выругаться</td><td class="d">бэкапы с проверкой восстановления; отдельная реплика с задержкой применения в час</td></tr>
+      <tr><td><b>На реплике можно всё</b></td><td class="d">тяжёлая операция на реплике останавливает применение журнала, отставание растёт, мастер копит журнал</td><td class="d">считать, сколько реплика отстанет, до запуска</td></tr>
+      <tr><td><b>Реплика такая же, как мастер</b></td><td class="d">другие настройки, меньше памяти, холодный кэш: после переключения первые 20 минут всё читается с диска</td><td class="d">один конфиг на всех; прогрев кэша перед повышением</td></tr>
+      <tr><td><b>Отставание ноль - всё хорошо</b></td><td class="d">метрика может считаться от остановленного потока</td><td class="d">сердцебиение и сверка счётчиков</td></tr>
+      <tr><td><b>Данные на реплике те же</b></td><td class="d">годы работы, пара ручных правок, один сбой - и строки расходятся молча</td><td class="d">периодическая сверка контрольными суммами (pt-table-checksum)</td></tr>
+      <tr><td><b>Слот - это удобно</b></td><td class="d">забытый слот от удалённой реплики съедает диск мастера за сутки</td><td class="d">алерт на размер удерживаемого WAL и потолок на него</td></tr>
+      <tr><td><b>Перезапуск реплики безопасен</b></td><td class="d">перезапуск посреди отката большой транзакции растягивается на часы</td><td class="d">смотреть, чем база занята, до команды на остановку</td></tr>
+      <tr><td><b>Реплику жалко</b></td><td class="d">чинить сломанную реплику часто дольше, чем снять новую с мастера</td><td class="d">автоматизировать пересоздание и не бояться им пользоваться</td></tr>
+      <tr><td><b>Каскад экономит мастер</b></td><td class="d">реплика от реплики: умер средний узел - отвалились все за ним</td><td class="d">каскад только там, где сеть это оправдывает</td></tr>
+    </table>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<!-- ============ ГЛАВА 3: ПАРТИЦИОНИРОВАНИЕ ============ -->
+<section class="slide chapter" id="s17">
+  <div class="bgimg"><img src="assets/ch_part.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Глава 3</div>
+    <h1>Партиционирование: одна таблица, много ящиков</h1>
+    <p class="lead">Таблица остаётся одной для запросов и становится набором отдельных файлов для базы. Главная выгода не в скорости чтения. Главная выгода в том, что целый ящик можно вынуть и выбросить за миллисекунду.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s18">
+  <div class="content">
+    <div class="kicker">Партиционирование · виды</div>
+    <h2>Три способа разложить строки по секциям</h2>
+    <div class="cols3">
+      <div class="card">
+        <h3 class="am">По диапазону</h3>
+        <p><code>PARTITION BY RANGE (created_at)</code></p>
+        <p>Секция на день, неделю или месяц. Подходит всему, что имеет время: события, логи, заказы, платежи, метрики.</p>
+        <p><b>Сила:</b> старое удаляется целой секцией, свежее лежит компактно и целиком в памяти.</p>
+        <p><b>Слабость:</b> секции надо создавать заранее. Забыл - вставка падает или уходит в секцию по умолчанию.</p>
+      </div>
+      <div class="card">
+        <h3 class="cy">По списку</h3>
+        <p><code>PARTITION BY LIST (region)</code></p>
+        <p>Секция на значение или группу значений: страна, арендатор, тип документа, статус.</p>
+        <p><b>Сила:</b> изоляция крупных клиентов, разные правила хранения для разных групп.</p>
+        <p><b>Слабость:</b> перекос. Один клиент даёт 80% строк, и его секция размером со всю прежнюю таблицу.</p>
+      </div>
+      <div class="card">
+        <h3 class="gr">По хешу</h3>
+        <p><code>PARTITION BY HASH (user_id)</code></p>
+        <p>Строки равномерно размазываются по N секциям по остатку от хеша ключа.</p>
+        <p><b>Сила:</b> ровные секции, меньше конкуренции за одну страницу индекса при вставке.</p>
+        <p><b>Слабость:</b> удалять секциями нельзя, диапазонный запрос идёт во все. Число секций поменять - переложить всё.</p>
+      </div>
+    </div>
+    <div class="cols" style="margin-top:14px">
+      <div class="note gold"><b>Составное.</b> Диапазон по месяцу, внутри - хеш по клиенту. Сначала отсекаются лишние месяцы, потом лишние клиенты. Цена: 36 месяцев на 16 хешей дают 576 секций, и у каждой свои индексы, статистика и файлы.</div>
+      <div class="note">Партиционирование - это не шардирование. Все секции лежат на одном сервере, под одним буферным пулом и одним журналом. Оно решает задачи управления данными и размера индексов, но не добавляет ни процессора, ни диска.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s19">
+  <div class="content">
+    <div class="kicker">Партиционирование · отсечение</div>
+    <h2>Запрос быстрее только если ключ секции есть в условии</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Запрос к таблице с секциями по месяцу</th><th>Сколько секций читаем</th></tr>
+          <tr><td><code>WHERE created_at >= '2026-12-01'</code></td><td class="d"><b>1</b> - отсечение на этапе планирования</td></tr>
+          <tr><td><code>WHERE created_at >= $1</code> в подготовленном запросе</td><td class="d"><b>1</b> - отсечение при исполнении, когда параметр уже известен</td></tr>
+          <tr><td><code>WHERE user_id = 42</code></td><td class="d"><b>все 36</b>: ключа секции в условии нет, 36 спусков по 36 индексам</td></tr>
+          <tr><td><code>WHERE date(created_at) = '2026-12-25'</code></td><td class="d"><b>все 36</b>: функция поверх колонки прячет её от планировщика</td></tr>
+          <tr><td><code>WHERE created_at > now() - interval '7 days'</code></td><td class="d"><b>1-2</b> в PostgreSQL: выражение вычисляется перед исполнением</td></tr>
+          <tr><td><code>JOIN</code> двух таблиц с одинаковой разбивкой</td><td class="d">секция к секции, если включить <code>enable_partitionwise_join</code></td></tr>
+        </table>
+        <div class="note warn" style="margin-top:12px">Третья строка - главный сюрприз. Точечный поиск по индексу без ключа секции после разбиения становится <b>медленнее</b>: раньше был один спуск по дереву, теперь по одному на секцию.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Откуда тогда выигрыш.</b> Не от «меньше строк читать»: дерево на миллиард строк глубиной 4-5 уровней, на 30 миллионов - 3-4. Разница в одно чтение страницы.</li>
+          <li><b>Память.</b> Индекс свежей секции целиком помещается в буферный пул. Индекс всей таблицы на 300 ГБ не помещается никогда, и каждая вставка в случайное место тянет страницу с диска.</li>
+          <li><b>Обслуживание.</b> Очистка, сбор статистики, перестройка индекса работают над одной секцией в 10 ГБ, а не над таблицей в 400 ГБ. Старые секции, в которые никто не пишет, не трогаются вовсе.</li>
+          <li><b>Последовательное чтение.</b> Отчёт за месяц читает одну секцию подряд вместо выборки по индексу из всей таблицы. На больших выборках это в десятки раз быстрее.</li>
+          <li><b>Проверять всегда планом:</b> в <code>EXPLAIN</code> должны остаться только нужные секции. Если видишь все - отсечение не сработало.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s20">
+  <div class="content">
+    <div class="kicker">Партиционирование · удаление</div>
+    <h2>DELETE против DROP PARTITION: та самая развилка из пролога</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th></th><th><code>DELETE FROM events WHERE created_at &lt; ...</code></th><th><code>ALTER TABLE events DROP PARTITION p2025_11</code></th></tr>
+      <tr><td><b>Что делает база</b></td><td class="d">находит каждую строку, помечает удалённой, сохраняет прежнюю версию, правит каждый индекс</td><td class="d">удаляет запись из словаря и файлы секции</td></tr>
+      <tr><td><b>52 млн строк</b></td><td class="d">десятки минут и больше</td><td class="d">миллисекунды плюс время на удаление файла</td></tr>
+      <tr><td><b>Журнал</b></td><td class="d">гигабайты журнала повтора и журнала отмены</td><td class="d">одна короткая запись</td></tr>
+      <tr><td><b>Репликация</b></td><td class="d">при построчном формате - 52 млн событий на каждую реплику, отставание на время применения</td><td class="d">одна команда, применяется мгновенно</td></tr>
+      <tr><td><b>Очистка после</b></td><td class="d">InnoDB: очередь purge. PostgreSQL: работа для VACUUM и раздутая таблица</td><td class="d">нечего чистить</td></tr>
+      <tr><td><b>Место на диске</b></td><td class="d">не возвращается: в файле остаются дыры. Чтобы вернуть, нужна та самая перестройка таблицы</td><td class="d">возвращается сразу и целиком</td></tr>
+      <tr><td><b>Блокировки</b></td><td class="d">строчные блокировки на всё время, конфликты с живой нагрузкой</td><td class="d">короткая блокировка метаданных</td></tr>
+      <tr><td><b>Откат</b></td><td class="d">возможен, и он медленнее самого удаления</td><td class="d">невозможен: только из бэкапа</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note gold">В истории из пролога вся цепочка - журнал отмены, очередь очистки на 5,87 млн, 219 ГБ грязных страниц, желание оптимизировать таблицу после удаления - существует только в левой колонке. В правой её нет вообще.</div>
+      <div class="note">Более мягкий вариант - не удалять, а <b>отсоединить</b>: <code>DETACH PARTITION</code> в PostgreSQL, <code>EXCHANGE PARTITION</code> в MySQL. Секция становится обычной таблицей, её можно выгрузить в архив и удалить через неделю, когда никто не прибежал.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s21">
+  <div class="content">
+    <div class="kicker">Партиционирование · PostgreSQL и MySQL</div>
+    <h2>Одна идея, две реализации, разные ограничения</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th></th><th>PostgreSQL</th><th>MySQL / InnoDB</th></tr>
+      <tr><td><b>Что такое секция</b></td><td class="d">полноценная таблица: свои индексы, настройки, табличное пространство, можно запрашивать напрямую</td><td class="d">отдельный файл данных внутри одной таблицы; напрямую - через <code>PARTITION (p1)</code> в запросе</td></tr>
+      <tr><td><b>Уникальность</b></td><td class="d">первичный и уникальные ключи обязаны включать ключ секции</td><td class="d">то же самое, и строже: каждый уникальный ключ содержит все колонки выражения разбиения</td></tr>
+      <tr><td><b>Глобальный индекс</b></td><td class="d">нет: индекс на родителе - это набор индексов секций</td><td class="d">нет: все индексы локальные</td></tr>
+      <tr><td><b>Внешние ключи</b></td><td class="d">поддерживаются в обе стороны с версии 12</td><td class="d">не поддерживаются на партиционированных таблицах</td></tr>
+      <tr><td><b>Создание секций</b></td><td class="d">вручную или расширениями pg_partman, pg_cron</td><td class="d">вручную или событием по расписанию; <code>REORGANIZE PARTITION</code> для хвоста</td></tr>
+      <tr><td><b>Секция по умолчанию</b></td><td class="d"><code>DEFAULT</code>: ловит всё, что не попало. Мешает добавлять новые секции, если в ней уже есть их строки</td><td class="d"><code>MAXVALUE</code> для диапазона: то же назначение и те же грабли</td></tr>
+      <tr><td><b>Присоединение готовой таблицы</b></td><td class="d"><code>ATTACH PARTITION</code>; с заранее созданным <code>CHECK</code> проходит без просмотра данных</td><td class="d"><code>EXCHANGE PARTITION</code>: меняет секцию и таблицу местами</td></tr>
+      <tr><td><b>Отсоединение без остановки</b></td><td class="d"><code>DETACH ... CONCURRENTLY</code> с версии 14</td><td class="d">короткая блокировка метаданных</td></tr>
+      <tr><td><b>Разумный предел</b></td><td class="d">сотни секций спокойно, тысячи - планирование начинает стоить заметно</td><td class="d">до 8192 формально; практический потолок - сотни</td></tr>
+    </table>
+    <div class="note warn" style="margin-top:10px;font-size:13.5px"><b>Следствие строки про уникальность.</b> Была таблица с <code>PRIMARY KEY (id)</code>, после разбиения по дате ключ становится <code>(id, created_at)</code>. База больше не гарантирует уникальность <code>id</code> в одиночку: два одинаковых номера в разных месяцах пройдут. Это надо закрывать генерацией идентификаторов, а не надеждой.</div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s22">
+  <div class="content">
+    <div class="kicker">Партиционирование · подводные камни</div>
+    <h2>Когда секции делают хуже</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Слишком много секций.</b> По секции на день за пять лет - 1800 штук. Планировщик открывает метаданные каждой, блокирует каждую, держит статистику каждой. Запрос без отсечения планируется дольше, чем исполняется.</li>
+          <li><b>Не тот ключ.</b> Разбили по дате создания, а 90% запросов ищут по клиенту. Каждый запрос идёт во все секции. Ключ секции выбирают по условию, которое есть почти в каждом запросе, и по тому, как данные удаляются.</li>
+          <li><b>Обновление ключа секции.</b> Строка меняет дату и должна переехать в другую секцию: это удаление плюс вставка. В MySQL и PostgreSQL работает, но дорого и ломает предположения приложения о стабильности строки.</li>
+          <li><b>Разбиение существующей таблицы.</b> Превратить живую таблицу на 500 ГБ в партиционированную - это перелить её целиком. Та самая большая операция, ради избавления от которых всё затевалось.</li>
+        </ul>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Забытая секция на будущее.</b> Первого числа в полночь вставки начинают падать: секции на новый месяц нет. Создавать на три периода вперёд и ставить алерт на «свободных секций меньше двух».</li>
+          <li><b>Блокировки при обслуживании.</b> Добавление секции берёт блокировку на родителя. Если в этот момент идёт длинный запрос, команда встаёт в очередь, и за ней встают все остальные запросы к таблице. Обязательно <code>lock_timeout</code> и повтор.</li>
+          <li><b>Разные индексы в разных секциях.</b> Гибкость, которой легко выстрелить себе в ногу: на свежей секции индекс есть, на прошлогодней забыли, отчёт за год внезапно читает её целиком.</li>
+        </ul>
+        <div class="note gold" style="margin-top:6px"><b>Когда начинать.</b> Грубый ориентир: таблица больше памяти сервера, растёт без остановки и имеет естественный срок жизни данных. Таблицу на 20 ГБ, которая целиком лежит в буферном пуле, секции только усложнят.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<!-- ============ ГЛАВА 4: ШАРДИРОВАНИЕ ============ -->
+<section class="slide chapter" id="s23">
+  <div class="bgimg"><img src="assets/ch_shard.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Глава 4</div>
+    <h1>Шардирование: когда один сервер закончился</h1>
+    <p class="lead">Данные раскладываются по нескольким независимым базам. Запись масштабируется, а вместе с ней уходят джоины, транзакции, уникальность и простота. Шардирование - это не оптимизация, а смена архитектуры, и откатить её нельзя.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s24">
+  <div class="content">
+    <div class="kicker">Шардирование · когда пора</div>
+    <h2>Лестница, по которой поднимаются до шардов</h2>
+    <div class="dg" style="margin-bottom:14px">
+      <div class="row" style="align-items:stretch">
+        <div class="bx gr"><b>1. Запросы и индексы</b><span>один плохой запрос съедает больше, чем даст удвоение железа</span></div>
+        <div class="arr">→</div>
+        <div class="bx gr"><b>2. Железо</b><span>сервер на 128 ядер и 2 ТБ памяти стоит дешевле года работы команды над шардами</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>3. Реплики на чтение</b><span>снимают 80-95% нагрузки у типичного веб-сервиса</span></div>
+        <div class="arr">→</div>
+        <div class="bx cy"><b>4. Кэш и очереди</b><span>горячее чтение в Redis, запись сглаживается очередью</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>5. Разделение по функциям</b><span>заказы, каталог, логи - в разные базы. Вертикальное шардирование</span></div>
+        <div class="arr">→</div>
+        <div class="bx rd"><b>6. Горизонтальные шарды</b><span>одна таблица на многих серверах</span></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Признак, что пора</th><th>Почему именно он</th></tr>
+          <tr><td>Мастер упёрся в запись</td><td class="d">реплики запись не масштабируют: каждая применяет весь поток</td></tr>
+          <tr><td>Данные не лезут на один сервер</td><td class="d">десятки терабайт: бэкап и восстановление занимают сутки</td></tr>
+          <tr><td>Любая операция над таблицей - часы</td><td class="d">смена схемы, перестройка индекса, новая реплика</td></tr>
+          <tr><td>Нужна изоляция отказов</td><td class="d">авария одного шарда задевает 1/N клиентов, а не всех</td></tr>
+          <tr><td>Данные должны лежать в разных странах</td><td class="d">требование закона, а не производительности</td></tr>
+        </table>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Порядок цифр.</b> Один сервер PostgreSQL или MySQL на хорошем железе держит десятки тысяч транзакций в секунду и несколько терабайт данных. Подавляющее большинство проектов до шестой ступеньки не доходит никогда.</li>
+          <li><b>Шардируют рано по двум причинам:</b> так делают большие компании и так интереснее. Обе причины плохие. Цена ошибки - годы поддержки распределённой системы под нагрузку, которой хватило бы одного сервера.</li>
+          <li><b>Шардируют поздно по одной причине:</b> переезд на шарды под нагрузкой - сложнейшая операция из всех. Поэтому о ключе шарда думают заранее, а режут, когда прижало.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s25">
+  <div class="content">
+    <div class="kicker">Шардирование · ключ</div>
+    <h2>Ключ шарда: решение, которое нельзя поменять</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Ключ шарда определяет, на каком сервере живёт строка.</b> Идеальный ключ есть почти в каждом запросе, делит данные ровно и собирает на одном шарде всё, что нужно менять одной транзакцией.</li>
+          <li><b>Совместное размещение.</b> Пользователь, его заказы, позиции заказов и платежи шардируются по одному <code>user_id</code>. Тогда джоин и транзакция внутри одного пользователя остаются локальными и работают как на обычной базе.</li>
+          <li><b>Справочники копируются на все шарды.</b> Страны, валюты, тарифы - маленькие, меняются редко, нужны в джоинах везде.</li>
+          <li><b>Проверка ключа простая:</b> выписать двадцать самых частых запросов и посмотреть, в скольких из них ключ есть в условии. Меньше 90% - ключ не тот.</li>
+        </ul>
+      </div>
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Кандидат</th><th>Что получится</th></tr>
+          <tr><td><b>Клиент или арендатор</b></td><td class="d">почти всё локально. Риск: один гигантский клиент не влезает в шард</td></tr>
+          <tr><td><b>Пользователь</b></td><td class="d">ровно и локально для личных данных. Всё, что между пользователями (переписка, переводы), становится распределённым</td></tr>
+          <tr><td><b>Время</b></td><td class="d">вся запись идёт в последний шард. Это партиционирование, выданное за шардирование</td></tr>
+          <tr><td><b>Автоинкремент</b></td><td class="d">то же: новые строки всегда в хвосте, один шард горячий</td></tr>
+          <tr><td><b>Случайный идентификатор</b></td><td class="d">идеально ровно и ничего не лежит рядом: каждый джоин распределённый</td></tr>
+          <tr><td><b>География</b></td><td class="d">данные рядом с пользователем. Перекос: столица против остальной страны</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:12px"><b>Горячий ключ.</b> Знаменитость с 50 млн подписчиков, магазин, дающий треть заказов. Средняя нагрузка по шардам ровная, а один шард лежит. Заранее нужен способ выделить такой ключ на отдельный сервер.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s26">
+  <div class="content">
+    <div class="kicker">Шардирование · раскладка</div>
+    <h2>Как по ключу найти сервер</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_ring.png" alt=""><div class="pcap">Согласованное хеширование: серверы и ключи лежат на одном кольце, ключ принадлежит ближайшему серверу по часовой стрелке. Добавили сервер - переезжает только дуга между ним и соседом.</div></div>
+      <div>
+        <table class="t pt">
+          <tr><th>Схема</th><th>Как работает</th><th>Добавление сервера</th></tr>
+          <tr><td>Остаток от деления</td><td class="d"><code>hash(key) % N</code>. Проще некуда</td><td class="d">меняется N, переезжают почти все ключи. Годится, только если N не изменится никогда</td></tr>
+          <tr><td>Диапазоны</td><td class="d">ключи от A до F на первом, от G до M на втором. Диапазонные запросы идут на один шард</td><td class="d">горячий диапазон делится пополам. Перекос при монотонных ключах</td></tr>
+          <tr><td>Согласованное хеширование</td><td class="d">кольцо, у каждого сервера 100-200 виртуальных точек для ровности</td><td class="d">переезжает около 1/N ключей. Cassandra, DynamoDB, кэши</td></tr>
+          <tr><td>Виртуальные шарды</td><td class="d">ключ хешируется в одну из 4096 корзин, корзины закреплены за серверами таблицей</td><td class="d">корзины переезжают целиком, ключи не перехешируются. Redis Cluster (16 384 слота), Vitess, Citus</td></tr>
+          <tr><td>Справочник</td><td class="d">таблица «ключ - шард»: любой клиент на любой сервер</td><td class="d">максимальная гибкость: крупного клиента можно переселить отдельно. Справочник - единая точка отказа и лишний запрос</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:10px;font-size:13.5px"><b>Практический выбор - виртуальные шарды.</b> Число корзин берут с большим запасом и не меняют никогда. Сначала все 4096 корзин живут на двух серверах, через три года - на сорока. Перенос корзины - отработанная операция, а не переезд всей системы.</div>
+        <div class="note" style="margin-top:8px;font-size:13.5px"><b>Кто маршрутизирует.</b> Библиотека в приложении (быстро, но логика размазана по сервисам), прокси перед базами (ProxySQL, vtgate, PgCat) или сама база-координатор (Citus, MongoDB mongos).</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s27">
+  <div class="content">
+    <div class="kicker">Шардирование · что ломается</div>
+    <h2>Всё, что база делала за тебя, теперь делаешь ты</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Было на одной базе</th><th>Стало на шардах</th><th>Чем затыкают</th></tr>
+      <tr><td><b>JOIN</b></td><td class="d">между шардами его нет. Либо тянуть данные в приложение и соединять там, либо рассылать запрос на все шарды и сливать</td><td class="d">совместное размещение по ключу; денормализация; копии справочников</td></tr>
+      <tr><td><b>Транзакция</b></td><td class="d">перевод между пользователями на разных шардах не атомарен: списали здесь, зачисление там упало</td><td class="d">двухфазный коммит; саги с компенсациями; модель данных, где такие операции редки</td></tr>
+      <tr><td><b>Уникальность</b></td><td class="d">уникальный индекс работает в пределах шарда. Два шарда спокойно примут один и тот же email</td><td class="d">уникальное значение входит в ключ шарда; отдельная таблица-справочник</td></tr>
+      <tr><td><b>Автоинкремент</b></td><td class="d">каждый шард считает с единицы</td><td class="d">UUIDv7, Snowflake-идентификаторы (время + узел + счётчик), выдача диапазонов</td></tr>
+      <tr><td><b>Сортировка и страницы</b></td><td class="d"><code>ORDER BY ... LIMIT 20 OFFSET 1000</code>: с каждого шарда нужно взять 1020 строк и слить</td><td class="d">пагинация по ключу вместо смещения; отдельный поисковый индекс</td></tr>
+      <tr><td><b>Агрегаты</b></td><td class="d"><code>COUNT</code>, <code>SUM</code> складываются; медиана, <code>COUNT(DISTINCT)</code> - нет</td><td class="d">аналитика в отдельном хранилище (ClickHouse), куда льются все шарды</td></tr>
+      <tr><td><b>Смена схемы</b></td><td class="d">одна команда превращается в N команд, часть из которых упадёт</td><td class="d">схема, совместимая на шаг назад и вперёд; оркестратор миграций</td></tr>
+      <tr><td><b>Бэкап</b></td><td class="d">N бэкапов, снятых в разные моменты: согласованного среза всей системы нет</td><td class="d">восстановление каждого шарда на общую отметку времени</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note warn"><b>Двухфазный коммит</b> спрашивает всех «готовы?», затем говорит «фиксируйте». Если координатор умер между фазами, участники висят с захваченными блокировками и не знают, чем кончилось. Работает, но медленнее в разы и требует ручного разбора зависших транзакций.</div>
+      <div class="note gold"><b>Сага:</b> цепочка локальных транзакций, у каждой есть обратное действие. Списали, зачисление не прошло - вернули. Изоляции нет: между шагами мир видит промежуточное состояние. Это надо закладывать в бизнес-логику, а не в базу.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s28">
+  <div class="content">
+    <div class="kicker">Шардирование · переезд</div>
+    <h2>Перешардирование: перенос данных, пока по ним стреляют</h2>
+    <div class="flow amber">
+      <div class="step"><b>1. Копия</b><span>данные корзины копируются на новый сервер снимком</span></div>
+      <div class="step"><b>2. Догон</b><span>изменения, случившиеся за время копии, доезжают репликацией</span></div>
+      <div class="step"><b>3. Сверка</b><span>контрольные суммы источника и приёмника совпадают</span></div>
+      <div class="step"><b>4. Заморозка</b><span>запись в корзину останавливается на секунды</span></div>
+      <div class="step"><b>5. Переключение</b><span>маршрут корзины меняется на новый сервер</span></div>
+      <div class="step"><b>6. Уборка</b><span>старые данные удаляются, когда прошёл срок на откат</span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Это та же репликация,</b> только выборочная: поэтому всё из главы 2 про отставание и большие транзакции здесь работает в полную силу. Корзина, в которую идёт массовая запись, не догонится никогда.</li>
+          <li><b>Шаг 4 - единственный с простоем.</b> Хорошие системы укладывают его в секунды: запросы к корзине не отклоняются, а придерживаются в прокси до переключения.</li>
+          <li><b>Шаг 6 опаснее, чем кажется.</b> Удаление старой копии - массовый <code>DELETE</code> на работающем шарде. Его делают пачками или, если корзина лежит в своей таблице или секции, одним <code>DROP</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Готовые системы, которые это умеют</h3>
+        <table class="t" style="font-size:13.5px">
+          <tr><td><b>Vitess</b></td><td class="d">MySQL: прокси vtgate, перенос таблиц и разделение шардов без простоя. Вырос в YouTube</td></tr>
+          <tr><td><b>Citus</b></td><td class="d">расширение PostgreSQL: распределённые таблицы, перебалансировка корзин логической репликацией</td></tr>
+          <tr><td><b>MongoDB</b></td><td class="d">шардирование из коробки, балансировщик сам двигает порции данных</td></tr>
+          <tr><td><b>CockroachDB, YDB, TiDB</b></td><td class="d">делят диапазоны и переносят их сами, плюс распределённые транзакции. Платишь задержкой записи</td></tr>
+          <tr><td><b>Самописное</b></td><td class="d">самый частый вариант и самый дорогой в поддержке</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s29">
+  <div class="content">
+    <div class="kicker">Шардирование · подводные камни</div>
+    <h2>Чем шарды кусаются через год</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Запрос «на все шарды».</b> Отчёт для администратора без ключа шарда рассылается на 64 сервера и ждёт самого медленного. Время ответа такого запроса - это время худшего шарда, а вероятность, что хоть один сейчас тормозит, растёт с каждым новым сервером.</li>
+          <li><b>N шардов - это N кластеров.</b> У каждого мастер, реплики, бэкапы, переключение, мониторинг. Шестнадцать шардов с двумя репликами - 48 серверов баз, и какой-то из них ломается каждую неделю просто по статистике.</li>
+          <li><b>Версии схемы расходятся.</b> Миграция прошла на 61 шарде из 64. Приложение должно неделями жить с обеими версиями схемы одновременно.</li>
+          <li><b>Перекос растёт сам.</b> Клиенты, пришедшие в один день, взрослеют вместе. Шард, который был ровным, через два года вдвое тяжелее соседей.</li>
+        </ul>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Тестовое окружение из одного шарда</b> не ловит ничего из перечисленного. Распределённые ошибки появляются только на распределённой системе. Минимум два шарда нужны даже на ноутбуке разработчика.</li>
+          <li><b>Аналитика умирает первой.</b> Любой вопрос бизнеса «а сколько всего» больше не решается запросом. Отдельное аналитическое хранилище становится обязательным с первого дня.</li>
+          <li><b>Глобальные вторичные поиски.</b> Найти пользователя по телефону, когда шарды по <code>user_id</code>: нужна отдельная таблица «телефон - пользователь» на отдельной базе, и её тоже надо держать согласованной.</li>
+        </ul>
+        <div class="note gold" style="margin-top:6px"><b>Промежуточный вариант, о котором забывают:</b> шардирование по арендаторам, где каждый крупный клиент живёт в своей базе целиком. Никаких распределённых запросов, обычный SQL внутри, перенос клиента - это обычный дамп. Для B2B-сервисов этого хватает на годы.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<!-- ============ ГЛАВА 5: ТОНКИЙ ТЮНИНГ ============ -->
+<section class="slide chapter" id="s30">
+  <div class="bgimg"><img src="assets/ch_fine.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Глава 5</div>
+    <h1>Тонкий тюнинг: пинцет и лупа</h1>
+    <p class="lead">Работа над одним запросом, одним индексом, одной таблицей. Самая дешёвая и самая результативная: правильный индекс ускоряет запрос в тысячу раз, а самая удачная настройка сервера - на десятки процентов.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s31">
+  <div class="content">
+    <div class="kicker">Тонкий тюнинг · с чего начинать</div>
+    <h2>Сначала найти, что именно тормозит</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Оптимизируют не самый медленный запрос, а самый дорогой в сумме.</b> Отчёт на 40 секунд раз в сутки стоит 40 секунд. Запрос на 15 мс, который вызывается 3000 раз в секунду, стоит 45 секунд процессора каждую секунду.</li>
+          <li><b>Сортировка по суммарному времени</b> показывает правду. В типичной системе пять-десять запросов из тысяч дают 80% нагрузки, и половина из них выглядит невинно.</li>
+          <li><b>Журнал медленных запросов ловит только хвост.</b> Порог в секунду не увидит тот самый запрос на 15 мс. Нужна статистика по всем запросам, нормализованным до шаблона.</li>
+          <li><b>N+1 виден по числу вызовов.</b> Один шаблон с миллионом вызовов в час и средним временем 0,3 мс - это цикл в приложении, который ходит в базу за каждой строкой отдельно. Лечится одним запросом с <code>IN</code> или джоином.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Куда смотреть</h3>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>PostgreSQL</th><th>MySQL</th></tr>
+          <tr><td>Все запросы по шаблонам</td><td class="d"><code>pg_stat_statements</code></td><td class="d"><code>performance_schema</code>, представления <code>sys.statement_analysis</code></td></tr>
+          <tr><td>Медленные</td><td class="d"><code>log_min_duration_statement</code>, <code>auto_explain</code></td><td class="d"><code>slow_query_log</code>, <code>long_query_time</code>, pt-query-digest</td></tr>
+          <tr><td>Что идёт сейчас</td><td class="d"><code>pg_stat_activity</code></td><td class="d"><code>SHOW PROCESSLIST</code>, <code>sys.session</code></td></tr>
+          <tr><td>Кто кого ждёт</td><td class="d"><code>pg_locks</code>, <code>pg_blocking_pids()</code></td><td class="d"><code>sys.innodb_lock_waits</code></td></tr>
+          <tr><td>Неиспользуемые индексы</td><td class="d"><code>pg_stat_user_indexes</code>, <code>idx_scan = 0</code></td><td class="d"><code>sys.schema_unused_indexes</code></td></tr>
+          <tr><td>План с фактом</td><td class="d"><code>EXPLAIN (ANALYZE, BUFFERS)</code></td><td class="d"><code>EXPLAIN ANALYZE</code> с версии 8.0.18</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px">В плане ищут одно: место, где оценка планировщика расходится с фактом в десятки раз. «Ожидал 12 строк, получил 480 000» - корень почти любой катастрофы с планом.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s32">
+  <div class="content">
+    <div class="kicker">Тонкий тюнинг · запросы</div>
+    <h2>Восемь правок, которые дают порядки</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Симптом</th><th>Что не так</th><th>Правка</th><th>Эффект</th></tr>
+      <tr><td><b>Полный просмотр при наличии индекса</b></td><td class="d">функция или приведение типа на колонке: <code>WHERE lower(email) = ...</code>, строка сравнивается с числом</td><td class="d">индекс по выражению или убрать функцию с колонки</td><td class="d">×1000</td></tr>
+      <tr><td><b>Индекс берётся, но медленно</b></td><td class="d">после индекса база идёт в таблицу за каждой строкой</td><td class="d">покрывающий индекс: добавить нужные колонки через <code>INCLUDE</code> или в хвост</td><td class="d">×5-50</td></tr>
+      <tr><td><b>Глубокая страница</b></td><td class="d"><code>OFFSET 100000</code> читает и выбрасывает 100 000 строк</td><td class="d">пагинация по ключу: <code>WHERE id &gt; последний LIMIT 20</code></td><td class="d">×1000 на дальних страницах</td></tr>
+      <tr><td><b>Сортировка на диск</b></td><td class="d"><code>ORDER BY</code> без подходящего индекса, не хватает памяти на сортировку</td><td class="d">индекс в порядке сортировки: база читает уже отсортированное</td><td class="d">×10-100</td></tr>
+      <tr><td><b>Медленный <code>IN</code> с подзапросом</b></td><td class="d">подзапрос исполняется на каждую строку</td><td class="d">переписать джоином или <code>EXISTS</code></td><td class="d">×10-1000</td></tr>
+      <tr><td><b><code>SELECT *</code></b></td><td class="d">тянутся широкие текстовые колонки, покрывающий индекс невозможен</td><td class="d">перечислить нужные колонки</td><td class="d">×2-10</td></tr>
+      <tr><td><b>Точный <code>COUNT(*)</code> на каждую страницу</b></td><td class="d">пересчёт миллионов строк ради надписи «найдено 1 284 931»</td><td class="d">оценка из статистики, счётчик в отдельной таблице, «больше 1000»</td><td class="d">секунды в миллисекунды</td></tr>
+      <tr><td><b>План скачет</b></td><td class="d">статистика устарела после массовой загрузки или удаления</td><td class="d"><code>ANALYZE</code> сразу после больших изменений</td><td class="d">возврат к норме</td></tr>
+    </table>
+    <div class="note warn" style="margin-top:10px;font-size:13.5px">Последняя строка - ещё одно последствие массовых удалений из пролога. Таблица потеряла 52 млн строк, а планировщик продолжает считать по старой статистике: оценивает выборки вдвое больше реальных и выбирает полный просмотр там, где годился индекс.</div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s33">
+  <div class="content">
+    <div class="kicker">Тонкий тюнинг · индексы</div>
+    <h2>Индекс - это не бесплатное ускорение, а налог на запись</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Каждый индекс обновляется при каждой вставке.</b> Таблица с двенадцатью индексами делает тринадцать записей на строку. Вставка в такую таблицу в 3-5 раз медленнее, чем в таблицу с двумя.</li>
+          <li><b>Индексы занимают память.</b> У зрелых таблиц суммарный размер индексов нередко больше самих данных. Они конкурируют с данными за буферный пул.</li>
+          <li><b>Лишние индексы находят по статистике.</b> Индекс, по которому за месяц не было ни одного поиска, только замедляет запись. Перед удалением проверить реплики: отчётный индекс может использоваться только там.</li>
+          <li><b>Дубли.</b> Индекс по <code>(a)</code> не нужен, если есть <code>(a, b)</code>: второй покрывает все поиски первого.</li>
+          <li><b>Случайный ключ убивает вставку.</b> UUIDv4 в первичном ключе: каждая новая строка падает в случайную страницу дерева. Пока индекс в памяти - терпимо, как перерос память - каждая вставка читает диск. UUIDv7 упорядочен по времени и этой проблемы не имеет.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Как строить индекс и ничего не уронить</h3>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>PostgreSQL</th><th>MySQL / InnoDB</th></tr>
+          <tr><td>Без блокировки записи</td><td class="d"><code>CREATE INDEX CONCURRENTLY</code></td><td class="d"><code>ALGORITHM=INPLACE, LOCK=NONE</code></td></tr>
+          <tr><td>Цена</td><td class="d">два прохода по таблице, в 2-3 раза дольше</td><td class="d">изменения за время сборки копятся в журнале и накатываются в конце</td></tr>
+          <tr><td>Упало посередине</td><td class="d">остаётся индекс с пометкой <code>INVALID</code>: удалить и повторить</td><td class="d">откат; при переполнении журнала изменений - ошибка в самом конце</td></tr>
+          <tr><td>Ждёт длинные транзакции</td><td class="d">да: не закончится, пока жива транзакция старше него</td><td class="d">да: блокировка метаданных в начале и в конце</td></tr>
+          <tr><td>На реплике</td><td class="d">приезжает физически, уже построенным</td><td class="d">строится заново: реплика отстаёт на время сборки</td></tr>
+          <tr><td>Перестройка раздутого</td><td class="d"><code>REINDEX CONCURRENTLY</code></td><td class="d"><code>ALTER TABLE ... FORCE</code>, она же <code>OPTIMIZE</code></td></tr>
+        </table>
+        <div class="note warn" style="margin-top:12px">Предпоследняя строка для MySQL - это и есть механизм отставания из пролога: любая перестройка, которая на мастере шла час, на реплике займёт тот же час, и всё это время очередь за ней стоит.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s34">
+  <div class="content">
+    <div class="kicker">Тонкий тюнинг · таблица</div>
+    <h2>Настройки на уровне одной таблицы</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Общие настройки рассчитаны на среднюю таблицу, а средней таблицы не бывает.</b> Есть справочник на 200 строк и есть журнал событий на 800 млн. Одинаковые правила очистки для них - ошибка в обе стороны.</li>
+          <li><b>Автоочистка PostgreSQL по умолчанию</b> запускается, когда мёртвых строк больше 20% таблицы. Для таблицы в миллиард строк это 200 млн мёртвых строк до первого прохода. Порог для больших таблиц снижают до 1% и ниже.</li>
+          <li><b>Запас места в странице.</b> <code>fillfactor = 80</code> оставляет пятую часть страницы пустой. Обновлённая версия строки ложится рядом, в ту же страницу, и индексы трогать не нужно. Для таблиц с частыми обновлениями это разница в разы по нагрузке на индексы.</li>
+          <li><b>Широкие колонки отдельно.</b> Текст на 10 КБ в той же строке, что и статус заказа, заставляет читать 10 КБ ради одного байта. PostgreSQL выносит большое в отдельное хранилище сам, в MySQL это решает формат строки и вынос в соседнюю таблицу.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Рычаги на таблицу</h3>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Что</th><th>Как</th><th>Кому</th></tr>
+          <tr><td>Порог автоочистки</td><td class="d"><code>autovacuum_vacuum_scale_factor = 0.01</code></td><td class="d">большие таблицы PG</td></tr>
+          <tr><td>Порог сбора статистики</td><td class="d"><code>autovacuum_analyze_scale_factor</code></td><td class="d">таблицы с быстрым ростом</td></tr>
+          <tr><td>Запас в странице</td><td class="d"><code>fillfactor = 70-90</code></td><td class="d">частые обновления</td></tr>
+          <tr><td>Подробность статистики</td><td class="d"><code>ALTER COLUMN ... SET STATISTICS 1000</code></td><td class="d">колонки с перекосом значений</td></tr>
+          <tr><td>Связанные колонки</td><td class="d"><code>CREATE STATISTICS</code> по паре колонок</td><td class="d">город и индекс, марка и модель</td></tr>
+          <tr><td>Формат строки</td><td class="d"><code>ROW_FORMAT=DYNAMIC</code> или <code>COMPRESSED</code></td><td class="d">InnoDB, длинные поля</td></tr>
+          <tr><td>Постоянная статистика</td><td class="d"><code>STATS_PERSISTENT</code>, <code>STATS_SAMPLE_PAGES</code></td><td class="d">InnoDB, скачущие планы</td></tr>
+          <tr><td>Без журнала</td><td class="d"><code>UNLOGGED</code></td><td class="d">временные данные, которые не жалко</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px">Связанные колонки - частая причина ошибки оценки. Планировщик считает условия независимыми и перемножает вероятности: «Москва» и «индекс 101000» дают по его мнению 0,01% строк, а на деле все строки с этим индексом московские.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<!-- ============ ГЛАВА 6: ТОЛСТЫЙ ТЮНИНГ ============ -->
+<section class="slide chapter" id="s35">
+  <div class="bgimg"><img src="assets/ch_heavy.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Глава 6</div>
+    <h1>Толстый тюнинг: разводной ключ и машинное отделение</h1>
+    <p class="lead">Память, журнал, диск, операционная система. Настройки, которые меняют поведение всего сервера сразу. В спокойный день их почти не видно. Они решают, как база переживёт плохой.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s36">
+  <div class="content">
+    <div class="kicker">Толстый тюнинг · память</div>
+    <h2>Память: главный кэш и всё, что съедают соединения</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th></th><th>PostgreSQL</th><th>MySQL / InnoDB</th></tr>
+      <tr><td><b>Главный кэш страниц</b></td><td class="d"><code>shared_buffers</code>: обычно 25% памяти. Остальное отдаётся кэшу операционной системы, и PG на него рассчитывает</td><td class="d"><code>innodb_buffer_pool_size</code>: 60-75% памяти. InnoDB читает диск в обход кэша ОС, поэтому забирает почти всё себе</td></tr>
+      <tr><td><b>Подсказка планировщику</b></td><td class="d"><code>effective_cache_size</code>: сколько памяти всего доступно под кэш. Ничего не выделяет, только влияет на выбор плана</td><td class="d">нет аналога</td></tr>
+      <tr><td><b>Память на операцию</b></td><td class="d"><code>work_mem</code>: на каждую сортировку и хеш в каждом запросе. Запрос с четырьмя сортировками берёт вчетверо больше</td><td class="d"><code>sort_buffer_size</code>, <code>join_buffer_size</code>, <code>tmp_table_size</code>: на соединение</td></tr>
+      <tr><td><b>Память на обслуживание</b></td><td class="d"><code>maintenance_work_mem</code>: построение индексов, очистка. 1-2 ГБ</td><td class="d"><code>innodb_sort_buffer_size</code>, <code>innodb_ddl_buffer_size</code></td></tr>
+      <tr><td><b>Цена соединения</b></td><td class="d">отдельный процесс, 5-10 МБ и больше</td><td class="d">поток, сотни килобайт плюс буферы</td></tr>
+    </table>
+    <div class="cols" style="margin-top:14px">
+      <div>
+        <ul class="pts">
+          <li><b>Арифметика, на которой падают.</b> <code>work_mem = 256 МБ</code>, 400 соединений, в среднем две сортировки на запрос: в худшем случае 200 ГБ. Сервер с 128 ГБ получает убийцу процессов от ядра, и база перезапускается на пике нагрузки.</li>
+          <li><b>Большое значение ставят точечно:</b> <code>SET LOCAL work_mem</code> на транзакцию с тяжёлым отчётом, а не на весь сервер.</li>
+        </ul>
+      </div>
+      <div class="note warn"><b>Обратная сторона большого буферного пула.</b> Чем больше памяти, тем больше в ней помещается несохранённых страниц. Пул на 256 ГБ с порогом грязных страниц 90% позволяет накопить больше 200 ГБ, которые когда-нибудь придётся записать. В прологе это и случилось: 219 ГБ. Большая память без быстрого сброса - это долг с плавающей ставкой.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s37">
+  <div class="content">
+    <div class="kicker">Толстый тюнинг · журнал и контрольные точки</div>
+    <h2>Журнал пишется быстро, страницы - медленно. Между ними контрольная точка</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_checkpoint.png" alt=""><div class="pcap">Лента журнала бежит быстро и подряд. Стопка изменённых страниц ждёт медленного пресса. Контрольная точка - момент, когда стопка разобрана и начало ленты можно отрезать.</div></div>
+      <div>
+        <table class="t pt">
+          <tr><th>Понятие</th><th>Что это</th><th>Что настраивать</th></tr>
+          <tr><td>Журнал повтора</td><td class="d">всё изменённое сначала пишется сюда, последовательно. После сбоя база проигрывает его с последней контрольной точки</td><td class="d">PG <code>max_wal_size</code>; MySQL <code>innodb_redo_log_capacity</code></td></tr>
+          <tr><td>Контрольная точка</td><td class="d">все страницы, изменённые до этого места журнала, записаны на диск. Журнал до точки больше не нужен</td><td class="d">PG <code>checkpoint_timeout</code> 15-30 мин, <code>checkpoint_completion_target = 0.9</code></td></tr>
+          <tr><td>Маленький журнал</td><td class="d">контрольные точки каждые пару минут. Одна и та же горячая страница пишется на диск снова и снова</td><td class="d">увеличить: десятки гигабайт на нагруженной базе</td></tr>
+          <tr><td>Журнал кончился</td><td class="d">база не может принять изменение, пока не освободит место. Запись встаёт, пока идёт аварийный сброс страниц</td><td class="d">MySQL: следить за возрастом контрольной точки</td></tr>
+          <tr><td>Большой журнал</td><td class="d">запись ровнее, но восстановление после сбоя дольше: проигрывать больше</td><td class="d">выбирать по допустимому времени восстановления</td></tr>
+          <tr><td>Полные образы страниц</td><td class="d">PG пишет в журнал страницу целиком при первом изменении после точки. Сразу после точки объём журнала подскакивает в разы</td><td class="d"><code>wal_compression = on</code>; реже точки</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:10px;font-size:13.5px"><b>Сколько грязных страниц можно накопить, определяет журнал.</b> Страница в памяти считается защищённой, пока в журнале лежит запись о её изменении. Короткая запись в журнале пачкает целую страницу в 16 КБ, поэтому при журнале в десяток гигабайт в памяти легко оказываются сотни гигабайт несохранённого.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s38">
+  <div class="content">
+    <div class="kicker">Толстый тюнинг · темп сброса</div>
+    <h2>Сколько диска база разрешает себе тратить на фон</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>InnoDB</th><th>По умолчанию</th><th>Смысл</th></tr>
+          <tr><td><code>innodb_io_capacity</code></td><td class="d">200</td><td class="d">операций в секунду на фоновый сброс и очистку в спокойном режиме. 200 страниц - это 3 МБ/с</td></tr>
+          <tr><td><code>innodb_io_capacity_max</code></td><td class="d">2000</td><td class="d">потолок при аврале: 32 МБ/с</td></tr>
+          <tr><td><code>innodb_max_dirty_pages_pct</code></td><td class="d">90</td><td class="d">до какой доли пула копить несохранённое</td></tr>
+          <tr><td><code>innodb_max_dirty_pages_pct_lwm</code></td><td class="d">10</td><td class="d">с какой доли начинать сбрасывать заранее</td></tr>
+          <tr><td><code>innodb_flush_neighbors</code></td><td class="d">0 с версии 8.0</td><td class="d">сбрасывать ли заодно соседние страницы: для жёстких дисков</td></tr>
+          <tr><td><code>innodb_doublewrite_pages</code></td><td class="d">равно числу потоков записи; 128 в версии 8.4</td><td class="d">размер пачки двойной записи</td></tr>
+          <tr><td><code>innodb_page_cleaners</code></td><td class="d">4</td><td class="d">потоки, сбрасывающие страницы</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:12px">Значения 200 и 2000 выбраны под один жёсткий диск. На массиве NVMe они превращают сервер за миллионы в сервер, которому разрешено писать как ноутбуку 2008 года. База при этом работает нормально - до первого дня, когда фону нужно разобрать большой долг.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Адаптивный сброс.</b> InnoDB смотрит, как быстро заполняется журнал повтора, и разгоняет сброс от спокойного значения к потолку. Если потолок ниже реального темпа изменений, журнал заполняется, и запись начинает ждать диск.</li>
+          <li><b>В PostgreSQL то же делают три процесса:</b> фоновый писатель подчищает страницы понемногу, процесс контрольных точек сбрасывает основную массу, растягивая работу на 90% интервала, а очистка ограничена своей ценой: <code>autovacuum_vacuum_cost_limit</code>. Значения по умолчанию там тоже из эпохи жёстких дисков.</li>
+          <li><b>Как выбрать число.</b> Измерить диск синхронной записью блоками по 16 КБ и поставить спокойное значение на 50-70% от того, что диск держит без роста задержек. Потолок - вдвое-вчетверо выше.</li>
+          <li><b>Слишком много тоже плохо.</b> Задранное спокойное значение заставляет писать страницы, которые через секунду изменятся снова: лишний износ SSD и конкуренция с живыми запросами.</li>
+        </ul>
+        <div class="note gold" style="margin-top:6px">Эти настройки проверяют не на среднем дне, а нагрузочным тестом с массовой записью: залить 100 ГБ, удалить половину и смотреть, как быстро база возвращается в норму.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s39">
+  <div class="content">
+    <div class="kicker">Толстый тюнинг · надёжность против скорости</div>
+    <h2>Что именно означает «записано»</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Настройка</th><th>Значение</th><th>Что гарантирует</th><th>Что теряем при сбое</th><th>Скорость</th></tr>
+      <tr><td rowspan="3"><code>innodb_flush_log_at_trx_commit</code></td><td class="d"><b>1</b></td><td class="d">журнал на диске при каждом коммите</td><td class="d">ничего</td><td class="d">ограничена ценой <code>fsync</code></td></tr>
+      <tr><td class="d"><b>2</b></td><td class="d">журнал передан ОС при коммите, на диск раз в секунду</td><td class="d">до секунды при падении сервера; ничего при падении только MySQL</td><td class="d">в разы быстрее</td></tr>
+      <tr><td class="d"><b>0</b></td><td class="d">журнал пишется раз в секунду</td><td class="d">до секунды при любом падении</td><td class="d">ещё чуть быстрее</td></tr>
+      <tr><td><code>sync_binlog</code></td><td class="d"><b>1</b> / 0 / N</td><td class="d">журнал репликации синхронизируется на каждый коммит, никогда или раз в N</td><td class="d">при 0 реплики могут получить то, чего на мастере после сбоя нет</td><td class="d">1 - самый медленный</td></tr>
+      <tr><td><code>synchronous_commit</code> (PG)</td><td class="d"><b>on</b> / off</td><td class="d">off: коммит отвечает до записи журнала на диск</td><td class="d">до ~0,6 с последних транзакций; целостность базы не страдает</td><td class="d">в 5-10 раз быстрее на мелких транзакциях</td></tr>
+      <tr><td><code>innodb_doublewrite</code></td><td class="d"><b>ON</b> / OFF</td><td class="d">защита от порванной страницы при отключении питания</td><td class="d">при OFF - возможна битая страница, которую не восстановить</td><td class="d">ON удваивает запись страниц</td></tr>
+      <tr><td><code>fsync</code> (PG)</td><td class="d"><b>on</b></td><td class="d">выключать нельзя никогда</td><td class="d">при off - база целиком</td><td class="d">-</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note gold"><b>Реплике можно больше, чем мастеру.</b> Реплика, которую в случае чего пересоздадут, на время догона может работать с <code>innodb_flush_log_at_trx_commit=2</code> и <code>sync_binlog=0</code>: число синхронизаций падает на порядки. Обе настройки меняются на лету и возвращаются обратно, когда отставание выбрано.</div>
+      <div class="note warn"><b>Диск может врать.</b> Бытовой SSD без защиты от потери питания подтверждает <code>fsync</code>, оставив данные в своём кэше. Серверный с конденсаторами делает честно и при этом быстрее в десятки раз. Цена одной синхронизации - первая цифра, которую надо знать о своём хранилище.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s40">
+  <div class="content">
+    <div class="kicker">Толстый тюнинг · операционная система</div>
+    <h2>Под базой есть ещё один слой, и у него свои настройки</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Что</th><th>Как должно быть</th><th>Что будет, если нет</th></tr>
+      <tr><td><b>Прозрачные большие страницы</b></td><td class="d">выключить: <code>transparent_hugepage=never</code></td><td class="d">ядро в фоне склеивает страницы памяти, база получает необъяснимые паузы на сотни миллисекунд</td></tr>
+      <tr><td><b>Явные большие страницы</b></td><td class="d">включить и выделить под главный кэш: страницы по 2 МБ вместо 4 КБ</td><td class="d">при кэше в 256 ГБ таблицы адресов занимают гигабайты, каждое соединение PG платит за них отдельно</td></tr>
+      <tr><td><b>Подкачка</b></td><td class="d"><code>vm.swappiness = 1</code>; подкачка есть, но не используется</td><td class="d">ядро выгружает часть кэша базы на диск, запрос читает «память» с диска</td></tr>
+      <tr><td><b>Грязные страницы ядра</b></td><td class="d"><code>vm.dirty_background_bytes</code> и <code>vm.dirty_bytes</code> в сотни мегабайт, а не в процентах памяти</td><td class="d">ядро копит 20% от 512 ГБ и потом сбрасывает разом: база замирает на секунды</td></tr>
+      <tr><td><b>Убийца процессов</b></td><td class="d"><code>vm.overcommit_memory = 2</code> для PostgreSQL</td><td class="d">при нехватке памяти ядро убивает случайный процесс базы, и перезапускается весь сервер</td></tr>
+      <tr><td><b>Файловая система</b></td><td class="d">XFS или ext4, монтирование с <code>noatime</code></td><td class="d">запись времени доступа на каждое чтение файла</td></tr>
+      <tr><td><b>Планировщик ввода-вывода</b></td><td class="d"><code>none</code> для NVMe</td><td class="d">ядро переупорядочивает запросы, которые диску упорядочивать не нужно</td></tr>
+      <tr><td><b>Несколько процессоров (NUMA)</b></td><td class="d">равномерное распределение памяти: <code>innodb_numa_interleave</code>, <code>numactl --interleave</code></td><td class="d">один узел памяти забит, второй пуст, база уходит в подкачку при свободной памяти</td></tr>
+      <tr><td><b>Лимиты</b></td><td class="d">открытых файлов - сотни тысяч</td><td class="d">«too many open files» на таблице с тысячей секций</td></tr>
+    </table>
+    <div class="note" style="margin-top:10px;font-size:13.5px"><b>Массив дисков - отдельная тема.</b> RAID10 даёт скорость и переживает смерть диска. RAID5 на базе - это чтение и пересчёт чётности на каждую мелкую запись. Контроллер с кэшем и батареей подтверждает синхронизацию из памяти, программный массив честно ждёт все диски: на одном и том же железе цена <code>fsync</code> отличается на порядок.</div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s41">
+  <div class="content">
+    <div class="kicker">Толстый тюнинг · соединения</div>
+    <h2>Больше соединений - меньше работы</h2>
+    <div class="part rev">
+      <div>
+        <ul class="pts">
+          <li><b>У сервера 32 ядра.</b> Одновременно исполняться могут 32 запроса, плюс те, что ждут диск. Тысяча активных соединений не даёт тысячу запросов в секунду, она даёт очередь, в которой все мешают друг другу: переключения контекста, конкуренция за блокировки, остывший кэш процессора.</li>
+          <li><b>Пик производительности</b> обычно лежит в районе числа ядер, умноженного на два-четыре. Дальше пропускная способность падает, а время ответа растёт. Меньше одновременных запросов - больше сделанной работы.</li>
+          <li><b>Пул соединений</b> держит перед базой короткую очередь: тысячи клиентских соединений превращаются в десятки настоящих. PgBouncer и Odyssey для PostgreSQL, ProxySQL для MySQL, пул внутри приложения.</li>
+          <li><b>Для PostgreSQL пул обязателен:</b> соединение - отдельный процесс, и сотни простаивающих соединений стоят памяти и времени на каждом снимке данных.</li>
+        </ul>
+        <table class="t" style="font-size:13.5px;margin-top:8px">
+          <tr><th>Режим пула</th><th>Соединение возвращается</th><th>Что ломается</th></tr>
+          <tr><td>Сессионный</td><td class="d">когда клиент отключился</td><td class="d">ничего, но и выигрыш мал</td></tr>
+          <tr><td>Транзакционный</td><td class="d">после каждого коммита</td><td class="d">сессионные переменные, временные таблицы, блокировки уровня сессии</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:10px;font-size:13.5px"><b>Шторм переподключений.</b> База моргнула на три секунды, две тысячи клиентов одновременно переподключаются, каждое соединение стоит базе работы, она моргает снова. Пул гасит это, приложение без пула превращает секундный сбой в десятиминутный.</div>
+      </div>
+      <div class="pimg"><img src="assets/p_pool.png" alt=""><div class="pcap">Много тонких труб сверху, несколько толстых в резервуар. Коллектор - это пул: клиентов сколько угодно, настоящих соединений столько, сколько база способна обслужить.</div></div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<!-- ============ ГЛАВА 7: БОЛЬШИЕ ОПЕРАЦИИ ============ -->
+<section class="slide chapter" id="s42">
+  <div class="bgimg"><img src="assets/ch_big.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Глава 7</div>
+    <h1>Большие операции: как резать слона</h1>
+    <p class="lead">Удалить сто миллионов строк, добавить колонку в таблицу на полтерабайта, вернуть место на диске, остановить сервер. Каждая из этих операций безобидна на маленькой базе и опасна на большой по одной и той же причине: она делается одним куском.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s43">
+  <div class="content">
+    <div class="kicker">Большие операции · удаление</div>
+    <h2>Удаление пачками: рецепт на все случаи</h2>
+    <div class="cols">
+      <div>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Шаг</th><th>Что и зачем</th></tr>
+          <tr><td><b>1. Идти по первичному ключу</b></td><td class="d">выбрать диапазон идентификаторов и удалять внутри него. <code>DELETE ... LIMIT 5000</code> без опоры на ключ каждый раз заново ищет жертв с начала таблицы</td></tr>
+          <tr><td><b>2. Пачка 1-10 тысяч строк</b></td><td class="d">одна пачка - одна короткая транзакция в десятки миллисекунд. Блокировки отпускаются, реплика получает маленькое событие</td></tr>
+          <tr><td><b>3. Пауза между пачками</b></td><td class="d">дать фону сбросить страницы и вычистить версии. Обычно пауза равна времени пачки</td></tr>
+          <tr><td><b>4. Смотреть на обратную связь</b></td><td class="d">перед каждой пачкой проверить отставание реплик и очередь очистки. Выросли - ждать, а не давить</td></tr>
+          <tr><td><b>5. Уметь остановиться</b></td><td class="d">скрипт запоминает, где остановился, и продолжает с этого места. Его можно прервать в любую секунду без отката на час</td></tr>
+          <tr><td><b>6. После - статистика</b></td><td class="d"><code>ANALYZE</code>, чтобы планировщик узнал, что таблица похудела</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:12px">Готовые инструменты: <b>pt-archiver</b> для MySQL делает всё перечисленное, включая слежение за отставанием реплик. В PostgreSQL то же собирается циклом по диапазонам ключа с <code>COMMIT</code> на каждом шаге.</div>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Пачками в сумме дольше.</b> Удаление 52 млн строк одним запросом могло занять 40 минут, пачками с паузами - три-четыре часа. Но всё это время база работает, реплики не отстают, и операцию можно остановить.</li>
+          <li><b>Откат дороже прямого хода.</b> Отмена запроса, удалившего 40 млн строк из 52, заставит базу вернуть эти 40 млн обратно, по одной, в один поток. Отменять большую транзакцию на 80% готовности - худшее из возможных решений.</li>
+          <li><b>Если удаляется больше половины таблицы,</b> быстрее сделать наоборот: создать новую таблицу, перелить в неё то, что остаётся, и поменять таблицы местами. Старую удалить целиком.</li>
+          <li><b>Обновления - то же самое.</b> <code>UPDATE</code> на всю таблицу ради заполнения новой колонки режется на пачки точно так же. В PostgreSQL это ещё и удваивает таблицу: каждая обновлённая строка - новая версия.</li>
+        </ul>
+        <div class="note warn" style="margin-top:6px">Лучшее массовое удаление - то, которого нет. Если данные имеют срок жизни, им место в секциях (глава 3), и вопрос «как удалить» превращается в <code>DROP PARTITION</code>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s44">
+  <div class="content">
+    <div class="kicker">Большие операции · смена схемы</div>
+    <h2>Изменить таблицу, не останавливая сервис</h2>
+    <div class="part">
+      <div class="pimg"><img src="assets/p_ghost.png" alt=""><div class="pcap">Теневая копия: рядом строится новая таблица нужной формы, одна рука переливает старые строки пачками, вторая дублирует свежие изменения. В конце таблицы меняются местами за мгновение.</div></div>
+      <div>
+        <table class="t pt">
+          <tr><th>Способ</th><th>Как работает</th><th>Особенности</th></tr>
+          <tr><td>Мгновенные изменения</td><td class="d">меняются только метаданные: добавить колонку в конец, переименовать, поменять значение по умолчанию. MySQL <code>ALGORITHM=INSTANT</code>, PostgreSQL с версии 11</td><td class="d">миллисекунды на таблице любого размера. Всегда проверять, не подходит ли задача сюда</td></tr>
+          <tr><td>Встроенная перестройка</td><td class="d">MySQL <code>ALGORITHM=INPLACE</code>: таблица перестраивается, запись разрешена, изменения копятся в журнале</td><td class="d">на реплике повторяется целиком и одним куском: отставание на всё время перестройки</td></tr>
+          <tr><td>gh-ost</td><td class="d">теневая таблица; изменения читает из журнала репликации, притворяясь репликой</td><td class="d">без триггеров, с паузой по отставанию реплик, с возможностью остановить и отложить переключение</td></tr>
+          <tr><td>pt-online-schema-change</td><td class="d">теневая таблица; изменения дублируются триггерами</td><td class="d">триггеры удваивают цену каждой записи; работает с внешними ключами</td></tr>
+          <tr><td>pg_repack, pg_squeeze</td><td class="d">то же для PostgreSQL: перестройка таблицы и индексов без долгой блокировки</td><td class="d">нужно место под вторую копию</td></tr>
+          <tr><td>Расширение и сужение</td><td class="d">добавить новое рядом, писать в оба, перелить, читать новое, убрать старое</td><td class="d">единственный способ для изменений, требующих согласованного кода и схемы</td></tr>
+        </table>
+        <div class="note gold" style="margin-top:10px;font-size:13.5px"><b>Главное достоинство теневой копии - не скорость.</b> Она идёт пачками, смотрит на отставание и на нагрузку, тормозит сама себя и останавливается без отката. Это та же идея, что удаление пачками: большая операция, разрезанная на управляемые куски. Именно так стоило оптимизировать таблицы из пролога.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s45">
+  <div class="content">
+    <div class="kicker">Большие операции · блокировка метаданных</div>
+    <h2>Мгновенная команда, которая кладёт базу</h2>
+    <div class="dg" style="margin-bottom:14px">
+      <div class="row" style="align-items:stretch">
+        <div class="bx"><b>12:00:00</b><span>аналитик запускает отчёт по таблице orders на 20 минут. Отчёт держит на таблице лёгкую блокировку чтения</span></div>
+        <div class="arr">→</div>
+        <div class="bx am"><b>12:05:00</b><span>миграция: <code>ALTER TABLE orders ADD COLUMN</code>. Команде нужна исключительная блокировка на миллисекунду. Она встаёт в очередь за отчётом</span></div>
+        <div class="arr">→</div>
+        <div class="bx rd"><b>12:05:01</b><span>все новые запросы к orders, даже простые чтения, встают в очередь за миграцией: очередь честная</span></div>
+        <div class="arr">→</div>
+        <div class="bx rd"><b>12:05:30</b><span>соединения кончились. Сайт лежит. Команда, которая должна была занять миллисекунду, ещё не начала работать</span></div>
+      </div>
+    </div>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Это самая частая авария при миграциях,</b> и она одинакова в PostgreSQL и MySQL. Опасна не сама команда, а её ожидание: пока она стоит в очереди, она блокирует всех, кто пришёл после.</li>
+          <li><b>Лекарство - не ждать долго.</b> Перед командой поставить таймаут на получение блокировки в 2-5 секунд. Не получила - упала, никого не задержав. Повторить через минуту.</li>
+          <li><b>Перед миграцией смотреть, кто сейчас работает с таблицей.</b> Транзакция, открытая час назад и забытая в консоли разработчика, держит блокировку ничуть не хуже отчёта.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Предохранители</h3>
+        <table class="t" style="font-size:13.5px">
+          <tr><th></th><th>PostgreSQL</th><th>MySQL</th></tr>
+          <tr><td>Таймаут блокировки</td><td class="d"><code>SET lock_timeout = '3s'</code></td><td class="d"><code>SET lock_wait_timeout = 3</code></td></tr>
+          <tr><td>Таймаут запроса</td><td class="d"><code>statement_timeout</code></td><td class="d"><code>max_execution_time</code></td></tr>
+          <tr><td>Забытые транзакции</td><td class="d"><code>idle_in_transaction_session_timeout</code></td><td class="d">убивать по <code>information_schema.innodb_trx</code></td></tr>
+          <tr><td>Кто держит</td><td class="d"><code>pg_blocking_pids()</code></td><td class="d"><code>sys.schema_table_lock_waits</code></td></tr>
+        </table>
+        <div class="note warn" style="margin-top:12px">Таймаут на простаивающие транзакции стоит включить всем и навсегда. Транзакция, открытая и брошенная, держит блокировки, мешает очистке и не даёт срезать журнал отмены. Это миниатюрная версия длинной оптимизации из пролога.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s46">
+  <div class="content">
+    <div class="kicker">Большие операции · вернуть место</div>
+    <h2>OPTIMIZE и VACUUM FULL: когда они нужны и чего стоят</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Удаление не уменьшает файл.</b> Освобождённое место остаётся внутри таблицы и будет занято новыми строками. Таблица на 400 ГБ после удаления половины строк по-прежнему занимает 400 ГБ.</li>
+          <li><b>Чаще всего возвращать место не нужно.</b> Если таблица снова вырастет, она заполнит дыры сама. Перестраивать её - это потратить часы и гигабайты журнала, чтобы через месяц вернуться к тому же размеру.</li>
+          <li><b>Нужно, когда</b> место на диске реально кончается, когда таблица похудела насовсем или когда плотность страниц упала настолько, что просмотр читает втрое больше, чем должен.</li>
+          <li><b>Перестройка - это копия таблицы.</b> На время операции нужно свободное место под вторую копию с индексами. Запуск «на последних гигабайтах» кончается остановкой базы по заполнению диска.</li>
+          <li><b>Параллельно - значит умножить всё.</b> Четыре перестройки одновременно - это четыре потока грязных страниц, четыре копии на диске и четыре длинные транзакции, держащие очистку. По одной и с паузой.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="am">Чем перестраивают</h3>
+        <table class="t" style="font-size:13.5px">
+          <tr><th>Команда</th><th>Что делает</th><th>Блокирует</th></tr>
+          <tr><td><code>OPTIMIZE TABLE</code> (InnoDB)</td><td class="d">то же, что <code>ALTER TABLE ... FORCE</code>: полная перестройка таблицы и индексов</td><td class="d">запись разрешена, но операция длинная и на реплике идёт одним куском</td></tr>
+          <tr><td><code>VACUUM</code> (PG)</td><td class="d">помечает место свободным, файл не уменьшает</td><td class="d">ничего</td></tr>
+          <tr><td><code>VACUUM FULL</code> (PG)</td><td class="d">переписывает таблицу в новый файл</td><td class="d">всё, включая чтение, на всё время</td></tr>
+          <tr><td>pg_repack</td><td class="d">то же, что <code>VACUUM FULL</code>, но теневой копией</td><td class="d">мгновение при переключении</td></tr>
+          <tr><td>gh-ost с пустым изменением</td><td class="d">перестройка MySQL теневой копией, пачками</td><td class="d">мгновение при переключении</td></tr>
+          <tr><td><code>REINDEX CONCURRENTLY</code></td><td class="d">часто раздут только индекс, а не таблица</td><td class="d">ничего</td></tr>
+        </table>
+        <div class="note warn" style="margin-top:12px"><b>Оптимизировать свежую реплику почти всегда незачем.</b> Реплика, залитая из логического дампа, уже плотная. Реплика, снятая физической копией, повторяет мастер побайтово, и перестройка только на ней ничего не даст после следующего пересоздания.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s47">
+  <div class="content">
+    <div class="kicker">Большие операции · отмена и остановка</div>
+    <h2>Кнопки «отмена» и «перезапуск» работу не отменяют</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Действие</th><th>Что кажется</th><th>Что происходит</th><th>Сколько это длится</th></tr>
+      <tr><td><b>Отменить большой запрос</b></td><td class="d">запрос остановится, и всё вернётся как было</td><td class="d">откат: каждое сделанное изменение возвращается обратно из журнала отмены, в один поток</td><td class="d">InnoDB: сравнимо с временем работы запроса и больше. PostgreSQL: мгновенно, но остаётся мусор для очистки</td></tr>
+      <tr><td><b>Убить соединение с транзакцией</b></td><td class="d">соединение исчезнет</td><td class="d">то же самое: откат идёт в фоне, блокировки держатся до его конца</td><td class="d">то же</td></tr>
+      <tr><td><b>Штатная остановка MySQL</b></td><td class="d">сервер выключится за секунды</td><td class="d">откат незавершённых транзакций, затем сброс всех грязных страниц на диск</td><td class="d">объём грязных страниц, делённый на скорость сброса. В прологе - 5 часов</td></tr>
+      <tr><td><b>Штатная остановка PostgreSQL</b></td><td class="d">то же</td><td class="d">ждёт завершения сессий (режим smart) или обрывает их (fast), затем делает контрольную точку</td><td class="d">время контрольной точки: минуты на нагруженной базе</td></tr>
+      <tr><td><b>Жёсткое убийство процесса</b></td><td class="d">быстро, но страшно</td><td class="d">при старте база проигрывает журнал повтора с последней контрольной точки и откатывает незавершённое</td><td class="d">ограничено размером журнала повтора, а не объёмом грязных страниц</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div>
+        <ul class="pts">
+          <li><b>Перед остановкой MySQL смотрят три числа:</b> сколько грязных страниц (<code>Innodb_buffer_pool_pages_dirty</code>), какая очередь очистки (history list length) и есть ли длинные транзакции. Если грязных страниц на часы работы, сначала их сбрасывают на живой базе: <code>SET GLOBAL innodb_max_dirty_pages_pct = 0</code> и подождать.</li>
+          <li><b>Живая база лучше останавливающейся.</b> Пока сервер работает, видны метрики, можно менять настройки на лету и можно передумать. После команды на остановку остаётся только смотреть на счётчики диска.</li>
+        </ul>
+      </div>
+      <div class="note warn"><b>Про последнюю строку таблицы.</b> Движки с журналом повтора рассчитаны на внезапную смерть: восстановление читает журнал, а он ограничен своим размером, даже если в памяти было 200 ГБ несохранённого. Для реплики, которую не жалко пересоздать, это законный выход из многочасовой остановки. Для единственного мастера - только после проверки на стенде и при полной уверенности в бэкапе.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s48">
+  <div class="content">
+    <div class="kicker">Большие операции · чек-лист</div>
+    <h2>Семь вопросов до того, как нажать Enter</h2>
+    <table class="t" style="font-size:14px">
+      <tr><th>Вопрос</th><th>Зачем</th><th>Плохой ответ</th></tr>
+      <tr><td><b>1. Сколько строк и гигабайт это заденет?</b></td><td class="d">от этого зависит всё остальное</td><td class="d">«не знаю, много»</td></tr>
+      <tr><td><b>2. Можно ли разрезать на пачки?</b></td><td class="d">пачку можно остановить, одним куском - нет</td><td class="d">«проще одним запросом»</td></tr>
+      <tr><td><b>3. Что будет на репликах?</b></td><td class="d">операция повторится на каждой, со своей скоростью</td><td class="d">«реплики сами разберутся»</td></tr>
+      <tr><td><b>4. Что ещё идёт в это же время?</b></td><td class="d">массовая загрузка, удаление, бэкап, другая миграция</td><td class="d">«ничего, наверное»</td></tr>
+      <tr><td><b>5. Сколько займёт отмена на середине?</b></td><td class="d">если откат длиннее самой операции, отменять нельзя</td><td class="d">«нажмём Ctrl+C»</td></tr>
+      <tr><td><b>6. По каким цифрам пойму, что пора остановиться?</b></td><td class="d">отставание, очередь очистки, грязные страницы, свободное место</td><td class="d">«увидим, если что-то сломается»</td></tr>
+      <tr><td><b>7. Проверено ли это на копии прода?</b></td><td class="d">время на тестовой базе в 1 ГБ ничего не говорит о базе в 1 ТБ</td><td class="d">«на тесте отработало за секунду»</td></tr>
+    </table>
+    <div class="note gold" style="margin-top:12px">В истории из пролога на вопросы 3, 4 и 6 ответов не было. Оптимизация шла на реплике, удаление на мастере, и никто не сводил их в одну картину. Операции были правильными по отдельности, а не было одного человека или одного календаря, который видит обе.</div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<!-- ============ ГЛАВА 8: ПОДВОДНЫЕ КАМНИ ============ -->
+<section class="slide chapter" id="s49">
+  <div class="bgimg"><img src="assets/ch_traps.png" alt=""></div>
+  <div class="content">
+    <div class="kicker">Глава 8</div>
+    <h1>Подводные камни: пол, под которым механизмы</h1>
+    <p class="lead">Коллекция аварий, у которых общая черта: всё работало годами, пока объём, время или совпадение не дошли до точки, где скрытый механизм срабатывает.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s50">
+  <div class="content">
+    <div class="kicker">Подводные камни · время и счётчики</div>
+    <h2>Мины с часовым механизмом</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Мина</th><th>Как срабатывает</th><th>Когда</th><th>Как обезвредить</th></tr>
+      <tr><td><b>Переполнение идентификатора</b></td><td class="d">первичный ключ типа <code>INT</code> дошёл до 2 147 483 647. Вставки падают, сервис стоит</td><td class="d">через годы, в самый нагруженный день</td><td class="d"><code>BIGINT</code> с рождения; алерт на 70% диапазона</td></tr>
+      <tr><td><b>Переполнение счётчика транзакций</b> (PG)</td><td class="d">номера транзакций 32-битные. Если очистка не успевает «заморозить» старые строки, база перестаёт принимать запись и требует обслуживания</td><td class="d">через 2 млрд транзакций без очистки</td><td class="d">следить за <code>age(datfrozenxid)</code>; не давать очистке застревать</td></tr>
+      <tr><td><b>Длинная транзакция</b></td><td class="d">держит старые версии всех строк всех таблиц. PG: таблицы раздуваются. InnoDB: растёт журнал отмены, чтения замедляются</td><td class="d">забытая консоль, зависший отчёт, длинная перестройка</td><td class="d">таймауты; алерт на транзакции старше N минут</td></tr>
+      <tr><td><b>Рост журнала отмены</b> (InnoDB)</td><td class="d">очередь очистки в миллионы: каждый поиск по индексу пробирается через помеченные строки</td><td class="d">массовые изменения при живой длинной транзакции</td><td class="d">следить за history list length; увеличить потоки очистки</td></tr>
+      <tr><td><b>Диск заполнен журналом</b></td><td class="d">слот репликации, остановленная архивация или отставшая реплика не дают удалять журнал. Диск кончается, база останавливается</td><td class="d">реплику выключили и забыли</td><td class="d">потолок на удерживаемый журнал; алерт на место</td></tr>
+      <tr><td><b>Истёкший сертификат</b></td><td class="d">реплики и приложения перестают подключаться в одну секунду</td><td class="d">ровно через год после настройки</td><td class="d">мониторинг сроков; автоматический перевыпуск</td></tr>
+      <tr><td><b>Последовательность с дырами</b></td><td class="d">откат транзакции не возвращает номер. При массовых откатах номера сгорают в тысячи раз быстрее, чем растут данные</td><td class="d">ошибка в цикле повторов</td><td class="d">не считать, что идентификаторы идут подряд; <code>BIGINT</code></td></tr>
+    </table>
+    <div class="note warn" style="margin-top:10px;font-size:13.5px">Общее у всех семи: предупреждающая метрика существует и растёт месяцами. Аварию делает не механизм, а отсутствие графика, на который кто-то смотрит.</div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s51">
+  <div class="content">
+    <div class="kicker">Подводные камни · масштаб</div>
+    <h2>То, что ломается только на больших объёмах</h2>
+    <div class="cols">
+      <div>
+        <ul class="pts">
+          <li><b>Холодный кэш.</b> После перезапуска буферный пул пуст. База, которая отвечала за 2 мс, отвечает за 200, пока не прочитает с диска сотни гигабайт. InnoDB умеет сохранять список страниц и подгружать их при старте, в PostgreSQL для этого есть pg_prewarm. Перезапуск большой базы - это не минута простоя, а час деградации.</li>
+          <li><b>Бэкап, который нельзя восстановить.</b> Копия на 2 ТБ снимается шесть часов и восстанавливается двенадцать. Если допустимый простой - час, то бэкапа фактически нет: есть только реплики.</li>
+          <li><b>Новая реплика не догоняет.</b> Пока снималась копия, мастер ушёл вперёд на сутки журнала. Реплика применяет медленнее, чем мастер пишет, и разрыв растёт. Нужно более быстрое копирование или временное смягчение настроек надёжности на реплике.</li>
+          <li><b>Статистика по выборке.</b> Планировщик оценивает таблицу по случайным 30 000 строк. На миллиарде строк редкое значение в выборку не попадает, и план для него строится как для несуществующего.</li>
+        </ul>
+      </div>
+      <div>
+        <ul class="pts">
+          <li><b>Очередь в таблице.</b> Таблица задач: вставили, обработали, удалили. Строк всегда мало, а изменений миллионы в сутки. Мёртвые версии копятся быстрее, чем чистятся, и выборка десяти задач читает сто тысяч страниц мусора.</li>
+          <li><b>Счётчик в одной строке.</b> «Всего заказов» в единственной строке, которую обновляет каждая транзакция. Все записи системы выстраиваются в очередь за одной блокировкой.</li>
+          <li><b>Каскадное удаление.</b> <code>ON DELETE CASCADE</code>: удалили одного клиента, и база молча удалила 30 млн его строк в двенадцати таблицах одной транзакцией. Внешний ключ без индекса на дочерней таблице превращает это ещё и в двенадцать полных просмотров.</li>
+          <li><b>Одинаковые настройки на разном железе.</b> Конфигурация переехала с сервера на сервер вместе с числами, подобранными под прежние диски и память. Или не подобранными вовсе: значения по умолчанию.</li>
+        </ul>
+        <div class="note gold" style="margin-top:6px">Последний пункт - прямой диагноз пролога. Массив из четырёх NVMe работал с лимитом фоновой записи, выставленным под один жёсткий диск.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide" id="s52">
+  <div class="content">
+    <div class="kicker">Подводные камни · люди и процессы</div>
+    <h2>Аварии, которые начинаются не в базе</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Ситуация</th><th>Почему так вышло</th><th>Что меняют после разбора</th></tr>
+      <tr><td><b>Две команды, одна таблица</b></td><td class="d">одни обслуживают реплику, другие чистят данные на мастере. Каждый знает только свою половину</td><td class="d">общий календарь тяжёлых операций; блокировка «на этой таблице идут работы»</td></tr>
+      <tr><td><b>Лечение на автомате</b></td><td class="d">«не работает - перезапусти» верно для приложения без состояния. У базы состояние - это и есть её работа</td><td class="d">перед перезапуском - обязательный взгляд на то, чем сервер занят</td></tr>
+      <tr><td><b>Правка без измерения</b></td><td class="d">поменяли четыре параметра сразу. Стало лучше, но неизвестно от какого, и неизвестно насколько</td><td class="d">одна гипотеза - одна цифра до и после</td></tr>
+      <tr><td><b>Не на ту консоль</b></td><td class="d">команду для тестовой базы выполнили на проде: окна одинаковые</td><td class="d">разный цвет приглашения; отдельные учётные записи; прод только через согласование</td></tr>
+      <tr><td><b>Проверка на маленьком</b></td><td class="d">на тестовой базе в гигабайт миграция прошла за секунду</td><td class="d">прогон на свежей копии прода с замером времени</td></tr>
+      <tr><td><b>Мониторинг без порогов</b></td><td class="d">график отставания был, алерта не было. Узнали от пользователей</td><td class="d">алерт на каждую метрику, из-за которой уже будили</td></tr>
+      <tr><td><b>Герой-одиночка</b></td><td class="d">как устроена репликация, знает один человек, и он в отпуске</td><td class="d">записанные процедуры; учебные переключения по расписанию</td></tr>
+    </table>
+    <div class="cols" style="margin-top:12px">
+      <div class="note gold"><b>Разбор без поиска виноватого.</b> В истории из пролога каждое решение было разумным с тем знанием, которое было у человека в тот момент. Вопрос разбора не «кто нажал», а «почему система позволила нажать и чего не хватало на экране».</div>
+      <div class="note">Хороший разбор заканчивается не выводом «будем внимательнее», а списком изменений: новый алерт, новая настройка, новая строка в инструкции, новый предохранитель в скрипте.</div>
+    </div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<!-- ============ ИТОГИ ============ -->
+<section class="slide" id="s53">
+  <div class="content">
+    <div class="kicker">Итоги · карта</div>
+    <h2>Весь слон на одном слайде</h2>
+    <table class="t" style="font-size:13.5px">
+      <tr><th>Тема</th><th>Что это даёт</th><th>Чем платишь</th><th>Главный камень</th><th>Главная метрика</th></tr>
+      <tr><td><b>Репликация</b></td><td class="d">живучесть и масштаб чтения</td><td class="d">отставание, несвежие чтения, сложность переключения</td><td class="d">реплика повторяет всю запись мастера, включая ошибки и тяжёлые операции</td><td class="d">отставание по сердцебиению</td></tr>
+      <tr><td><b>Партиционирование</b></td><td class="d">управляемость: удаление и обслуживание кусками, индексы в памяти</td><td class="d">ключ секции в каждом запросе и в каждом уникальном ключе</td><td class="d">запрос без ключа секции идёт во все секции</td><td class="d">число секций в плане запроса</td></tr>
+      <tr><td><b>Шардирование</b></td><td class="d">масштаб записи и объёма</td><td class="d">джоины, транзакции, уникальность, простота эксплуатации</td><td class="d">ключ шарда нельзя поменять; горячий ключ кладёт один шард</td><td class="d">перекос нагрузки между шардами</td></tr>
+      <tr><td><b>Тонкий тюнинг</b></td><td class="d">ускорение на порядки для конкретных запросов</td><td class="d">время инженера и налог на запись от каждого индекса</td><td class="d">оптимизируют самое медленное вместо самого дорогого</td><td class="d">суммарное время по шаблонам запросов</td></tr>
+      <tr><td><b>Толстый тюнинг</b></td><td class="d">запас прочности на плохой день</td><td class="d">компромисс между скоростью, надёжностью и временем восстановления</td><td class="d">значения по умолчанию из эпохи жёстких дисков на современном железе</td><td class="d">грязные страницы, возраст контрольной точки, цена <code>fsync</code></td></tr>
+      <tr><td><b>Большие операции</b></td><td class="d">изменения без остановки сервиса</td><td class="d">в сумме дольше, нужны инструменты и дисциплина</td><td class="d">отмена и перезапуск не отменяют работу, а прячут её</td><td class="d">отставание и очередь очистки во время операции</td></tr>
+      <tr><td><b>Подводные камни</b></td><td class="d">знание, где лежат мины</td><td class="d">алерты и регулярные учения</td><td class="d">предупреждающая метрика есть, а смотреть на неё некому</td><td class="d">число метрик с порогами</td></tr>
+    </table>
+    <div class="note" style="margin-top:10px;font-size:13.5px">Три идеи под всей лекцией: <b>любая работа базы над данными - это долг, который будет записан на диск</b>, и вопрос только в том, когда и с какой скоростью; <b>реплика, секция и шард - три способа разрезать одну проблему</b> по разным осям; <b>большое делается маленькими кусками с обратной связью</b>, потому что кусок можно остановить, а целое - только переждать.</div>
+  </div>
+  <div class="pagenum"></div>
+</section>
+
+<section class="slide chapter" id="s54">
+  <div class="bgimg"><img src="assets/final_end.png" alt=""></div>
+  <div class="content">
+    <div class="kicker amber">Финал</div>
+    <h1>202 гигабайта по 11 мегабайт в секунду</h1>
+    <p class="lead">Реплика из пролога в итоге поднимется. Она честно запишет на диск всё, что ей поручили, в том темпе, который ей разрешили. База не ушла в себя и не сломалась: она делала ровно то, о чём её попросили шестью командами подряд, и ни одна из этих команд не знала о других.</p>
+    <p class="lead" style="margin-top:14px">Слона не съедают ни разом, ни быстро. Его режут по секциям, раскладывают по шардам, удаляют пачками и сбрасывают на диск заранее, а не в момент остановки. Тот, кто так и делает, про свою базу почти ничего интересного рассказать не может. Это и есть цель.</p>
+  </div>
+  <div class="pagenum"></div>
+</section>
+<!-- SLIDES_END -->
+
+
+
+<div class="lightbox" id="lb"><img id="lbimg" src="" alt=""><div class="lbcap" id="lbcap"></div><div class="lbx">esc ✕</div></div>
+<script>
+  // лайтбокс для картинок деталей (и любых img с data-zoom)
+  (function(){
+    const lb = document.getElementById('lb'), im = document.getElementById('lbimg'), cap = document.getElementById('lbcap');
+    document.addEventListener('click', e => {
+      const t = e.target;
+      if (t.tagName === 'IMG' && (t.closest('.pimg') || t.dataset.zoom !== undefined)) {
+        im.src = t.src; const c = t.closest('.pimg'); const pc = c ? c.querySelector('.pcap') : null;
+        cap.textContent = pc ? pc.textContent : ''; lb.classList.add('open'); e.stopPropagation();
+      } else if (lb.classList.contains('open')) { lb.classList.remove('open'); im.src = ''; }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('open')) { lb.classList.remove('open'); im.src = ''; e.stopPropagation(); } }, true);
+  })();
+</script>
+<script>
+  const slides = () => document.querySelectorAll('.slide');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - innerHeight;
+    document.getElementById('prog').style.width = (scrollY / h * 100) + '%';
+  });
+  document.addEventListener('keydown', e => {
+    const arr = [...slides()];
+    const cur = arr.findIndex(s => s.getBoundingClientRect().top > -innerHeight/2);
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); arr[Math.min(cur+1, arr.length-1)]?.scrollIntoView(); }
+    if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); arr[Math.max(cur-1, 0)]?.scrollIntoView(); }
+    if (e.key === 'Home') { e.preventDefault(); arr[0].scrollIntoView(); }
+    if (e.key === 'End') { e.preventDefault(); arr[arr.length-1].scrollIntoView(); }
+  });
+  // нумерация страниц автоматом
+  addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.slide').forEach((s, i) => {
+      const p = s.querySelector('.pagenum'); if (p) p.textContent = String(i+1).padStart(2, '0');
+    });
+  });
+</script>
+</body>
+</html>
